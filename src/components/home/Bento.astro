@@ -21,6 +21,7 @@ const github = "https://github.com/MrSahiner";
 const kutligoCover = projects.find((p) => p.slug === "kutligo")!.cover.desktop;
 const coffeeGoCover = projects.find((p) => p.slug === "coffee-go")!.cover.phone;
 const linkedin = "https://www.linkedin.com/in/muhammed-salim-%C5%9Fahiner-663116360";
+const instagram = "https://www.instagram.com/mrsahiner.dev/";
 
 const card = "bento-card group relative isolate flex h-full flex-col justify-between p-6 no-underline sm:p-8";
 const arrowChip =
@@ -283,7 +284,7 @@ const arrowChip =
 
       <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
         <span class="font-mono text-sm font-medium">{t("bento.contact.profiles")}</span>
-        <div class="relative z-10 flex items-center gap-3">
+        <div class="relative z-10 flex flex-wrap items-center gap-3">
           <a
             href={github}
             target="_blank"
@@ -302,6 +303,16 @@ const arrowChip =
           >
             <Icon name="linkedin-mark" class="size-4 transition-transform group-hover/btn:scale-110" />
             <span class="font-mono text-[11px] font-semibold">LinkedIn</span>
+            <span class="sr-only">{t("newTab")}</span>
+          </a>
+          <a
+            href={instagram}
+            target="_blank"
+            rel="me noopener noreferrer"
+            class="magnetic group/btn flex items-center gap-2.5 rounded-full border border-border bg-surface px-4 py-2 text-foreground no-underline shadow-card transition-colors hover:border-accent hover:text-primary"
+          >
+            <Icon name="instagram-mark" class="size-4 transition-transform group-hover/btn:scale-110" />
+            <span class="font-mono text-[11px] font-semibold">Instagram</span>
             <span class="sr-only">{t("newTab")}</span>
           </a>
         </div>
