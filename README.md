@@ -1,6 +1,6 @@
 # mrsahiner.com
 
-Muhammed Salim Şahiner'in kişisel portfolyo sitesi. Astro ile üretilen statik bir site; şu an GitHub Pages'te (https://mrsahiner.github.io) yayınlanır.
+Muhammed Salim Şahiner'in kişisel portfolyo sitesi. Astro ile üretilen statik bir site; GitHub Pages'te https://mrsahiner.com adresinde yayınlanır.
 
 ## Teknolojiler
 
@@ -74,9 +74,9 @@ src/styles/        global.css (tema renkleri ve fontlar)
 
 ## Yayın
 
-**GitHub Pages (şu anki adres):** `main` dalına her gönderimde `.github/workflows/deploy.yml` siteyi derleyip https://mrsahiner.github.io adresine yayınlar. Site adresi `astro.config.mjs` içindeki `site` değeridir; canonical, hreflang, site haritası ve `robots.txt` buradan üretilir.
+**GitHub Pages:** `main` dalına her gönderimde `.github/workflows/deploy.yml` siteyi derleyip yayınlar. Özel alan adı (mrsahiner.com) depo ayarlarında, Settings > Pages altında tanımlıdır; Actions ile yayınlandığı için repoda `CNAME` dosyası gerekmez. Eski https://mrsahiner.github.io adresi yeni alan adına yönlenir. Site adresi `astro.config.mjs` içindeki `site` değeridir; canonical, hreflang, site haritası ve `robots.txt` buradan üretilir.
 
-**Cloudflare Pages (domain alınınca):** Proje bağlı durumda, `mrsahiner.pages.dev` adresinde de yayınlanır. Domain bağlandığında `site` değerini `https://mrsahiner.com` yapmak ve GitHub Pages iş akışını kaldırmak yeterlidir.
+**Cloudflare Pages (yedek):** Proje bağlı durumda, `mrsahiner.pages.dev` adresinde de yayınlanır. Alan adı Cloudflare'e taşınırsa GitHub Pages iş akışını kaldırmak yeterlidir.
 
 | Ayar              | Değer               |
 | ----------------- | ------------------- |
