@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="tr" data-key="ee-theme">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>E&amp;E Hukuk Bürosu · Tasarım önerisi</title>
+<meta name="description" content="E&amp;E Hukuk Bürosu (Av. Ezgi İlhan, Av. Enes Daye) için hazırlanmış web sitesi tasarım önerisi (mrsahiner.com).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js');try{document.documentElement.dataset.theme=localStorage.getItem('ee-theme')||'light'}catch(e){}</script>
+<style>
+:root{
+  --bg:#F5F4F1;--surface:#FFFFFF;--surface-2:#E8E6E0;
+  --fg:#16202E;--muted:#4E5765;--border:#DFDBD2;--border-strong:#C3BCAE;
+  --primary:#1E3A5F;--primary-hover:#162C49;--on-primary:#FFFFFF;
+  --accent:#B87333;--accent-text:#8A5424;
+  --ink:#0F1A2B;--on-ink:#F1EEE8;--on-ink-muted:#AEB6C3;
+  --wa:#1E8E4E;--focus:#B87333;
+  --glow:rgba(184,115,51,.2);--glow-strong:rgba(30,58,95,.3);
+  --radius:16px;--btn-r:10px;
+  --shadow-lg:0 2px 4px rgba(15,26,43,.05),0 18px 40px rgba(15,26,43,.11);
+  --ease:cubic-bezier(.16,1,.3,1);
+  --f-display:"Cormorant Garamond",Georgia,serif;--f-body:Inter,system-ui,sans-serif;--display-w:600;
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --bg:#0C121C;--surface:#131B28;--surface-2:#1A2434;
+  --fg:#EDEAE4;--muted:#A8B0BD;--border:#243043;--border-strong:#3A475C;
+  --primary:#E0A46E;--primary-hover:#ECB683;--on-primary:#1A1006;
+  --accent-text:#E0A46E;--ink:#070B12;
+  --glow:rgba(224,164,110,.14);--glow-strong:rgba(224,164,110,.22);
+  --shadow-lg:0 18px 40px rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--f-body);font-size:16px;line-height:1.6;background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased;padding-bottom:78px}
+@media(min-width:960px){body{padding-bottom:0}}
+img{max-width:100%;display:block}
+a{color:inherit}
+p{margin:0}
+h1,h2,h3{font-family:var(--f-display);font-weight:var(--display-w,600);font-variant-numeric:lining-nums;line-height:1.1;margin:0;letter-spacing:var(--display-ls,0)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+@media(min-width:768px){.wrap{padding:0 32px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ico{width:18px;height:18px;flex:none}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:600 12px/1.3 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--accent-text)}
+.eyebrow::before{content:"";width:28px;height:1.5px;background:currentColor;opacity:.7}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:var(--btn-r,999px);font:600 15px/1 var(--f-body);text-decoration:none;border:0;cursor:pointer;transition:background .25s var(--ease),box-shadow .3s var(--ease),translate .35s var(--ease),color .25s}
+.btn-primary{background:var(--primary);color:var(--on-primary)}
+.btn-primary:hover{background:var(--primary-hover);box-shadow:0 10px 28px var(--glow-strong)}
+.btn-outline{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--border-strong)}
+.btn-outline:hover{box-shadow:inset 0 0 0 1.5px var(--primary);background:var(--surface)}
+.btn-wa{background:var(--wa);color:#fff}
+.btn-wa:hover{box-shadow:0 10px 26px rgba(30,142,78,.3)}
+.btn-light{background:#fff;color:#111}
+.btn-ghost{background:transparent;color:var(--on-ink);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--on-ink) 45%,transparent)}
+.btn-ghost:hover{box-shadow:inset 0 0 0 1.5px var(--on-ink)}
+.proposal{background:var(--ink);color:var(--on-ink-muted);font-size:12.5px;line-height:1.45;text-align:center;padding:7px 14px}
+.proposal a{color:var(--on-ink)}
+.site-header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--border)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:70px;gap:16px}
+.brand{display:flex;flex-direction:column;text-decoration:none;line-height:1.15}
+.links{display:none;gap:28px;font-size:14.5px}
+.links a{position:relative;text-decoration:none;color:var(--muted);padding:6px 0;transition:color .2s}
+.links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.5px;background:var(--primary);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
+.links a:hover{color:var(--fg)}.links a:hover::after{transform:scaleX(1)}
+.nav-actions{display:flex;align-items:center;gap:8px}
+.nav-cta{display:none}
+@media(min-width:960px){.links{display:flex}.nav-cta{display:inline-flex}}
+.icon-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:transparent;border:1px solid var(--border);color:var(--fg);cursor:pointer;transition:border-color .25s,color .25s}
+.icon-btn:hover{border-color:var(--primary);color:var(--primary)}
+[data-theme="dark"] .i-moon,:root:not([data-theme="dark"]) .i-sun{display:none}
+.block{padding:72px 0}
+@media(min-width:960px){.block{padding:104px 0}}
+.head{display:flex;flex-direction:column;gap:12px;margin-bottom:32px;max-width:720px}
+.head h2{font-size:clamp(30px,4.4vw,48px)}
+.head p{color:var(--muted);font-size:17px}
+.tilt{position:relative;transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0px));transition:transform .55s var(--ease),box-shadow .4s var(--ease),border-color .3s;transform-style:preserve-3d}
+.tilt:hover{--ty:-4px;box-shadow:var(--shadow-lg)}
+.tilt>.light{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(380px circle at var(--mx,50%) var(--my,50%),var(--glow),transparent 46%);opacity:0;transition:opacity .35s;z-index:2}
+.tilt:hover>.light{opacity:1}
+.js .reveal{opacity:0;translate:0 22px;transition:opacity .8s var(--ease),translate .8s var(--ease)}
+.js .reveal.in{opacity:1;translate:0 0}
+.imgbox{position:relative;overflow:hidden;background:var(--surface-2) radial-gradient(color-mix(in srgb,var(--fg) 10%,transparent) 1px,transparent 1px) 0 0/18px 18px}
+.imgbox img{width:100%;height:100%;object-fit:cover}
+.imgbox .tagline{position:absolute;left:12px;bottom:12px;z-index:3;font-size:11.5px;font-weight:600;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;backdrop-filter:blur(4px)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+.todo{border:1px dashed var(--border-strong);border-radius:6px;padding:0 6px;font-size:.9em;color:var(--muted);white-space:nowrap}
+.chip{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--border);background:var(--surface);color:var(--fg);font:500 14.5px/1 var(--f-body);cursor:pointer;transition:all .25s var(--ease)}
+.chip:hover{border-color:var(--primary)}
+.chip[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.faq{display:grid;gap:10px}
+.faq details{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);transition:border-color .25s}
+.faq details[open]{border-color:var(--primary)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 20px;font-weight:600;min-height:56px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:400 24px/1 var(--f-body);color:var(--primary);transition:rotate .3s var(--ease)}
+.faq details[open] summary::after{rotate:45deg}
+.faq .ans{padding:0 20px 18px;color:var(--muted)}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:14px;font-weight:600}
+.field input,.field select,.field textarea{width:100%;min-height:48px;padding:0 14px;border-radius:10px;border:1px solid var(--border-strong);background:var(--bg);color:var(--fg);font:inherit}
+.field textarea{padding:12px 14px;min-height:96px;resize:vertical}
+.map{display:block;width:100%;height:100%;min-height:300px;border:0;border-radius:var(--radius);background:var(--surface-2)}
+[data-theme="dark"] .map{filter:invert(.9) hue-rotate(180deg) saturate(.6)}
+.bottombar{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--border)}
+.bottombar .btn{min-height:50px;border-radius:14px}
+@media(min-width:960px){.bottombar{display:none}}
+.site-footer{border-top:1px solid var(--border);padding:40px 0 32px;font-size:13.5px;color:var(--muted)}
+.site-footer .wrap{display:grid;gap:14px}
+.site-footer a{color:var(--muted);text-underline-offset:3px}
+.site-footer .credit{padding-top:14px;border-top:1px solid var(--border)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+.brand b{font:600 23px/1.05 var(--f-display);letter-spacing:.01em}
+.brand small{font:600 10px/1.4 var(--f-body);letter-spacing:.18em;color:var(--accent-text);margin-top:3px}
+/* giriş */
+.hero{position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 420px at 85% 0%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;gap:40px;padding-top:44px;padding-bottom:64px}
+@media(min-width:960px){.hero .wrap{grid-template-columns:1.15fr .85fr;align-items:center;padding-top:72px;padding-bottom:96px}}
+.hero h1{font-size:clamp(46px,8vw,86px);line-height:.98;margin:18px 0 0}
+.hero h1 em{font-style:italic;font-weight:500;color:var(--primary)}
+.hero .role{margin-top:14px;font:500 clamp(19px,2.4vw,24px)/1.35 var(--f-display);font-style:italic;color:var(--muted)}
+.hero .lead{margin-top:20px;max-width:520px;color:var(--muted);font-size:17px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.meta{display:grid;gap:14px;margin-top:34px;padding-top:24px;border-top:1px solid var(--border);font-size:14.5px}
+@media(min-width:640px){.meta{grid-template-columns:1fr 1fr}}
+.meta div{display:flex;gap:10px}
+.meta svg{color:var(--accent-text);margin-top:3px}
+.meta b{display:block;font-weight:600}
+.portrait{position:relative;aspect-ratio:4/5;border-radius:220px 220px var(--radius) var(--radius);box-shadow:var(--shadow-lg);translate:var(--px,0) var(--py,0);transition:translate .9s var(--ease)}
+.portrait .imgbox{position:absolute;inset:0;border-radius:inherit}
+.portrait .imgbox::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(17,24,39,.15),rgba(17,24,39,.82))}
+.portrait .mono{position:absolute;inset:auto 0 0 0;padding:28px;color:#F3EEE3;z-index:3}
+.portrait .mono span{display:block;font:500 92px/1 var(--f-display);letter-spacing:.04em;color:#E9C9A6}
+.portrait .mono small{font-size:13px;opacity:.85}
+.portrait .frame{position:absolute;inset:-12px;border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);border-radius:232px 232px 22px 22px;pointer-events:none}
+/* çalışma alanları */
+.areas{display:grid;gap:16px}
+@media(min-width:700px){.areas{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1040px){.areas{grid-template-columns:repeat(3,1fr)}}
+.area{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.area:hover{border-color:color-mix(in srgb,var(--accent) 70%,var(--border))}
+.area .no{font:500 15px/1 var(--f-display);color:var(--accent-text);letter-spacing:.08em}
+.area h3{font-size:28px}
+.area p{color:var(--muted);font-size:15px}
+.area ul{list-style:none;margin:6px 0 0;padding:14px 0 0;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:6px}
+.area li{font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+.disclaim{margin-top:18px;font-size:13px;color:var(--muted)}
+/* büro */
+.about{display:grid;gap:36px}
+@media(min-width:960px){.about{grid-template-columns:.9fr 1.1fr;align-items:center;gap:64px}}
+.about .imgbox{aspect-ratio:5/4;border-radius:var(--radius);box-shadow:var(--shadow-lg)}
+.about .txt{display:flex;flex-direction:column;gap:16px}
+.about .txt>p{color:var(--muted);font-size:17px}
+.cv{display:grid;gap:0;margin-top:8px;border-top:1px solid var(--border)}
+.cv div{display:grid;grid-template-columns:140px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);font-size:15px}
+.cv span:first-child{color:var(--muted)}
+.cv .todo{justify-self:start}
+.team{display:grid;gap:12px;margin-top:6px}
+@media(min-width:640px){.team{grid-template-columns:1fr 1fr}}
+.lawyer{display:flex;gap:14px;align-items:center;padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--border)}
+.lawyer .mono{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#E9C9A6;font:600 22px/1 var(--f-display);letter-spacing:.04em}
+.lawyer b{display:block;font:600 21px/1.15 var(--f-display)}
+.lawyer small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.lawyer .todo{white-space:normal}
+.principles{display:grid;gap:12px;margin-top:10px}
+@media(min-width:700px){.principles{grid-template-columns:repeat(3,1fr)}}
+.principle{padding:18px;border-radius:12px;background:var(--surface);border:1px solid var(--border)}
+.principle b{display:block;font:600 21px/1.2 var(--f-display);margin-bottom:4px}
+.principle p{font-size:14px;color:var(--muted)}
+/* süreç */
+.process{background:var(--ink);color:var(--on-ink);position:relative;overflow:hidden}
+.process::before{content:"";position:absolute;width:620px;height:620px;right:-200px;top:-260px;border-radius:50%;background:radial-gradient(closest-side,rgba(184,115,51,.24),transparent);pointer-events:none}
+.process .head p{color:var(--on-ink-muted)}
+.process .eyebrow{color:#E0A46E}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px;position:relative}
+@media(min-width:960px){.steps{grid-template-columns:repeat(4,1fr)}}
+.step{padding:24px;border-radius:var(--radius);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}
+.step .n{font:500 46px/1 var(--f-display);background:linear-gradient(120deg,#F0CBA5,#B87333);-webkit-background-clip:text;background-clip:text;color:transparent}
+.step b{display:block;font:600 24px/1.2 var(--f-display);margin:14px 0 6px}
+.step p{font-size:14.5px;color:var(--on-ink-muted)}
+.bring{margin-top:28px;display:grid;gap:18px;padding:24px;border-radius:var(--radius);border:1px solid rgba(224,164,110,.35);background:rgba(224,164,110,.06)}
+@media(min-width:960px){.bring{grid-template-columns:260px 1fr;align-items:center}}
+.bring h3{font-size:26px}
+.bring ul{list-style:none;margin:0;padding:0;display:grid;gap:8px 20px}
+@media(min-width:640px){.bring ul{grid-template-columns:1fr 1fr}}
+.bring li{display:flex;gap:10px;font-size:15px;color:var(--on-ink)}
+.bring li svg{color:#E0A46E;margin-top:3px}
+/* bilgi notları */
+.notes{display:grid;gap:16px}
+@media(min-width:900px){.notes{grid-template-columns:repeat(3,1fr)}}
+.note{display:flex;flex-direction:column;gap:12px;padding:26px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--border);text-decoration:none;min-height:230px}
+.note .cat{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-text)}
+.note h3{font-size:27px}
+.note p{color:var(--muted);font-size:15px}
+.note .more{margin-top:auto;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted)}
+.note .more svg{transition:translate .35s var(--ease);color:var(--primary)}
+.note:hover .more svg{translate:5px 0}
+/* iletişim */
+.contact{display:grid;gap:20px}
+@media(min-width:960px){.contact{grid-template-columns:1fr 1.2fr}}
+.cards{display:grid;gap:12px}
+.ccard{display:flex;gap:14px;align-items:flex-start;padding:18px 20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--border);text-decoration:none}
+.ccard .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--surface-2);color:var(--primary);flex:none}
+.ccard small{display:block;color:var(--muted);font-size:13px}
+.ccard b{font-weight:600}
+.site-footer .legal{max-width:760px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></symbol>
+<symbol id="i-wa" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.7a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+<symbol id="i-insta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".9" fill="currentColor"/></symbol>
+</svg>
+
+<div class="proposal">Tasarım önerisi · <a href="/">mrsahiner.com</a> tarafından hazırlanmıştır · Köşeli parantezli bilgiler büroyla netleştirilecek</div>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="#ust"><b>E&amp;E Hukuk Bürosu</b><small>AV. EZGİ İLHAN · AV. ENES DAYE</small></a>
+    <nav class="links" aria-label="Ana menü">
+      <a href="#alanlar">Çalışma alanları</a><a href="#buro">Büro</a><a href="#surec">Görüşme süreci</a><a href="#notlar">Bilgi notları</a><a href="#iletisim">İletişim</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-primary nav-cta magnetic" href="tel:+905438472187"><svg class="ico"><use href="#i-phone"/></svg>Randevu için arayın</a>
+      <button class="icon-btn" type="button" data-theme-toggle><svg class="ico i-moon"><use href="#i-moon"/></svg><svg class="ico i-sun"><use href="#i-sun"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main id="ust">
+<section class="hero">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow">Yozgat Merkez · Avukatlık bürosu</span>
+      <h1>E<em>&amp;</em>E Hukuk Bürosu</h1>
+      <p class="role">Av. Ezgi İlhan · Av. Enes Daye</p>
+      <p class="lead">Aile, ceza, iş, miras, icra ve gayrimenkul hukuku alanlarında avukatlık ve danışmanlık. Görüşmeler Sinema Sokak'taki büroda, randevu ile yapılır.</p>
+      <div class="ctas">
+        <a class="btn btn-primary magnetic" href="tel:+905438472187"><svg class="ico"><use href="#i-phone"/></svg>0543 847 21 87</a>
+        <a class="btn btn-outline magnetic" href="https://wa.me/905438472187?text=Merhaba%2C%20g%C3%B6r%C3%BC%C5%9Fme%20randevusu%20almak%20istiyorum."><svg class="ico" style="color:var(--wa)"><use href="#i-wa"/></svg>WhatsApp'tan yazın</a>
+      </div>
+      <div class="meta">
+        <div><svg class="ico"><use href="#i-pin"/></svg><span><b>Büro</b>Aşağınohutlu Mah., Sinema Sk., Hansu Apt. D: 15/2</span></div>
+        <div><svg class="ico"><use href="#i-clock"/></svg><span><b>Görüşme saatleri</b>Hafta içi 08:30 – 17:30 · randevu ile</span></div>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="portrait" data-depth="24">
+        <div class="frame" aria-hidden="true"></div>
+        <div class="imgbox"><img src="img/1589829545856-d10d557cf95f.jpg" alt="" loading="eager"></div>
+        <div class="mono"><span aria-hidden="true">E&amp;E</span><small>Ekip fotoğrafı büroda çekilecek · temsili görsel</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="alanlar" style="padding-top:24px">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">Çalışma alanları</span>
+      <h2>Hangi konularda yardımcı oluyoruz?</h2>
+      <p>Her dosya, ilk görüşmede belgeler ve olayın ayrıntıları üzerinden değerlendirilir.</p>
+    </div>
+    <div class="areas" id="areas"></div>
+    <p class="disclaim">Örnek liste · büronun fiilen çalıştığı alanlarla netleştirilecek.</p>
+  </div>
+</section>
+
+<section class="block" id="buro" style="background:var(--surface-2)">
+  <div class="wrap about">
+    <div class="imgbox reveal"><img src="img/1497366811353-6870744d04b2.jpg" alt="" loading="lazy"><span class="tagline">Temsili görsel · büro fotoğrafı gelecek</span></div>
+    <div class="txt reveal">
+      <span class="eyebrow">Büro</span>
+      <h2 style="font-size:clamp(30px,4.4vw,48px)">İki avukat, tek büro</h2>
+      <p>E&amp;E Hukuk Bürosu, Av. Ezgi İlhan ve Av. Enes Daye'nin Aşağınohutlu'daki ortak bürosudur. Görüşmeler önceden randevu alınarak, büroda yüz yüze yapılır.</p>
+      <div class="team">
+        <div class="lawyer tilt"><span class="mono" aria-hidden="true">Eİ</span><span><b>Av. Ezgi İlhan</b><small>Avukat · <span class="todo">[baro, sicil no]</span></small><small class="todo">[fakülte, mezuniyet yılı]</small></span></div>
+        <div class="lawyer tilt"><span class="mono" aria-hidden="true">ED</span><span><b>Av. Enes Daye</b><small>Avukat · <span class="todo">[baro, sicil no]</span></small><small class="todo">[fakülte, mezuniyet yılı]</small></span></div>
+      </div>
+      <div class="principles">
+        <div class="principle"><b>Bilgilendirme</b><p>Dosyanın hangi aşamada olduğu müvekkille düzenli olarak paylaşılır.</p></div>
+        <div class="principle"><b>Gizlilik</b><p>Görüşmede paylaşılan bilgiler avukatın sır saklama yükümlülüğü kapsamındadır.</p></div>
+        <div class="principle"><b>Randevu</b><p>Görüşmeler zaman ayrılarak, acele etmeden yapılır.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block process" id="surec">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">Görüşme süreci</span>
+      <h2>İlk aramadan dosyanın takibine</h2>
+      <p>Büroya ilk kez başvuracaklar için sürecin genel işleyişi.</p>
+    </div>
+    <ol class="steps">
+      <li class="step tilt reveal"><span class="n">01</span><b>Randevu</b><p>Telefon ya da WhatsApp ile konuyu kısaca anlatıp uygun bir gün belirlersiniz.</p></li>
+      <li class="step tilt reveal"><span class="n">02</span><b>Ön görüşme</b><p>Büroda olayı ve elinizdeki belgeleri birlikte ele alırız.</p></li>
+      <li class="step tilt reveal"><span class="n">03</span><b>Değerlendirme</b><p>Hukuki seçenekler, olası süreç ve izlenecek yol açıkça anlatılır.</p></li>
+      <li class="step tilt reveal"><span class="n">04</span><b>Takip</b><p>Vekâlet verilirse dosyanın gelişmeleri size düzenli olarak iletilir.</p></li>
+    </ol>
+    <div class="bring reveal">
+      <h3>Görüşmeye gelirken</h3>
+      <ul>
+        <li><svg class="ico"><use href="#i-check"/></svg>Kimlik kartınız</li>
+        <li><svg class="ico"><use href="#i-check"/></svg>Aldığınız tebligat, ihtarname ya da dava evrakı</li>
+        <li><svg class="ico"><use href="#i-check"/></svg>Varsa sözleşme, senet, tapu gibi belgeler</li>
+        <li><svg class="ico"><use href="#i-check"/></svg>Olayların tarih sırasıyla kısa bir notu</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="notlar">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">Bilgi notları</span>
+      <h2>Sık sorulan konularda kısa yazılar</h2>
+      <p>Genel bilgilendirme amaçlıdır; kendi durumunuz için mutlaka bir avukata danışın.</p>
+    </div>
+    <div class="notes">
+      <a class="note tilt reveal" href="#notlar"><span class="cat">Usul</span><h3>Tebligat aldım, ilk ne yapmalıyım?</h3><p>Tebligatta yazan sürelerin neden önemli olduğu ve belgeyi nasıl saklamanız gerektiği.</p><span class="more"><span>Örnek başlık · 4 dk</span><svg class="ico"><use href="#i-arrow"/></svg></span></a>
+      <a class="note tilt reveal" href="#notlar"><span class="cat">Gayrimenkul</span><h3>Kira sözleşmesinde nelere dikkat edilmeli?</h3><p>Sözleşmeyi imzalamadan önce kontrol edilecek temel maddeler.</p><span class="more"><span>Örnek başlık · 5 dk</span><svg class="ico"><use href="#i-arrow"/></svg></span></a>
+      <a class="note tilt reveal" href="#notlar"><span class="cat">Miras</span><h3>Mirasçılık belgesi nasıl alınır?</h3><p>Belgenin nereden ve hangi bilgilerle alınabileceğine dair genel bir yol haritası.</p><span class="more"><span>Örnek başlık · 3 dk</span><svg class="ico"><use href="#i-arrow"/></svg></span></a>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="iletisim" style="padding-top:0">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">İletişim</span>
+      <h2>Randevu ve ulaşım</h2>
+    </div>
+    <div class="contact">
+      <div class="cards reveal">
+        <a class="ccard tilt" href="tel:+905438472187"><span class="ic"><svg class="ico"><use href="#i-phone"/></svg></span><span><small>Telefon</small><b>0543 847 21 87</b></span></a>
+        <a class="ccard tilt" href="https://wa.me/905438472187?text=Merhaba%2C%20g%C3%B6r%C3%BC%C5%9Fme%20randevusu%20almak%20istiyorum."><span class="ic" style="color:var(--wa)"><svg class="ico"><use href="#i-wa"/></svg></span><span><small>WhatsApp</small><b>Randevu için mesaj gönderin</b></span></a>
+        <div class="ccard"><span class="ic"><svg class="ico"><use href="#i-mail"/></svg></span><span><small>E-posta</small><b class="todo">[e-posta adresi]</b></span></div>
+        <a class="ccard tilt" href="https://www.google.com/maps/search/?api=1&query=E%26E+Hukuk+B%C3%BCrosu+Yozgat"><span class="ic"><svg class="ico"><use href="#i-pin"/></svg></span><span><small>Adres · yol tarifi al</small><b>Aşağınohutlu Mah., Sinema Sk., Hansu Apt. D: 15/2, 66100 Yozgat Merkez</b></span></a>
+      </div>
+      <div class="reveal" style="min-height:320px"><iframe class="map" title="Büronun haritadaki konumu" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=39.8261605,34.8004416&z=17&output=embed"></iframe></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <b style="color:var(--fg);font:600 20px/1.2 var(--f-display)">E&amp;E Hukuk Bürosu · Av. Ezgi İlhan · Av. Enes Daye</b>
+    <p class="legal">Bu sitedeki bilgiler yalnızca genel bilgilendirme amaçlıdır, hukuki danışmanlık yerine geçmez.</p>
+    <p><a href="#kvkk">KVKK aydınlatma metni</a> · <a href="#cerez">Çerez politikası</a> · Son güncelleme: <span class="todo">[tarih]</span></p>
+    <p class="credit">© <span data-year>2026</span> E&amp;E Hukuk Bürosu · Tasarım önerisi: mrsahiner.com</p>
+  </div>
+</footer>
+
+<nav class="bottombar" aria-label="Hızlı iletişim">
+  <a class="btn btn-outline" href="tel:+905438472187"><svg class="ico"><use href="#i-phone"/></svg>Ara</a>
+  <a class="btn btn-wa" href="https://wa.me/905438472187?text=Merhaba%2C%20g%C3%B6r%C3%BC%C5%9Fme%20randevusu%20almak%20istiyorum."><svg class="ico"><use href="#i-wa"/></svg>WhatsApp</a>
+</nav>
+
+<script>
+const AREAS=[
+ ['Aile hukuku','Boşanma, velayet, nafaka ve mal rejimi süreçleri.',['Anlaşmalı boşanma','Velayet','Nafaka']],
+ ['Ceza hukuku','Soruşturma ve kovuşturma aşamalarında müdafilik ve vekillik.',['Soruşturma','Kovuşturma','Şikâyet']],
+ ['İş hukuku','İşçi ile işveren arasındaki alacak ve işe iade uyuşmazlıkları.',['Kıdem tazminatı','İşe iade','Arabuluculuk']],
+ ['Miras hukuku','Mirasçılık belgesi, tenkis ve ortaklığın giderilmesi davaları.',['Mirasçılık belgesi','Vasiyetname','Paylaşım']],
+ ['İcra ve iflas hukuku','İcra takipleri, itirazlar ve alacak tahsil süreçleri.',['İcra takibi','İtiraz','Haciz']],
+ ['Gayrimenkul hukuku','Tapu, kira ve kat mülkiyeti uyuşmazlıkları.',['Kira','Tapu iptali','Kat mülkiyeti']]
+];
+document.getElementById('areas').innerHTML=AREAS.map((a,i)=>`<article class="area tilt reveal"><span class="no">${String(i+1).padStart(2,'0')}</span><h3>${a[0]}</h3><p>${a[1]}</p><ul>${a[2].map(t=>`<li>${t}</li>`).join('')}</ul></article>`).join('');
+(function(){
+var d=document,root=d.documentElement;
+var fine=matchMedia('(hover: hover) and (pointer: fine)').matches,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+window.FX={fine:fine,still:still};
+window.tilt=function(scope){(scope||d).querySelectorAll('.tilt').forEach(function(c){if(c.dataset.t)return;c.dataset.t='1';var l=d.createElement('span');l.className='light';l.setAttribute('aria-hidden','true');c.appendChild(l);
+ c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty('--mx',Math.round(e.clientX-r.left)+'px');c.style.setProperty('--my',Math.round(e.clientY-r.top)+'px');if(fine&&!still){c.style.setProperty('--rx',((.5-y)*6).toFixed(2)+'deg');c.style.setProperty('--ry',((x-.5)*8).toFixed(2)+'deg')}});
+ c.addEventListener('pointerleave',function(){c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')})})};
+tilt();
+if(fine&&!still){d.querySelectorAll('.magnetic').forEach(function(el){el.addEventListener('pointermove',function(e){var r=el.getBoundingClientRect();el.style.translate=Math.round((e.clientX-(r.left+r.width/2))*.25)+'px '+Math.round((e.clientY-(r.top+r.height/2))*.35)+'px'});el.addEventListener('pointerleave',function(){el.style.translate='0px 0px'})});
+ var par=d.querySelectorAll('[data-depth]');if(par.length){var fr=0;addEventListener('pointermove',function(e){if(fr)return;fr=requestAnimationFrame(function(){fr=0;var px=e.clientX/innerWidth-.5,py=e.clientY/innerHeight-.5;par.forEach(function(el){var k=+el.dataset.depth;el.style.setProperty('--px',Math.round(px*k)+'px');el.style.setProperty('--py',Math.round(py*k*.75)+'px')})})})}}
+var tb=d.querySelector('[data-theme-toggle]');if(tb){var key=root.dataset.key;var sync=function(){tb.setAttribute('aria-label',root.dataset.theme==='dark'?'Açık temaya geç':'Koyu temaya geç')};sync();tb.addEventListener('click',function(){var n=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=n;sync();try{localStorage.setItem(key,n)}catch(e){}})}
+var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.1}):null;
+d.querySelectorAll('.reveal').forEach(function(el,i){el.style.transitionDelay=(i%3)*90+'ms';io?io.observe(el):el.classList.add('in')});
+d.querySelectorAll('img').forEach(function(i){i.addEventListener('error',function(){i.style.visibility='hidden'})});
+d.querySelectorAll('[data-year]').forEach(function(e){e.textContent=new Date().getFullYear()});
+})();
+
+</script>
+</body>
+</html>
