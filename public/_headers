@@ -18,3 +18,9 @@ https://:project.pages.dev/*
 # Derlenmiş dosyaların adları içerik özetini taşır, uzun süre önbelleğe alınabilir.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Müşteri demoları: satır içi stil/betik ve dış yazı tipi/harita kullanır,
+# sıkı CSP'den ayrılır; arama motorlarına kapalıdır.
+/demo/*
+  ! Content-Security-Policy
+  X-Robots-Tag: noindex
