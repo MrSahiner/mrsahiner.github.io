@@ -2,3 +2,6 @@ dist/
 .astro/
 node_modules/
 pnpm-lock.yaml
+
+# Müşteri demoları (biçimlendirme dışı, tek dosyalık sayfalar).
+public/demo/
