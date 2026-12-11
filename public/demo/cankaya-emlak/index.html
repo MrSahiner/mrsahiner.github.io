@@ -12,25 +12,25 @@
 <script>document.documentElement.classList.add('js');try{document.documentElement.dataset.theme=localStorage.getItem('cankaya-theme')||'light'}catch(e){}</script>
 <style>
 :root{
-  --bg:#F4F7F7;--surface:#FFFFFF;--surface-2:#E3ECEC;
-  --fg:#10262B;--muted:#4B5F63;--border:#D3E0E0;--border-strong:#AFC3C4;
-  --primary:#0E5363;--primary-hover:#0A4250;--on-primary:#FFFFFF;
-  --accent:#E8735A;--accent-text:#0E5363;
-  --ink:#0A2E36;--on-ink:#ECF5F5;--on-ink-muted:#A6C3C6;
-  --wa:#1E8E4E;--focus:#E8735A;
-  --glow:rgba(232,115,90,.2);--glow-strong:rgba(14,83,99,.3);
+  --bg:#F6F4EE;--surface:#FFFFFF;--surface-2:#ECE8DD;
+  --fg:#1D2624;--muted:#4E5754;--border:#DDD8CB;--border-strong:#BFB8A6;
+  --primary:#303C3A;--primary-hover:#222B29;--on-primary:#FFFFFF;
+  --accent:#B2A06E;--accent-text:#7A6A3C;
+  --ink:#262F2D;--on-ink:#F3F0E8;--on-ink-muted:#B9BDB4;
+  --wa:#1E8E4E;--focus:#B2A06E;
+  --glow:rgba(178,160,110,.25);--glow-strong:rgba(48,60,58,.3);
   --radius:18px;--btn-r:12px;
-  --shadow-lg:0 2px 4px rgba(10,46,54,.05),0 20px 44px rgba(10,46,54,.12);
+  --shadow-lg:0 2px 4px rgba(38,47,45,.05),0 20px 44px rgba(38,47,45,.13);
   --ease:cubic-bezier(.16,1,.3,1);
   --f-display:"Plus Jakarta Sans",Inter,sans-serif;--f-body:Inter,system-ui,sans-serif;--display-w:800;--display-ls:-.025em;
   color-scheme:light;
 }
 [data-theme="dark"]{
-  --bg:#071619;--surface:#0E2126;--surface-2:#142D33;
-  --fg:#E5F1F1;--muted:#9DB6B9;--border:#1F3B41;--border-strong:#33555C;
-  --primary:#6FC6D6;--primary-hover:#8FD5E2;--on-primary:#04191E;
-  --accent-text:#7FD0DE;--ink:#030D0F;
-  --glow:rgba(232,115,90,.14);--glow-strong:rgba(111,198,214,.25);
+  --bg:#121715;--surface:#1A2120;--surface-2:#222B29;
+  --fg:#EEEBE3;--muted:#A9AFA9;--border:#2C3634;--border-strong:#45504D;
+  --primary:#CDB983;--primary-hover:#DCCB9A;--on-primary:#1A1F1D;
+  --accent-text:#D4C08B;--ink:#0B0F0E;
+  --glow:rgba(205,185,131,.14);--glow-strong:rgba(205,185,131,.25);
   --shadow-lg:0 20px 44px rgba(0,0,0,.5);
   color-scheme:dark;
 }
@@ -117,7 +117,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:var(--display-w,600);font-vari
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 .brand{flex-direction:row;align-items:center;gap:10px}
-.brand .mark{width:38px;height:38px;flex:none}
+.brand .mark{width:42px;height:42px;flex:none;border-radius:50%}
 .brand b{display:block;font:800 21px/1 var(--f-display);letter-spacing:.06em}
 .brand small{display:block;font:600 10px/1.3 var(--f-body);letter-spacing:.22em;color:var(--muted);margin-top:3px}
 /* giriş */
@@ -139,14 +139,15 @@ h1,h2,h3{font-family:var(--f-display);font-weight:var(--display-w,600);font-vari
 .hvis{position:relative;min-height:420px;translate:var(--px,0) var(--py,0);transition:translate .9s var(--ease)}
 @media(min-width:1000px){.hvis{min-height:540px}}
 .hvis .imgbox{position:absolute;border-radius:24px;box-shadow:var(--shadow-lg)}
-.hvis .a{inset:0 12% 14% 0;background:linear-gradient(140deg,#BFDDE2,#5E9EAB)}
-.hvis .b{right:0;bottom:0;width:46%;height:42%;border:6px solid var(--surface);background:linear-gradient(140deg,#FAD3C9,#E8735A)}
+.hvis .a{inset:0 12% 14% 0;background:linear-gradient(140deg,#C9CFC6,#4E5C58)}
+.hvis .b{right:0;bottom:0;width:46%;height:42%;border:6px solid var(--surface);background:linear-gradient(140deg,#EFE6CC,#B2A06E)}
 .hvis .stat{position:absolute;z-index:4;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow-lg)}
 .hvis .stat b{display:block;font:800 22px/1 var(--f-display)}
 .hvis .stat small{color:var(--muted);font-size:12.5px}
-.hvis .s1{left:-6px;bottom:22%}
+.hvis .s1{left:-6px;bottom:8%}
 .hvis .s2{right:6%;top:6%}
 .hvis .note{position:absolute;left:14px;top:14px;z-index:3}
+.hvis .hlogo{position:absolute;z-index:5;left:-22px;top:34%;width:clamp(96px,12vw,132px);height:auto;border-radius:50%;box-shadow:0 0 0 6px var(--surface),var(--shadow-lg)}
 /* ilanlar */
 .ltools{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:22px}
 .ltools .count{color:var(--muted);font-size:14.5px}
@@ -159,8 +160,8 @@ h1,h2,h3{font-family:var(--f-display);font-weight:var(--display-w,600);font-vari
 .card .imgbox img{transition:transform .9s var(--ease)}
 .card:hover .imgbox img{transform:scale(1.05)}
 .card .badge{position:absolute;left:12px;top:12px;z-index:3;font-size:12px;font-weight:700;padding:5px 10px;border-radius:8px;background:var(--primary);color:var(--on-primary)}
-.card .badge.k{background:var(--accent);color:#2A0F08}
-.card .price{position:absolute;right:12px;bottom:12px;z-index:3;font:800 19px/1 var(--f-display);padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.94);color:#141A33}
+.card .badge.k{background:var(--accent);color:#1D2624}
+.card .price{position:absolute;right:12px;bottom:12px;z-index:3;font:800 19px/1 var(--f-display);padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.94);color:#1D2624}
 .card .body{padding:18px;display:flex;flex-direction:column;gap:10px;flex:1}
 .card h3{font-size:18px;line-height:1.3;letter-spacing:-.01em}
 .card .loc{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px}
@@ -172,12 +173,12 @@ h1,h2,h3{font-family:var(--f-display);font-weight:var(--display-w,600);font-vari
 .lnote{margin-top:16px;font-size:13px;color:var(--muted)}
 /* bant: neden */
 .why{background:var(--ink);color:var(--on-ink);position:relative;overflow:hidden}
-.why::before{content:"";position:absolute;width:640px;height:640px;right:-240px;top:-260px;border-radius:50%;background:radial-gradient(closest-side,rgba(232,115,90,.25),transparent);pointer-events:none}
-.why .eyebrow{color:#F2A08C}.why .head p{color:var(--on-ink-muted)}
+.why::before{content:"";position:absolute;width:640px;height:640px;right:-240px;top:-260px;border-radius:50%;background:radial-gradient(closest-side,rgba(178,160,110,.28),transparent);pointer-events:none}
+.why .eyebrow{color:#D9C58F}.why .head p{color:var(--on-ink-muted)}
 .wgrid{display:grid;gap:14px;position:relative}
 @media(min-width:900px){.wgrid{grid-template-columns:repeat(3,1fr)}}
 .wcard{padding:26px;border-radius:var(--radius);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
-.wcard .n{font:800 40px/1 var(--f-display);background:linear-gradient(120deg,#F6B8A8,#E8735A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wcard .n{font:800 40px/1 var(--f-display);background:linear-gradient(120deg,#E9DCB4,#B2A06E);-webkit-background-clip:text;background-clip:text;color:transparent}
 .wcard b{display:block;font:700 20px/1.25 var(--f-display);margin:14px 0 6px}
 .wcard p{color:var(--on-ink-muted);font-size:15px}
 /* hesaplayıcı + mülk sahibi */
@@ -229,7 +230,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:var(--display-w,600);font-vari
 
 <header class="site-header">
   <div class="wrap nav">
-    <a class="brand" href="#ust"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="var(--primary)"/><path d="M27.5 13.5a9 9 0 1 0 0 11" fill="none" stroke="#E8735A" stroke-width="3.4" stroke-linecap="round"/><path d="M18 30.5l1.6 3.2" stroke="#E8735A" stroke-width="3" stroke-linecap="round"/></svg><span><b>ÇANKAYA</b><small>EMLAK DANIŞMANLIĞI · YOZGAT</small></span></a>
+    <a class="brand" href="#ust"><img class="mark" src="logo.png" alt="" width="42" height="42"><span><b>ÇANKAYA</b><small>EMLAK DANIŞMANLIĞI · YOZGAT</small></span></a>
     <nav class="links" aria-label="Ana menü"><a href="#ilanlar">İlanlar</a><a href="#neden">Neden Çankaya</a><a href="#hesap">Kredi hesabı</a><a href="#sahip">Mülkünüzü satın</a><a href="#ofis">Ofis</a></nav>
     <div class="nav-actions">
       <a class="btn btn-primary nav-cta magnetic" href="tel:+905075091001"><svg class="ico"><use href="#i-phone"/></svg>0507 509 10 01</a>
@@ -256,6 +257,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:var(--display-w,600);font-vari
       <div class="imgbox a"><img src="img/1545324418-cc1a3fa10c00.jpg" alt="" loading="eager"></div>
       <div class="imgbox b"><img src="img/1586023492125-27b2c045efd7.jpg" alt="" loading="eager"></div>
       <span class="pill note">Temsili görsel</span>
+      <img class="hlogo" src="logo.png" alt="Çankaya Emlak Danışmanlığı logosu" width="132" height="132">
       <div class="stat s1"><b>17 ilan</b><small>emlakjet'te yayında</small></div>
       <a class="stat s2 tilt" href="#sahip" style="text-decoration:none"><b style="font-size:17px">Evinizi mi satıyorsunuz?</b><small>Ön değerleme isteyin</small></a>
     </div>
@@ -327,6 +329,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:var(--display-w,600);font-vari
         <dl>
           <div><dt>Adres</dt><dd>Yemenoğlu Center İş Merkezi, Medrese Mah. 1. Sinema Sk. No: 2/15, Kat 6, No: 403, Merkez / Yozgat</dd></div>
           <div><dt>Danışman</dt><dd>Tevfik Çankaya</dd></div>
+          <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/cankayaemlak66/" style="font-weight:600;text-decoration:none">@cankayaemlak66</a></dd></div>
           <div><dt>Telefon</dt><dd><a href="tel:+905075091001" style="font-weight:600;text-decoration:none">0507 509 10 01</a></dd></div>
           <div><dt>Saatler</dt><dd><span class="todo">[çalışma saatleri]</span></dd></div>
           <div><dt>Yetki belgesi</dt><dd>6600092</dd></div>
@@ -346,7 +349,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:var(--display-w,600);font-vari
   <div class="wrap">
     <b style="color:var(--fg);font:800 17px/1 var(--f-display);letter-spacing:.06em">ÇANKAYA EMLAK DANIŞMANLIĞI</b>
     <p>Yemenoğlu Center İş Merkezi, Medrese Mah. 1. Sinema Sk. 2/15, Kat 6 No: 403, Merkez / Yozgat · 0507 509 10 01 · Yetki belgesi: 6600092</p>
-    <p><a href="#kvkk">KVKK aydınlatma metni</a> · <a href="#cerez">Çerez politikası</a></p>
+    <p><a href="https://www.instagram.com/cankayaemlak66/">Instagram: @cankayaemlak66</a> · <a href="#kvkk">KVKK aydınlatma metni</a> · <a href="#cerez">Çerez politikası</a></p>
     <p class="credit">© <span data-year>2026</span> Çankaya Emlak Danışmanlığı · Tasarım önerisi: mrsahiner.com · Görseller temsilidir</p>
   </div>
 </footer>
