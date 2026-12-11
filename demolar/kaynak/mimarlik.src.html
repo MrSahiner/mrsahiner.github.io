@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="tr" data-key="bm-theme">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Bilge Mimarlık · Tasarım önerisi</title>
+<meta name="description" content="Bilge Mimarlık için hazırlanmış web sitesi tasarım önerisi (mrsahiner.com).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js');try{document.documentElement.dataset.theme=localStorage.getItem('bm-theme')||'light'}catch(e){}</script>
+<style>
+:root{
+  --bg:#F3F1EC;--surface:#FFFFFF;--surface-2:#E7E4DC;
+  --fg:#1B1B19;--muted:#5A5853;--border:#DAD6CE;--border-strong:#BDB8AD;
+  --primary:#2F5D50;--primary-hover:#244A40;--on-primary:#FFFFFF;
+  --accent:#9FC4B7;--accent-text:#2F5D50;--terra:#C9734F;--hero-a:#E4EFEA;--hero-b:#F6E7DC;
+  --ink:#161614;--on-ink:#F3F1EC;--on-ink-muted:#B3B0A8;
+  --wa:#1E8E4E;--focus:#2F5D50;
+  --glow:rgba(159,196,183,.25);--glow-strong:rgba(47,93,80,.28);
+  --radius:6px;--btn-r:999px;
+  --shadow-lg:0 24px 50px rgba(27,27,25,.14);
+  --ease:cubic-bezier(.16,1,.3,1);
+  --f-display:"Space Grotesk",Inter,sans-serif;--f-body:Inter,system-ui,sans-serif;--display-w:500;--display-ls:-.025em;
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --bg:#121211;--surface:#1A1A18;--surface-2:#23231F;
+  --fg:#EEECE6;--muted:#A9A69E;--border:#2E2D2A;--border-strong:#4A4943;
+  --primary:#9FC4B7;--primary-hover:#B5D5CA;--on-primary:#10221D;
+  --accent-text:#A9D3C5;--ink:#0A0A09;--terra:#D98A66;--hero-a:#14201C;--hero-b:#23170F;
+  --glow:rgba(159,196,183,.14);--glow-strong:rgba(159,196,183,.25);
+  --shadow-lg:0 24px 50px rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+/*CORE_CSS*/
+.brand b{font:700 19px/1 var(--f-display);letter-spacing:.14em}
+.brand b span{font-weight:400;color:var(--accent-text)}
+.brand small{font-size:11px;letter-spacing:.2em;color:var(--muted);margin-top:4px}
+/* giriş: açık ve renkli */
+.hero{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--hero-a) 0%,var(--bg) 55%,var(--hero-b) 100%)}
+.hero .blueprint{position:absolute;inset:0;width:100%;height:100%;color:var(--primary);opacity:.09;pointer-events:none}
+.hero .wrap{position:relative;display:grid;gap:44px;padding-top:44px;padding-bottom:64px}
+@media(min-width:960px){.hero .wrap{grid-template-columns:1fr 1.05fr;align-items:center;padding-top:72px;padding-bottom:96px;min-height:calc(88vh - 70px)}}
+.hero h1{font-size:clamp(48px,8.4vw,108px);line-height:.94;font-weight:500;margin-top:18px}
+.hero h1 em{font-style:normal;color:var(--primary);position:relative;white-space:nowrap}
+.hero h1 em::after{content:"";position:absolute;left:0;right:.1em;bottom:.06em;height:.14em;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--terra));opacity:.55;z-index:-1}
+.hero .lead{margin-top:22px;max-width:460px;color:var(--muted);font-size:17.5px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.hcats{display:flex;flex-wrap:wrap;gap:8px;margin-top:30px}
+.hcats span{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:13.5px;font-weight:500}
+.hcats i{width:9px;height:9px;border-radius:50%}
+.hvis{position:relative;min-height:440px;translate:var(--px,0) var(--py,0);transition:translate .9s var(--ease)}
+@media(min-width:960px){.hvis{min-height:560px}}
+.hvis .s1{position:absolute;right:0;top:0;width:78%;height:82%;border-radius:var(--radius);background:linear-gradient(150deg,var(--accent),var(--primary))}
+.hvis .s2{position:absolute;left:4%;bottom:2%;width:120px;height:120px;border-radius:50%;background:var(--terra);opacity:.9}
+.hvis .imgbox{position:absolute;border-radius:var(--radius);box-shadow:var(--shadow-lg);background:linear-gradient(135deg,#CFE3DB,#9FC4B7) }
+.hvis .imgbox::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(47,93,80,.14) 0 2px,transparent 2px 46px),linear-gradient(180deg,transparent 62%,rgba(47,93,80,.22) 62%)}
+.hvis .main{left:0;top:10%;width:80%;height:74%}
+.hvis .main img,.hvis .small img{position:relative;z-index:1}
+.hvis .small{right:4%;bottom:0;width:42%;height:40%;border:6px solid var(--surface);background:linear-gradient(135deg,#F2D9C9,#D99A79)}
+.hvis .card{position:absolute;right:6%;top:4%;z-index:4;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow-lg);font-size:13.5px;max-width:210px}
+.hvis .card b{display:block;font:600 16px/1.2 var(--f-display);margin-bottom:2px}
+.hvis .card small{color:var(--muted)}
+.hvis .credit{position:absolute;left:12px;bottom:calc(16% + 12px);z-index:3;font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.5);color:#fff}
+/* manifesto */
+.statement{font:400 clamp(26px,3.6vw,46px)/1.22 var(--f-display);letter-spacing:-.02em;max-width:22ch}
+.statement span{color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--border);border:1px solid var(--border);margin-top:48px}
+@media(min-width:900px){.facts{grid-template-columns:repeat(4,1fr)}}
+.facts div{background:var(--bg);padding:22px}
+.facts b{display:block;font:500 26px/1.1 var(--f-display);letter-spacing:-.02em}
+.facts small{color:var(--muted);font-size:13.5px}
+/* projeler */
+.ptools{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-bottom:26px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.view{display:inline-flex;border:1.5px solid var(--border);border-radius:999px;padding:3px}
+.view button{min-height:38px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:500 14px/1 var(--f-body);cursor:pointer}
+.view button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.gallery{display:grid;gap:18px}
+@media(min-width:760px){.gallery{grid-template-columns:repeat(6,1fr)}.gallery .pj:nth-child(5n+1){grid-column:span 4}.gallery .pj:nth-child(5n+2){grid-column:span 2}.gallery .pj:nth-child(5n+3),.gallery .pj:nth-child(5n+4),.gallery .pj:nth-child(5n+5){grid-column:span 2}}
+.pj{display:flex;flex-direction:column;gap:12px;text-decoration:none}
+.pj .imgbox{aspect-ratio:4/3;border-radius:var(--radius)}
+@media(min-width:760px){.gallery .pj:nth-child(5n+1) .imgbox,.gallery .pj:nth-child(5n+2) .imgbox{aspect-ratio:auto;height:440px}}
+.pj .imgbox img{transition:transform 1s var(--ease)}
+.pj:hover .imgbox img{transform:scale(1.05)}
+.pj .ov{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;padding:18px;background:linear-gradient(180deg,transparent 50%,rgba(0,0,0,.6));color:#fff;opacity:0;transition:opacity .4s var(--ease)}
+.pj:hover .ov,.pj:focus-visible .ov{opacity:1}
+.pj .ov span{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.pj .cap{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.pj h3{font-size:20px;letter-spacing:-.01em}
+.pj small{color:var(--muted);font-size:13px;white-space:nowrap}
+.index{display:none;border-top:1px solid var(--fg)}
+.index a{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:18px 4px;border-bottom:1px solid var(--border);text-decoration:none;transition:background .25s,padding .35s var(--ease)}
+@media(min-width:760px){.index a{grid-template-columns:60px 1.6fr 1fr 80px}}
+.index a:hover{background:var(--surface);padding-left:14px}
+.index .n{font:500 14px/1 var(--f-display);color:var(--muted)}
+.index .t{font:500 clamp(19px,2.4vw,28px)/1.2 var(--f-display);letter-spacing:-.02em}
+.index .c{color:var(--muted);font-size:14px;display:none}
+@media(min-width:760px){.index .c{display:block}}
+.index .y{color:var(--muted);font-size:14px;text-align:right}
+.peek{position:fixed;left:0;top:0;width:300px;height:220px;border-radius:var(--radius);overflow:hidden;pointer-events:none;z-index:60;opacity:0;scale:.9;transition:opacity .25s,scale .35s var(--ease);box-shadow:var(--shadow-lg);background:var(--surface-2)}
+.peek img{width:100%;height:100%;object-fit:cover}
+.peek.on{opacity:1;scale:1}
+.list-mode .gallery{display:none}.list-mode .index{display:block}
+.pnote{margin-top:18px;font-size:13px;color:var(--muted)}
+/* hizmetler */
+.svc{border-top:1px solid var(--fg)}
+.svc details{border-bottom:1px solid var(--border)}
+.svc summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:56px 1fr 32px;align-items:center;gap:12px;padding:24px 0;min-height:56px}
+.svc summary::-webkit-details-marker{display:none}
+.svc .n{font:500 15px/1 var(--f-display);color:var(--muted)}
+.svc .t{font:500 clamp(24px,3.4vw,40px)/1.1 var(--f-display);letter-spacing:-.025em;transition:color .25s,translate .4s var(--ease)}
+.svc summary:hover .t{color:var(--primary);translate:8px 0}
+.svc .pm{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--border-strong);display:grid;place-items:center;transition:rotate .35s var(--ease),background .25s}
+.svc details[open] .pm{rotate:45deg;background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.svc .d{padding:0 0 26px 68px;color:var(--muted);max-width:720px;font-size:16.5px}
+/* süreç */
+.process{background:var(--ink);color:var(--on-ink)}
+.process .eyebrow{color:#BFE0D4}.process .head p{color:var(--on-ink-muted)}
+.pline{list-style:none;margin:0;padding:0;display:grid;gap:28px;position:relative}
+@media(min-width:960px){.pline{grid-template-columns:repeat(4,1fr);gap:20px}.pline::before{content:"";position:absolute;left:0;right:0;top:7px;height:1px;background:rgba(243,241,236,.25)}}
+.pline li{position:relative;padding-left:28px}
+@media(min-width:960px){.pline li{padding:34px 0 0}}
+.pline li::before{content:"";position:absolute;left:0;top:6px;width:15px;height:15px;border-radius:50%;background:var(--ink);border:2px solid #BFE0D4}
+@media(min-width:960px){.pline li::before{top:0}}
+.pline .n{font:500 13px/1 var(--f-display);letter-spacing:.14em;color:#BFE0D4}
+.pline b{display:block;font:500 24px/1.2 var(--f-display);margin:10px 0 8px;letter-spacing:-.02em}
+.pline p{color:var(--on-ink-muted);font-size:15px}
+/* başvuru */
+.brief{display:grid;gap:28px}
+@media(min-width:1000px){.brief{grid-template-columns:1fr 1fr;gap:56px;align-items:start}}
+.bform{display:grid;gap:16px;padding:clamp(20px,4vw,32px);border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+.bform .row{display:grid;gap:14px}
+@media(min-width:560px){.bform .row{grid-template-columns:1fr 1fr}}
+.preview{white-space:pre-line;font-size:14px;line-height:1.55;padding:14px 16px;border-radius:var(--radius);background:var(--surface-2);color:var(--muted);border-left:3px solid var(--primary)}
+.insta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:28px;border-radius:var(--radius);background:var(--surface-2)}
+.insta h3{font-size:26px}
+/* iletişim */
+.contact{display:grid;gap:24px}
+@media(min-width:960px){.contact{grid-template-columns:1fr 1.3fr;align-items:stretch}}
+.contact dl{margin:0;display:grid;gap:0;border-top:1px solid var(--fg)}
+.contact dl div{display:grid;grid-template-columns:120px 1fr;gap:12px;padding:16px 0;border-bottom:1px solid var(--border)}
+.contact dt{color:var(--muted);font-size:14px}.contact dd{margin:0}
+</style>
+</head>
+<body>
+<!--ICONS-->
+<div class="proposal">Tasarım önerisi · <a href="/">mrsahiner.com</a> tarafından Bilge Mimarlık için hazırlanmıştır · Görseller temsilidir</div>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="#ust"><b>BİLGE <span>MİMARLIK</span></b><small>YOZGAT</small></a>
+    <nav class="links" aria-label="Ana menü">
+      <a href="#projeler">Projeler</a><a href="#hizmetler">Hizmetler</a><a href="#surec">Süreç</a><a href="#basvuru">Proje başvurusu</a><a href="#iletisim">İletişim</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-primary nav-cta magnetic" href="#basvuru">Projenizi anlatın</a>
+      <button class="icon-btn" type="button" data-theme-toggle><svg class="ico i-moon"><use href="#i-moon"/></svg><svg class="ico i-sun"><use href="#i-sun"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main id="ust">
+<section class="hero">
+  <svg class="blueprint" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1200 800" fill="none" stroke="currentColor" stroke-width="1"><path d="M0 120H1200M0 280H1200M0 440H1200M0 600H1200M160 0V800M400 0V800M640 0V800M880 0V800M1120 0V800"/><path d="M700 640V300l170-120 170 120v340M760 640V480h80v160M900 380h80v80h-80z" stroke-width="2"/><circle cx="160" cy="600" r="120" stroke-dasharray="4 8"/></svg>
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow">Mimarlık ofisi · Yozgat</span>
+      <h1>Yozgat'ta yaşanacak <em>mekânlar.</em></h1>
+      <p class="lead">Konut, ticari yapı, iç mekân ve restorasyon projeleri. İlk eskizden ruhsata, ruhsattan şantiyeye.</p>
+      <div class="ctas">
+        <a class="btn btn-primary magnetic" href="#projeler">Projeleri gör<svg class="ico"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-outline magnetic" href="https://wa.me/905065835982?text=Merhaba%2C%20bir%20proje%20hakk%C4%B1nda%20g%C3%B6r%C3%BC%C5%9Fmek%20istiyorum."><svg class="ico" style="color:var(--wa)"><use href="#i-wa"/></svg>WhatsApp'tan yazın</a>
+      </div>
+      <div class="hcats"><span><i style="background:#2F5D50"></i>Konut</span><span><i style="background:#9FC4B7"></i>Ticari</span><span><i style="background:#C9734F"></i>İç mekân</span><span><i style="background:#D9B57E"></i>Restorasyon</span></div>
+    </div>
+    <div class="hvis reveal" data-depth="22">
+      <span class="s1" aria-hidden="true"></span><span class="s2" aria-hidden="true"></span>
+      <div class="imgbox main"><img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?fm=jpg&q=72&w=1200&auto=format&fit=crop" alt="" loading="eager"></div>
+      <div class="imgbox small"><img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?fm=jpg&q=70&w=700&auto=format&fit=crop" alt="" loading="eager"></div>
+      <a class="card tilt" href="#basvuru" style="text-decoration:none"><b>Projenizi anlatın</b><small>Pzt – Cmt · 08:30 – 20:30</small></a>
+      <span class="credit">Temsili görsel</span>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <p class="statement reveal">İlk eskizden ruhsata, ruhsattan şantiyeye. <span>Arsanızı, ihtiyacınızı ve bütçenizi dinleyerek başlıyoruz.</span></p>
+    <div class="facts reveal">
+      <div><b>Mimari proje</b><small>Avan ve uygulama</small></div>
+      <div><b>İç mimari</b><small>Ev, ofis, dükkân</small></div>
+      <div><b>Ruhsat</b><small>Belediye süreçleri</small></div>
+      <div><b>Pzt – Cmt</b><small>08:30 – 20:30</small></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="projeler" style="padding-top:0">
+  <div class="wrap" id="pwrap">
+    <div class="head reveal"><span class="eyebrow">Projeler</span><h2>Seçilmiş işler</h2></div>
+    <div class="ptools reveal">
+      <div class="chips" role="group" aria-label="Kategori" id="chips"></div>
+      <div class="view" role="group" aria-label="Görünüm"><button type="button" aria-pressed="true" data-v="g">Galeri</button><button type="button" aria-pressed="false" data-v="l">Liste</button></div>
+    </div>
+    <div class="gallery" id="gallery"></div>
+    <div class="index" id="index"></div>
+    <p class="pnote">Örnek proje adları ve temsili görseller · büronun kendi projeleri, yılları ve fotoğraflarıyla değişecek.</p>
+  </div>
+  <div class="peek" id="peek" aria-hidden="true"><img alt=""></div>
+</section>
+
+<section class="block" id="hizmetler" style="background:var(--surface)">
+  <div class="wrap">
+    <div class="head reveal"><span class="eyebrow">Hizmetler</span><h2>Ne yapıyoruz?</h2><p>Hizmet listesi büroyla netleştirilecek.</p></div>
+    <div class="svc reveal">
+      <details open><summary><span class="n">01</span><span class="t">Mimari proje</span><span class="pm" aria-hidden="true">+</span></summary><p class="d">Konut ve ticari yapılar için avan ve uygulama projeleri. Arsanın imar durumu ve ihtiyaç programıyla başlar.</p></details>
+      <details><summary><span class="n">02</span><span class="t">İç mimari</span><span class="pm" aria-hidden="true">+</span></summary><p class="d">Ev, ofis ve dükkân iç mekân tasarımı; malzeme, aydınlatma ve mobilya seçimleriyle birlikte.</p></details>
+      <details><summary><span class="n">03</span><span class="t">Ruhsat süreçleri</span><span class="pm" aria-hidden="true">+</span></summary><p class="d">Belediye başvuruları, gerekli belgelerin hazırlanması ve onay sürecinin takibi.</p></details>
+      <details><summary><span class="n">04</span><span class="t">Uygulama takibi</span><span class="pm" aria-hidden="true">+</span></summary><p class="d">Projenin sahada doğru uygulanması için şantiye ziyaretleri ve detay çözümleri.</p></details>
+      <details><summary><span class="n">05</span><span class="t">Restorasyon</span><span class="pm" aria-hidden="true">+</span></summary><p class="d">Geleneksel Yozgat evleri ve tarihi yapılar için rölöve, restitüsyon ve restorasyon projeleri.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="block process" id="surec">
+  <div class="wrap">
+    <div class="head reveal"><span class="eyebrow">Süreç</span><h2>Bir proje nasıl ilerler?</h2><p>Her proje farklıdır; bu, genel çalışma akışıdır.</p></div>
+    <ol class="pline">
+      <li class="reveal"><span class="n">01</span><b>Tanışma</b><p>Arsanızı ya da mekânınızı, ihtiyaçlarınızı ve bütçenizi konuşuruz.</p></li>
+      <li class="reveal"><span class="n">02</span><b>Eskiz ve konsept</b><p>İlk fikirleri çizer, yönü birlikte belirleriz.</p></li>
+      <li class="reveal"><span class="n">03</span><b>Proje ve ruhsat</b><p>Projeyi hazırlar, onay sürecini takip ederiz.</p></li>
+      <li class="reveal"><span class="n">04</span><b>Uygulama</b><p>Yapım sürecinde projenin doğru uygulanmasını izleriz.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="block" id="basvuru">
+  <div class="wrap brief">
+    <div class="reveal">
+      <div class="head"><span class="eyebrow">Proje başvurusu</span><h2>Aklınızdakini birkaç adımda anlatın</h2><p>Seçimlerinize göre hazır bir mesaj oluşur; WhatsApp'tan büroya gönderirsiniz. İlk görüşmede bu bilgilerle başlarız.</p></div>
+      <div class="insta"><div><h3>Güncel çalışmalar Instagram'da</h3><p style="color:var(--muted);margin-top:4px">Şantiyeden ve tamamlanan işlerden kareler: <span class="todo">@[kullanıcı adı]</span></p></div><a class="btn btn-outline" href="https://www.instagram.com/"><svg class="ico"><use href="#i-insta"/></svg>Takip edin</a></div>
+    </div>
+    <form class="bform reveal" id="bform" novalidate>
+      <div class="row">
+        <div class="field"><label for="b-tur">Proje türü</label><select id="b-tur"><option>Müstakil konut</option><option>Apartman</option><option>Ticari yapı</option><option>İç mekân</option><option>Restorasyon</option></select></div>
+        <div class="field"><label for="b-yer">Konum</label><select id="b-yer"><option>Yozgat Merkez</option><option>Yozgat ilçeleri</option><option>Başka il</option></select></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="b-asama">Şu anki durum</label><select id="b-asama"><option>Arsam var, proje yok</option><option>Mevcut yapıyı yenilemek istiyorum</option><option>Henüz fikir aşamasındayım</option></select></div>
+        <div class="field"><label for="b-m2">Yaklaşık alan (m²)</label><input id="b-m2" inputmode="numeric" placeholder="ör. 450"></div>
+      </div>
+      <div class="field"><label for="b-not">Kısa not (isteğe bağlı)</label><textarea id="b-not" maxlength="400" placeholder="Kat sayısı, oda ihtiyacı, zamanlama…"></textarea></div>
+      <div><span style="font-size:13px;font-weight:600;color:var(--muted)">Gönderilecek mesaj</span><p class="preview" id="b-prev" aria-live="polite"></p></div>
+      <button class="btn btn-wa magnetic" type="submit"><svg class="ico"><use href="#i-wa"/></svg>WhatsApp'tan gönder</button>
+    </form>
+  </div>
+</section>
+
+<section class="block" id="iletisim" style="padding-top:0">
+  <div class="wrap">
+    <div class="head reveal"><span class="eyebrow">İletişim</span><h2>Ofis</h2></div>
+    <div class="contact">
+      <div class="reveal">
+        <dl>
+          <div><dt>Adres</dt><dd>Medrese Mah., Şehit Mehmet Alper Sk.<br>Doktorlar Apt. K:1 No:1, Merkez / Yozgat</dd></div>
+          <div><dt>Telefon</dt><dd><a href="tel:+905065835982" style="text-decoration:none;font-weight:600">0506 583 59 82</a></dd></div>
+          <div><dt>Saatler</dt><dd>Pazartesi – Cumartesi · 08:30 – 20:30</dd></div>
+          <div><dt>E-posta</dt><dd><span class="todo">[e-posta adresi]</span></dd></div>
+        </dl>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:22px">
+          <a class="btn btn-primary magnetic" href="https://wa.me/905065835982?text=Merhaba%2C%20bir%20proje%20hakk%C4%B1nda%20g%C3%B6r%C3%BC%C5%9Fmek%20istiyorum."><svg class="ico"><use href="#i-wa"/></svg>WhatsApp'tan yazın</a>
+          <a class="btn btn-outline magnetic" href="https://www.google.com/maps/search/?api=1&query=Bilge+Mimarl%C4%B1k+Yozgat"><svg class="ico"><use href="#i-pin"/></svg>Yol tarifi al</a>
+        </div>
+      </div>
+      <div class="reveal" style="min-height:320px"><iframe class="map" title="Ofisin haritadaki konumu" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Bilge%20Mimarl%C4%B1k%20Yozgat&z=16&output=embed"></iframe></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <b style="color:var(--fg);font:700 16px/1 var(--f-display);letter-spacing:.14em">BİLGE MİMARLIK</b>
+    <p>Medrese Mah., Şehit Mehmet Alper Sk., Doktorlar Apt. K:1 No:1, Merkez / Yozgat · 0506 583 59 82</p>
+    <p><a href="#kvkk">KVKK aydınlatma metni</a> · <a href="#cerez">Çerez politikası</a></p>
+    <p class="credit">© <span data-year>2026</span> Bilge Mimarlık · Tasarım önerisi: mrsahiner.com · Görseller temsilidir</p>
+  </div>
+</footer>
+
+<nav class="bottombar" aria-label="Hızlı iletişim">
+  <a class="btn btn-outline" href="tel:+905065835982"><svg class="ico"><use href="#i-phone"/></svg>Ara</a>
+  <a class="btn btn-wa" href="https://wa.me/905065835982?text=Merhaba%2C%20bir%20proje%20hakk%C4%B1nda%20g%C3%B6r%C3%BC%C5%9Fmek%20istiyorum."><svg class="ico"><use href="#i-wa"/></svg>WhatsApp</a>
+</nav>
+
+<script>
+const U=(id,w)=>`https://images.unsplash.com/photo-${id}?fm=jpg&q=70&w=${w||1200}&auto=format&fit=crop`;
+const P=[
+ {t:'Müstakil konut',c:'Konut',img:'1600596542815-ffad4c1539a9'},
+ {t:'Apartman projesi',c:'Konut',img:'1545324418-cc1a3fa10c00'},
+ {t:'Ofis katı yenileme',c:'İç mekân',img:'1497366216548-37526070297c'},
+ {t:'Cadde üstü dükkân',c:'Ticari',img:'1555396273-367ea4eb4db5'},
+ {t:'Kırsal ev yenileme',c:'Restorasyon',img:'1518780664697-55e3ad937233'},
+ {t:'Salon ve mutfak',c:'İç mekân',img:'1600607687939-ce8a6c25118c'},
+ {t:'Ofis binası cephesi',c:'Ticari',img:'1486406146926-c627a92ad1ab'}
+];
+const CATS=['Tümü','Konut','Ticari','İç mekân','Restorasyon'];
+let cat='Tümü';
+const chips=document.getElementById('chips'),gal=document.getElementById('gallery'),idx=document.getElementById('index'),pw=document.getElementById('pwrap');
+function draw(){const L=P.map((p,i)=>({...p,n:i+1})).filter(p=>cat==='Tümü'||p.c===cat);
+ gal.innerHTML=L.map(p=>`<a class="pj reveal in" href="#projeler" aria-label="${p.t}, ${p.c}"><div class="imgbox tilt"><img src="${U(p.img,1100)}" alt="" loading="lazy"><span class="tagline">Örnek proje</span><span class="ov"><span>Projeyi incele<svg class="ico"><use href="#i-arrow"/></svg></span></span></div><div class="cap"><h3>${p.t}</h3><small>${p.c} · Yozgat</small></div></a>`).join('');
+ idx.innerHTML=L.map(p=>`<a href="#projeler" data-img="${p.img}"><span class="n">${String(p.n).padStart(2,'0')}</span><span class="t">${p.t}</span><span class="c">${p.c}</span><span class="y">[yıl]</span></a>`).join('');
+ gal.querySelectorAll('img').forEach(i=>i.addEventListener('error',()=>i.style.visibility='hidden'));window.tilt&&tilt(gal)}
+chips.innerHTML=CATS.map(c=>`<button type="button" class="chip" aria-pressed="${c===cat}">${c}</button>`).join('');
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.textContent;chips.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+document.querySelectorAll('.view button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.view button').forEach(x=>x.setAttribute('aria-pressed',x===b));pw.classList.toggle('list-mode',b.dataset.v==='l')}));
+draw();
+// liste görünümünde imleci izleyen önizleme
+const peek=document.getElementById('peek'),pimg=peek.querySelector('img');
+if(matchMedia('(hover: hover) and (pointer: fine)').matches){
+ idx.addEventListener('pointerover',e=>{const a=e.target.closest('a');if(!a)return;pimg.src=U(a.dataset.img,600);peek.classList.add('on')});
+ idx.addEventListener('pointerleave',()=>peek.classList.remove('on'));
+ idx.addEventListener('pointermove',e=>{peek.style.translate=(e.clientX+24)+'px '+(e.clientY-110)+'px'})}
+// başvuru mesajı
+const $=id=>document.getElementById(id);
+function msg(){const m2=$('b-m2').value.replace(/\D/g,'');const n=$('b-not').value.trim();return `Merhaba, bir proje için görüşmek istiyorum.\nProje türü: ${$('b-tur').value}\nKonum: ${$('b-yer').value}\nDurum: ${$('b-asama').value}`+(m2?`\nYaklaşık alan: ${m2} m²`:'')+(n?`\nNot: ${n}`:'')}
+['b-tur','b-yer','b-asama','b-m2','b-not'].forEach(id=>$(id).addEventListener('input',()=>$('b-prev').textContent=msg()));
+$('b-prev').textContent=msg();
+$('bform').addEventListener('submit',e=>{e.preventDefault();window.open('https://wa.me/905065835982?text='+encodeURIComponent(msg()),'_blank','noopener')});
+/*CORE_JS*/
+</script>
+</body>
+</html>
