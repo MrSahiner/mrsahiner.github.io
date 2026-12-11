@@ -8,29 +8,30 @@
 <meta name="description" content="Mehmet Yaman Aktar (Yozgat) için hazırlanmış web sitesi tasarım önerisi (mrsahiner.com).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Kaushan+Script&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add('js');try{document.documentElement.dataset.theme=localStorage.getItem('myaktar-theme')||'light'}catch(e){}</script>
 <style>
 :root{
-  --bg:#FAF5EC;--surface:#FFFFFF;--surface-2:#F1E8D8;
-  --fg:#2A2118;--muted:#5E5244;--border:#E6DAC5;--border-strong:#CDBB9C;
-  --primary:#3D5A3A;--primary-hover:#2F472D;--on-primary:#FFFFFF;
-  --accent:#D08A2E;--accent-text:#8A5414;
-  --ink:#26331F;--on-ink:#F6EFE2;--on-ink-muted:#C3C9B6;
-  --wa:#1E8E4E;--focus:#D08A2E;
-  --glow:rgba(208,138,46,.22);--glow-strong:rgba(61,90,58,.3);
+  --bg:#FAF6EE;--surface:#FFFFFF;--surface-2:#EFE7D8;
+  --fg:#231C14;--muted:#5A4F42;--border:#E4D9C6;--border-strong:#CAB89A;
+  --primary:#2C7A2C;--primary-hover:#226322;--on-primary:#FFFFFF;
+  --accent:#D7261E;--accent-text:#B21E17;
+  --ink:#1C3A1E;--on-ink:#F4F1E6;--on-ink-muted:#BFD0BA;
+  --wa:#1E8E4E;--focus:#D7261E;
+  --glow:rgba(215,38,30,.16);--glow-strong:rgba(44,122,44,.3);
   --radius:18px;--btn-r:12px;
-  --shadow-lg:0 2px 4px rgba(42,33,24,.05),0 20px 44px rgba(42,33,24,.12);
+  --shadow-lg:0 2px 4px rgba(35,28,20,.05),0 20px 44px rgba(35,28,20,.12);
   --ease:cubic-bezier(.16,1,.3,1);
   --f-display:Fraunces,Georgia,serif;--f-body:Inter,system-ui,sans-serif;--display-w:700;--display-ls:-.015em;
+  --f-script:"Kaushan Script","Brush Script MT",cursive;
   color-scheme:light;
 }
 [data-theme="dark"]{
-  --bg:#15130F;--surface:#1E1B16;--surface-2:#28241D;
-  --fg:#F2EADB;--muted:#B4A890;--border:#332E25;--border-strong:#4E4639;
-  --primary:#A9C79A;--primary-hover:#BCD6AE;--on-primary:#18200F;
-  --accent-text:#E5A85A;--ink:#0F130D;
-  --glow:rgba(229,168,90,.14);--glow-strong:rgba(169,199,154,.22);
+  --bg:#12150F;--surface:#1A1E17;--surface-2:#242A20;
+  --fg:#F1EDE2;--muted:#AFB3A2;--border:#2E3429;--border-strong:#475040;
+  --primary:#8ED07E;--primary-hover:#A5DC97;--on-primary:#102010;
+  --accent-text:#FF8478;--ink:#0B120B;
+  --glow:rgba(255,132,120,.12);--glow-strong:rgba(142,208,126,.22);
   --shadow-lg:0 20px 44px rgba(0,0,0,.5);
   color-scheme:dark;
 }
@@ -118,8 +119,8 @@ h1,h2,h3{font-family:var(--f-display);font-weight:var(--display-w,600);font-vari
 
 h1,h2,h3{font-variant-numeric:lining-nums}
 .brand{flex-direction:row;align-items:center;gap:10px}
-.brand .mark{width:40px;height:40px;flex:none}
-.brand b{display:block;font:700 20px/1 var(--f-display);letter-spacing:.01em}
+.brand .mark{width:58px;height:40px;flex:none}
+.brand b{display:block;font:400 22px/1 var(--f-script);color:var(--accent-text)}
 .brand small{display:block;font:600 10px/1.3 var(--f-body);letter-spacing:.22em;color:var(--muted);margin-top:4px}
 /* giriş */
 .hero{position:relative;overflow:hidden}
@@ -128,7 +129,9 @@ h1,h2,h3{font-variant-numeric:lining-nums}
 .hero .wrap{position:relative;z-index:1;display:grid;gap:40px;padding-top:40px;padding-bottom:60px}
 @media(min-width:1000px){.hero .wrap{grid-template-columns:1.05fr .95fr;align-items:center;padding-top:64px;padding-bottom:84px}}
 .hero h1{font-size:clamp(40px,6.4vw,72px);line-height:1.02;margin-top:18px;text-wrap:balance}
-.hero h1 span{font-style:italic;color:var(--accent-text)}
+.hero h1 span{font-style:italic;color:var(--primary)}
+.lines{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.lines span{font:700 12.5px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;padding:9px 12px;border-radius:8px;background:var(--primary);color:var(--on-primary)}
 .hero .lead{margin-top:18px;max-width:520px;color:var(--muted);font-size:17.5px}
 .status{display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:8px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:14px;font-weight:600}
 .status i{width:9px;height:9px;border-radius:50%;background:#B3261E}
@@ -137,15 +140,16 @@ h1,h2,h3{font-variant-numeric:lining-nums}
 .hvis{position:relative;min-height:420px;translate:var(--px,0) var(--py,0);transition:translate .9s var(--ease)}
 @media(min-width:1000px){.hvis{min-height:540px}}
 .hvis .imgbox{position:absolute;border-radius:26px;box-shadow:var(--shadow-lg)}
-.hvis .a{inset:0 10% 16% 0;background:linear-gradient(140deg,#E7C79A,#8A5414)}
-.hvis .b{right:0;bottom:0;width:44%;height:44%;border:6px solid var(--surface);background:linear-gradient(140deg,#C9D6BE,#3D5A3A)}
+.hvis .a{inset:0 10% 16% 0;background:linear-gradient(140deg,#D9B98A,#6B4524)}
+.hvis .b{right:0;bottom:0;width:44%;height:44%;border:6px solid var(--surface);background:linear-gradient(140deg,#C9DDBE,#2C7A2C)}
+.hvis .sign{position:absolute;z-index:5;left:-26px;top:30%;width:clamp(170px,22vw,240px);height:auto;filter:drop-shadow(0 14px 24px rgba(0,0,0,.28))}
 .hvis .stat{position:absolute;z-index:4;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow-lg)}
 .hvis .stat b{display:block;font:700 19px/1.1 var(--f-display)}
 .hvis .stat small{color:var(--muted);font-size:12.5px}
-.hvis .s1{left:-8px;bottom:9%}
+.hvis .s1{left:-8px;bottom:6%}
 .hvis .s2{right:4%;top:5%}
 .hvis .note{position:absolute;left:14px;top:14px;z-index:3}
-@media(max-width:640px){.hvis .s2{top:auto;bottom:40%;right:-4px}.hvis .s1{bottom:4%}}
+@media(max-width:640px){.hvis .s2{top:auto;bottom:40%;right:-4px}.hvis .s1{bottom:4%}.hvis .sign{width:150px;left:-8px;top:9%}.hvis .note{left:auto;right:14px}}
 /* reyonlar */
 .cats{display:grid;gap:14px;grid-template-columns:repeat(2,1fr)}
 @media(min-width:900px){.cats{grid-template-columns:repeat(3,1fr);gap:18px}}
@@ -186,18 +190,18 @@ h1,h2,h3{font-variant-numeric:lining-nums}
 .lnote{margin-top:16px;font-size:13px;color:var(--muted)}
 /* bant: nasıl */
 .how{background:var(--ink);color:var(--on-ink);position:relative;overflow:hidden}
-.how::before{content:"";position:absolute;width:640px;height:640px;right:-240px;top:-260px;border-radius:50%;background:radial-gradient(closest-side,rgba(208,138,46,.28),transparent);pointer-events:none}
-.how .eyebrow{color:#EDB46B}.how .head p{color:var(--on-ink-muted)}
+.how::before{content:"";position:absolute;width:640px;height:640px;right:-240px;top:-260px;border-radius:50%;background:radial-gradient(closest-side,rgba(215,38,30,.22),transparent);pointer-events:none}
+.how .eyebrow{color:#F4A09A}.how .head p{color:var(--on-ink-muted)}
 .wgrid{display:grid;gap:14px;position:relative}
 @media(min-width:900px){.wgrid{grid-template-columns:repeat(3,1fr)}}
 .wcard{padding:26px;border-radius:var(--radius);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
-.wcard .n{font:700 40px/1 var(--f-display);color:#EDB46B}
+.wcard .n{font:700 40px/1 var(--f-display);color:#9BD98A}
 .wcard b{display:block;font:700 21px/1.25 var(--f-display);margin:14px 0 6px}
 .wcard p{color:var(--on-ink-muted);font-size:15px}
 /* bilgilendirme */
-.notice{display:grid;gap:14px;padding:clamp(20px,4vw,30px);border-radius:var(--radius);background:color-mix(in srgb,var(--accent) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 35%,var(--border))}
+.notice{display:grid;gap:14px;padding:clamp(20px,4vw,30px);border-radius:var(--radius);background:color-mix(in srgb,var(--primary) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--primary) 30%,var(--border))}
 @media(min-width:860px){.notice{grid-template-columns:auto 1fr;gap:22px}}
-.notice .ico{width:30px;height:30px;color:var(--accent-text)}
+.notice .ico{width:30px;height:30px;color:var(--primary)}
 .notice h3{font-size:22px}
 .notice ul{margin:10px 0 0;padding-left:18px;color:var(--muted);display:grid;gap:6px}
 .two{display:grid;gap:24px}
@@ -210,7 +214,7 @@ h1,h2,h3{font-variant-numeric:lining-nums}
 .office dt{color:var(--muted)}.office dd{margin:0}
 .fab{position:fixed;right:22px;bottom:22px;z-index:44;width:58px;height:58px;border-radius:50%;display:none;place-items:center;background:var(--wa);color:#fff;box-shadow:0 12px 30px rgba(30,142,78,.35)}
 @media(min-width:960px){.fab{display:grid}}
-.count-badge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--accent);color:#2A2118;font:700 12px/1 var(--f-body)}
+.count-badge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--accent);color:#fff;font:700 12px/1 var(--f-body)}
 </style>
 </head>
 <body>
@@ -232,7 +236,7 @@ h1,h2,h3{font-variant-numeric:lining-nums}
 
 <header class="site-header">
   <div class="wrap nav">
-    <a class="brand" href="#ust"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="var(--primary)"/><path d="M12 28c0-9 6-15 16-16-1 10-7 16-16 16z" fill="#E8B062"/><path d="M12 28l9-9" stroke="var(--primary)" stroke-width="1.8" stroke-linecap="round"/></svg><span><b>Mehmet Yaman</b><small>AKTAR · YOZGAT</small></span></a>
+    <a class="brand" href="#ust"><svg class="mark" viewBox="0 0 64 44" aria-hidden="true"><path d="M24 12c-4-6-11-7-15-5 3 5 9 7 15 5z" fill="#3E9A35"/><path d="M40 12c4-6 11-7 15-5-3 5-9 7-15 5z" fill="#3E9A35"/><path d="M32 12c-3-4-2-9 1-11 2 3 2 8-1 11z" fill="#D7261E"/><ellipse cx="32" cy="27" rx="30" ry="15" fill="#2C7A2C" stroke="#fff" stroke-width="2.5"/><ellipse cx="32" cy="27" rx="25" ry="11" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/><text x="32" y="32" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="12" letter-spacing="1.5" fill="#fff">AKTAR</text></svg><span><b>Mehmet Yaman</b><small>AKTAR · YOZGAT</small></span></a>
     <nav class="links" aria-label="Ana menü"><a href="#reyonlar">Reyonlar</a><a href="#urunler">Sipariş listesi</a><a href="#nasil">Nasıl çalışır</a><a href="#sss">Sorular</a><a href="#dukkan">Dükkân</a></nav>
     <div class="nav-actions">
       <a class="btn btn-primary nav-cta magnetic" href="tel:+905466460737"><svg class="ico"><use href="#i-phone"/></svg>0546 646 07 37</a>
@@ -246,8 +250,9 @@ h1,h2,h3{font-variant-numeric:lining-nums}
   <div class="wrap">
     <div class="reveal">
       <span class="eyebrow">Yozgat Merkez · Adnan Menderes Bulvarı</span>
-      <h1>Baharat, bitki çayı ve <span>doğal ürünler</span></h1>
+      <h1>Kuruyemiş, baharat ve <span>aktar ürünleri</span></h1>
       <p class="lead">Aradığınız ürünü listenize ekleyin, gramajını seçin, WhatsApp'tan gönderin. Siz gelene kadar hazırlayalım.</p>
+      <div class="lines" aria-label="Reyonlar"><span>Kuruyemiş</span><span>Baharat</span><span>Bitkiler</span></div>
       <span class="status" id="status"><i></i><span id="status-t">Her gün 07:45–22:00</span></span>
       <div class="ctas">
         <a class="btn btn-primary magnetic" href="#urunler">Sipariş listesi hazırla<svg class="ico"><use href="#i-arrow"/></svg></a>
@@ -258,6 +263,7 @@ h1,h2,h3{font-variant-numeric:lining-nums}
       <div class="imgbox a"><img src="img/1532336414038-cf19250c5757.jpg" alt="" loading="eager"></div>
       <div class="imgbox b"><img src="img/1564890369478-c89ca6d9cde9.jpg" alt="" loading="eager"></div>
       <span class="pill note">Temsili görsel</span>
+      <svg class="sign" viewBox="0 0 240 150" role="img" aria-label="Mehmet Yaman Aktar tabelası"><path d="M92 40c-14-20-40-24-56-16 10 18 34 25 56 16z" fill="#3E9A35"/><path d="M148 40c14-20 40-24 56-16-10 18-34 25-56 16z" fill="#3E9A35"/><path d="M93 39c-13-15-30-18-46-14" stroke="#2C7A2C" stroke-width="2" fill="none"/><path d="M147 39c13-15 30-18 46-14" stroke="#2C7A2C" stroke-width="2" fill="none"/><path d="M120 42c-10-12-8-30 4-38 8 12 6 28-4 38z" fill="#D7261E"/><ellipse cx="120" cy="92" rx="112" ry="52" fill="#2C7A2C" stroke="#fff" stroke-width="7"/><ellipse cx="120" cy="92" rx="96" ry="40" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.5"/><text x="120" y="86" text-anchor="middle" font-family="'Kaushan Script','Brush Script MT',cursive" font-size="34" fill="#E3261D" stroke="#fff" stroke-width="5" paint-order="stroke" transform="rotate(-4 120 86)">Mehmet Yaman</text><text x="120" y="122" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="25" letter-spacing="4" fill="#fff" stroke="#1C3A1E" stroke-width="1.5" paint-order="stroke">AKTAR</text></svg>
       <div class="stat s1"><b>Haftanın 7 günü</b><small>07:45'ten 22:00'ye kadar açık</small></div>
       <a class="stat s2 tilt" href="#urunler" style="text-decoration:none"><b>Listeni hazırla</b><small>WhatsApp'tan tek mesajla gönder</small></a>
     </div>
@@ -266,7 +272,7 @@ h1,h2,h3{font-variant-numeric:lining-nums}
 
 <section class="block" id="reyonlar" style="padding-top:28px">
   <div class="wrap">
-    <div class="head reveal"><span class="eyebrow">Reyonlar</span><h2>Dükkânda neler var?</h2><p>Bir reyona dokunun, o reyonun ürünleri sipariş listesinde açılsın. <span class="todo">[reyonlar dükkânla netleştirilecek]</span></p></div>
+    <div class="head reveal"><span class="eyebrow">Reyonlar</span><h2>Dükkânda neler var?</h2><p>Tabeladaki gibi: kuruyemiş, baharat ve bitkiler. Bir reyona dokunun, ürünleri sipariş listesinde açılsın. <span class="todo">[bal ve yağ reyonları teyit edilecek]</span></p></div>
     <div class="cats" id="cats"></div>
   </div>
 </section>
@@ -357,7 +363,8 @@ h1,h2,h3{font-variant-numeric:lining-nums}
 
 <footer class="site-footer">
   <div class="wrap">
-    <b style="color:var(--fg);font:700 18px/1 var(--f-display)">Mehmet Yaman Aktar</b>
+    <b style="color:var(--accent-text);font:400 24px/1 var(--f-script)">Mehmet Yaman <span style="font:800 15px/1 var(--f-body);letter-spacing:.12em;color:var(--primary)">AKTAR</span></b>
+    <p style="font-weight:600;color:var(--fg)">Kuruyemiş · Baharat · Bitkiler</p>
     <p>Medrese Mah., Adnan Menderes Blv. No: 105, Merkez / Yozgat · 0546 646 07 37 · Her gün 07:45–22:00</p>
     <p><a href="#kvkk">KVKK aydınlatma metni</a> · <a href="#cerez">Çerez politikası</a></p>
     <p class="credit">© <span data-year>2026</span> Mehmet Yaman Aktar · Tasarım önerisi: mrsahiner.com · Görseller temsilidir</p>
@@ -374,22 +381,22 @@ h1,h2,h3{font-variant-numeric:lining-nums}
 const WA='905466460737',U=id=>`img/${id}.jpg`;
 const $=id=>document.getElementById(id);
 const C=[
+ {k:'Kuruyemiş',d:'Badem, ceviz, kuru meyve…',img:'1608797178974-15b35a64ede9'},
  {k:'Baharat',d:'Pul biber, kimyon, kekik…',img:'1596040033229-a9821ebd058d'},
  {k:'Bitki çayı',d:'Ihlamur, papatya, adaçayı…',img:'1615485500704-8e990f9900f7'},
  {k:'Kurutulmuş bitki',d:'Biberiye, defne, nane…',img:'1563822249366-3efb23b8e0c9'},
  {k:'Bal ve arı ürünleri',d:'Çiçek balı, polen…',img:'1558642452-9d2a7deb7f62'},
- {k:'Doğal yağlar',d:'Zeytinyağı, çörek otu yağı…',img:'1474979266404-7eaacbcd87c5'},
- {k:'Kuruyemiş',d:'Badem, ceviz, kuru meyve…',img:'1608797178974-15b35a64ede9'}
+ {k:'Doğal yağlar',d:'Zeytinyağı, çörek otu yağı…',img:'1474979266404-7eaacbcd87c5'}
 ];
 const G=['50 g','100 g','250 g','500 g','1 kg'],K=['1 kavanoz (450 g)','1 kavanoz (850 g)'],Y=['250 ml','500 ml','1 litre'];
 const P=[
+ ['Badem','Kuruyemiş','#B07A4A',G],['Ceviz içi','Kuruyemiş','#9B7149',G],['Leblebi','Kuruyemiş','#D8B46A',G],['Kuru kayısı','Kuruyemiş','#E09A3E',G],
  ['Pul biber','Baharat','#B23A1E',G],['Kimyon','Baharat','#9A6A2F',G],['Kekik','Baharat','#6E7B3E',G],['Zerdeçal','Baharat','#D9A21B',G],['Tarçın','Baharat','#8A4B24',G],['Karabiber','Baharat','#2F2A25',G],
  ['Ihlamur','Bitki çayı','#B9A65A',G],['Papatya','Bitki çayı','#E3C65A',G],['Adaçayı','Bitki çayı','#8C9F86',G],['Kuşburnu','Bitki çayı','#B5361F',G],['Melisa','Bitki çayı','#7F9A55',G],
  ['Biberiye','Kurutulmuş bitki','#5C7350',G],['Defne yaprağı','Kurutulmuş bitki','#7C8B4A',G],['Nane','Kurutulmuş bitki','#4E7F4A',G],
  ['Çiçek balı','Bal ve arı ürünleri','#D49A2A',K],['Polen','Bal ve arı ürünleri','#E2B033',G],
- ['Zeytinyağı','Doğal yağlar','#9DA03A',Y],['Çörek otu yağı','Doğal yağlar','#3B2F22',['100 ml','250 ml']],
- ['Badem','Kuruyemiş','#B07A4A',G],['Ceviz içi','Kuruyemiş','#9B7149',G],['Kuru kayısı','Kuruyemiş','#E09A3E',G]
-].map(([n,k,c,o],i)=>({n,k,c,o,i}));
+ ['Zeytinyağı','Doğal yağlar','#9DA03A',Y],['Çörek otu yağı','Doğal yağlar','#3B2F22',['100 ml','250 ml']]
+ ].map(([n,k,c,o],i)=>({n,k,c,o,i}));
 let chip='Tümü',teslim='Dükkândan alacağım';const cart=[];
 $('cats').innerHTML=C.map(c=>`<button type="button" class="cat tilt reveal" data-k="${c.k}"><div class="imgbox"><img src="${U(c.img)}" alt="" loading="lazy"></div><span><b>${c.k}</b><small>${c.d}</small></span></button>`).join('');
 $('cats').addEventListener('click',e=>{const b=e.target.closest('.cat');if(!b)return;setChip(b.dataset.k);$('urunler').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
