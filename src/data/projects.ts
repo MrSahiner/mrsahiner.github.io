@@ -14,13 +14,19 @@ import kgInvitation from "../assets/projects/kutligo/davetiye.png";
 import kgRsvp from "../assets/projects/kutligo/davetiye-lcv.png";
 import kgCreate from "../assets/projects/kutligo/olustur.png";
 import kgTemplates from "../assets/projects/kutligo/sablon.png";
+import nqMap from "../assets/projects/notquest/harita.png";
+import nqBattle from "../assets/projects/notquest/savas.png";
+import nqWrong from "../assets/projects/notquest/yanlis.png";
+import nqUpload from "../assets/projects/notquest/yukle.png";
+import nqMapDesktop from "../assets/projects/notquest/harita-masaustu.png";
+import nqUploadDesktop from "../assets/projects/notquest/yukle-masaustu.png";
 
 export type Category = "web" | "mobile" | "backend";
 
 type Localized = Record<Lang, string>;
 
 export interface Project {
-  slug: "kutligo" | "coffee-go";
+  slug: "kutligo" | "coffee-go" | "notquest";
   route: RouteKey;
   name: string;
   meta: Localized;
@@ -37,6 +43,12 @@ export interface Project {
   cover: { desktop: ImageMetadata; phone: ImageMetadata };
   /** Herkese açık örnek kod reposu (varsa). */
   sampleRepo?: string;
+  /** Projenin kendisi açık kaynaksa kaynak kodu reposu. */
+  sourceRepo?: string;
+  /** Yayındaki sürümün adresi (varsa). */
+  liveUrl?: string;
+  /** Ekran görüntülerinin nasıl alındığı; verilmezse genel not gösterilir. */
+  screensNote?: Localized;
 }
 
 /** Coffee Go'nun çeviri hattından sadeleştirilmiş, herkese açık örnek. */
@@ -247,6 +259,112 @@ export const projects: Project[] = [
         image: cgMenuPanel,
         kind: "desktop",
         caption: { tr: "Menü, fiyat ve alerjen yönetimi", en: "Managing the menu, prices and allergens" },
+      },
+    ],
+  },
+  {
+    slug: "notquest",
+    route: "projectNotquest",
+    name: "NotQuest",
+    meta: { tr: "Açık kaynak · 2026 · Web", en: "Open source · 2026 · Web" },
+    status: { tr: "Yayında · notquest.vercel.app", en: "Live · notquest.vercel.app" },
+    pitch: {
+      tr: "Ders slaytlarını boss savaşlarına çeviren çalışma uygulaması. Instagram'da takipçilerin oylarıyla, herkesin önünde geliştiriliyor.",
+      en: "A study app that turns lecture slides into boss battles. Built in public on Instagram, with followers voting on what comes next.",
+    },
+    features: [
+      {
+        icon: "file-text",
+        text: {
+          tr: "Haftanın slaytını yükle, yapay zekâ konuları ve soruları çıkarsın",
+          en: "Upload the week's slides and AI pulls out the topics and questions",
+        },
+      },
+      {
+        icon: "map",
+        text: {
+          tr: "Her hafta bir bölüm; son durakta vize ve final boss'u",
+          en: "Each week is a level, with midterm and final bosses at the end",
+        },
+      },
+      {
+        icon: "shield-check",
+        text: {
+          tr: "PDF cihazdan çıkmaz; yapay zekâya yalnızca metin gider",
+          en: "The PDF never leaves the device; only the text is sent to the AI",
+        },
+      },
+    ],
+    tags: ["Next.js", "React", "TypeScript", "Gemini API", "PWA", "Vercel"],
+    categories: ["web"],
+    cover: { desktop: nqMapDesktop, phone: nqBattle },
+    sourceRepo: "https://github.com/MrSahiner/NotQuest",
+    liveUrl: "https://notquest.vercel.app",
+    screensNote: {
+      tr: "Ekran görüntüleri canlı sürümden, uygulamadaki örnek dersle alındı.",
+      en: "Screenshots were taken from the live version, using the app's sample course.",
+    },
+    highlights: [
+      {
+        tr: "PDF sunucuya yüklenmez: metin tarayıcıda çıkarılır ve cihazda (IndexedDB) saklanır; yapay zekâya yalnızca metin gider.",
+        en: "PDFs are never uploaded: the text is extracted in the browser and stored on the device (IndexedDB); only the text goes to the AI.",
+      },
+      {
+        tr: "Gemini ücretsiz katmanı: varsayılan model kotası dolunca otomatik olarak yedek modele geçer; cihaz başına günlük kota.",
+        en: "Gemini free tier: when the default model hits its quota the app falls back to another model automatically; daily quota per device.",
+      },
+      {
+        tr: "Oyun döngüsü: zorluğa göre boss canı, yanlış cevapta doğru cevabın açıklaması ve slayt sayfası, yanlış soruların tekrar sorulması ve final boss'una yenilince rövanş.",
+        en: "Game loop: boss health scales with difficulty, wrong answers show the explanation and slide page, missed questions come back, and losing to a final boss unlocks a rematch.",
+      },
+      {
+        tr: "Günlük seri ve haftada bir kurtarma hakkı veren kalkan; çalışılan konudan özet, kapsamlı ve tüm konular modlarında ders notu.",
+        en: "Daily streaks with a weekly shield; study notes on the topic in summary, in-depth and all-topics modes.",
+      },
+      {
+        tr: "PWA: mağaza gerekmeden ana ekrana eklenir. İsim, tasarım ve ilk oyun modu @mrsahiner.dev'deki takipçi oylamalarıyla seçildi.",
+        en: "PWA: added to the home screen without an app store. The name, design and first game mode were chosen by follower polls on @mrsahiner.dev.",
+      },
+    ],
+    screens: [
+      {
+        image: nqMap,
+        kind: "mobile",
+        caption: { tr: "Dersin haftalık bölüm haritası", en: "The course's weekly level map" },
+      },
+      {
+        image: nqBattle,
+        kind: "mobile",
+        caption: {
+          tr: "Boss savaşı: her doğru cevap boss'un canını azaltır",
+          en: "Boss battle: every right answer hits the boss",
+        },
+      },
+      {
+        image: nqWrong,
+        kind: "mobile",
+        caption: {
+          tr: "Yanlış cevapta doğru şık gösterilir, can gider",
+          en: "A wrong answer reveals the right one and costs a heart",
+        },
+      },
+      {
+        image: nqUpload,
+        kind: "mobile",
+        caption: {
+          tr: "Haftanın slaytını ya da tüm dönem notunu yükleme",
+          en: "Uploading a week's slides or the whole term's notes",
+        },
+      },
+      {
+        image: nqMapDesktop,
+        kind: "desktop",
+        caption: { tr: "Masaüstünde harita", en: "The map on desktop" },
+      },
+      {
+        image: nqUploadDesktop,
+        kind: "desktop",
+        caption: { tr: "Masaüstünde not yükleme", en: "Uploading notes on desktop" },
       },
     ],
   },

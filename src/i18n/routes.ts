@@ -9,6 +9,7 @@ export const routes = {
   contact: { tr: "/iletisim/", en: "/en/contact/" },
   projectKutligo: { tr: "/projeler/kutligo/", en: "/en/projects/kutligo/" },
   projectCoffeego: { tr: "/projeler/coffee-go/", en: "/en/projects/coffee-go/" },
+  projectNotquest: { tr: "/projeler/notquest/", en: "/en/projects/notquest/" },
 } as const satisfies Record<string, Record<Lang, string>>;
 
 export type RouteKey = keyof typeof routes;
