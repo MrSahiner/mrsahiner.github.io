@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Adıgüzeller AVM · Tasarım önerisi</title>
+<meta name="description" content="Adıgüzeller AVM (Yozgat) için hazırlanmış web sitesi tasarım önerisi (mrsahiner.com).">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121214);--surface:light-dark(#f5f2f0,#1c1c20);--card:light-dark(#fff,#18181b);--ink:light-dark(#1d1b1a,#f3efec);--muted:light-dark(#5e5955,#b4ada8);--line:light-dark(#e7e1dd,#2f2e33);--red:#bc2d25;--red-h:#a2251e;--red-ink:light-dark(#bc2d25,#ff7d70);--hero:light-dark(#bc2d25,#6f1813);--scene:light-dark(#f6ebe5,#2a1c1a);--tint:light-dark(#f6efea,#232026);--steel:#8d9196}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;font-variant-numeric:lining-nums}
+h2{font-size:clamp(30px,4.2vw,42px)}
+a{color:inherit}.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;border:0;font-weight:600;text-decoration:none;background:var(--red);color:#fff}.btn:hover{background:var(--red-h)}
+.wa{background:#1f8f4e}.wa:hover{background:#18763f}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.demo{background:#1d1b1a;color:#f3efec;font-size:13px;text-align:center;padding:6px 12px}
+.demo a{color:#ffb4ac}
+</style>
+<div class="demo">Tanıtım demosu · hazırlayan <a href="https://mrsahiner.com">mrsahiner.dev</a></div>
+
+<style>
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:14px;padding-block:10px}
+.logo{flex:none;display:block;background:#fff;border-radius:10px;padding:2px 4px}.logo img{display:block;height:44px;width:auto}
+.search{flex:1;display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:999px;padding:0 16px;height:46px;border:1px solid var(--line)}
+.search input{flex:1;border:0;background:none;color:var(--ink);font-size:16px;outline:none;height:100%}
+.search svg{flex:none;color:var(--muted)}
+.listbtn{flex:none;position:relative;display:flex;align-items:center;gap:8px;height:46px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
+.badge{min-width:22px;height:22px;border-radius:11px;background:var(--red);color:#fff;font-size:13px;display:grid;place-items:center;padding:0 6px}
+nav.cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}nav.cats::-webkit-scrollbar{display:none}
+nav.cats a{flex:none;text-decoration:none;padding:7px 14px;border-radius:999px;font-weight:500;color:var(--muted)}nav.cats a:hover{background:var(--surface);color:var(--ink)}
+@media(max-width:700px){.top{flex-wrap:wrap}.search{order:3;flex-basis:100%}.logo img{height:38px}.listbtn{margin-left:auto}.lt{display:none}}
+</style>
+<header>
+  <div class="wrap top">
+    <a class="logo" href="#" aria-label="Adıgüzeller ana sayfa"><img src="img/logo.webp" alt="Adıgüzeller – Markaların Buluştuğu Nokta" width="480" height="133"></a>
+    <label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Koltuk, buzdolabı, süpürge…" aria-label="Ürün ara"></label>
+    <button class="listbtn" id="openList" aria-label="Listemi aç"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="lt">Listem</span><span class="badge" id="count">0</span></button>
+  </div>
+  <nav class="wrap cats" aria-label="Kategoriler" id="nav"></nav>
+</header>
+
+<style>
+.hero{background:var(--hero);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:32px;align-items:center;padding-block:44px}
+.hero h1{font-size:clamp(40px,6vw,64px)}
+.hero p{font-size:18px;max-width:34em;margin:14px 0 22px;color:#ffe9e5}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.hero .btn.light{background:#fff;color:#8e1f19}.hero .btn.light:hover{background:#ffe9e5}
+.calc{margin-top:26px;background:var(--card);color:var(--ink);border-radius:18px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;align-items:end;max-width:460px;box-shadow:0 10px 30px rgb(0 0 0/.18)}
+.calc label{grid-column:1/-1;font-weight:600}
+.calc .in{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;height:50px;padding:0 14px;background:var(--surface)}
+.calc input{width:100%;border:0;background:none;color:var(--ink);font-size:20px;font-weight:600;outline:none}
+.calc .out{text-align:right}.calc .out b{display:block;font:700 34px/1 "Barlow Condensed",sans-serif;color:var(--red-ink)}
+.calc small{grid-column:1/-1;color:var(--muted);font-size:13px}
+.scene{background:var(--scene);border-radius:24px;overflow:hidden;aspect-ratio:52/38}
+.scene svg{display:block;width:100%;height:100%}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr);padding-block:28px;gap:22px}.scene{order:2}.calc{max-width:none}}
+</style>
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Kredi kartı olmadan<br>12 ay elden taksit</h1>
+      <p>Mobilyadan beyaz eşyaya, televizyondan küçük ev aletlerine kadar aradığınız markalar Yozgat'ta, tek mağazada.</p>
+      <div class="cta"><a class="btn light" href="#urunler">Kampanyalı ürünler</a><a class="btn wa" id="heroWa" href="https://wa.me/?text=Merhaba%2C%20web%20sitenizden%20ula%C5%9F%C4%B1yorum." target="_blank" rel="noopener">WhatsApp'tan sor</a></div>
+      <form class="calc" id="calcForm">
+        <label for="calc">Taksit hesapla</label>
+        <span class="in"><input id="calc" type="number" inputmode="numeric" min="0" step="1" value="16999" aria-describedby="calcNote"><span>TL</span></span>
+        <span class="out">12 ay × <b id="calcOut"></b></span>
+        <small id="calcNote">Peşin fiyat 12 eşit taksite bölünür. Kesin tutar mağazada belirlenir.</small>
+      </form>
+    </div>
+    <div class="scene" aria-hidden="true">
+      <svg viewBox="0 0 520 380">
+        <rect x="0" y="300" width="520" height="80" fill="#b98a5e" opacity=".45"/>
+        <rect x="58" y="52" width="104" height="80" rx="6" fill="#fff" stroke="#8d9196" stroke-width="4"/><path d="M70 118l26-34 20 22 14-14 20 26z" fill="#bc2d25" opacity=".75"/><circle cx="138" cy="74" r="9" fill="#e3b04b"/>
+        <rect x="300" y="150" width="170" height="100" rx="8" fill="#1d1b1a"/><rect x="308" y="158" width="154" height="84" rx="4" fill="#2f3f55"/><path d="M308 220l40-30 34 22 28-18 52 34v14H308z" fill="#3f5c7a"/><rect x="376" y="250" width="18" height="12" fill="#1d1b1a"/>
+        <rect x="282" y="262" width="206" height="44" rx="6" fill="#8a5f3b"/><rect x="292" y="272" width="88" height="24" rx="3" fill="#a87650"/><rect x="390" y="272" width="88" height="24" rx="3" fill="#a87650"/><rect x="296" y="306" width="8" height="12" fill="#5b3c24"/><rect x="466" y="306" width="8" height="12" fill="#5b3c24"/>
+        <path d="M236 70h0" /><rect x="232" y="84" width="4" height="216" fill="#3a3633"/><path d="M212 84h44l-10-34h-24z" fill="#e3b04b"/><ellipse cx="234" cy="302" rx="20" ry="5" fill="#3a3633"/>
+        <rect x="40" y="226" width="190" height="62" rx="14" fill="#5f646b"/><rect x="54" y="186" width="162" height="56" rx="14" fill="#747980"/><rect x="26" y="214" width="32" height="80" rx="12" fill="#50545a"/><rect x="212" y="214" width="32" height="80" rx="12" fill="#50545a"/>
+        <rect x="68" y="200" width="44" height="34" rx="8" fill="#bc2d25"/><rect x="160" y="200" width="44" height="34" rx="8" fill="#e3b04b"/><rect x="46" y="294" width="8" height="14" fill="#2d2420"/><rect x="216" y="294" width="8" height="14" fill="#2d2420"/>
+        <path d="M262 300c-6-30 4-52 12-60 8 8 16 32 10 60z" fill="#3f7a4a"/><rect x="258" y="290" width="30" height="20" rx="4" fill="#d9d4cf"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<style>
+.sec{padding-block:48px}.sec-h{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.sec-h p{margin:6px 0 0;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px;border-radius:18px;background:var(--tint);border:1px solid var(--line);text-decoration:none;color:var(--ink);text-align:left;cursor:pointer;transition:transform .3s cubic-bezier(.16,1,.3,1)}
+.tile:hover{transform:translateY(-3px)}.tile svg{width:100%;height:auto}.tile b{font:700 21px/1.1 "Barlow Condensed",sans-serif}.tile span{font-size:14px;color:var(--muted)}
+@media(max-width:860px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile:last-child{grid-column:1/-1}.tile:last-child svg{max-width:220px}}
+</style>
+<section class="sec wrap" id="kategoriler">
+  <div class="sec-h"><div><h2>Kategoriler</h2><p>Evinizin her odası için.</p></div></div>
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<style>
+.prod-sec{background:var(--surface)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:20px}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.pic{background:var(--tint);padding:14px 18px;position:relative}.pic svg{display:block;width:100%;height:auto}
+.tag{position:absolute;top:10px;left:10px;background:var(--red);color:#fff;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.brand{font-size:13px;color:var(--muted)}.name{font-weight:600;font-size:17px;line-height:1.3}
+.price{margin-top:auto;padding-top:10px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.price .m{font:700 26px/1 "Barlow Condensed",sans-serif;color:var(--red-ink)}.price .m small{font:500 14px Barlow,sans-serif;color:var(--muted)}
+.price .p{font-size:14px;color:var(--muted)}
+.add{margin-top:12px;width:100%}.add.in{background:var(--ink);color:var(--bg)}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 0}
+.note{font-size:13px;color:var(--muted);margin:16px 0 0}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.body{padding:12px}.name{font-size:15px}.price .m{font-size:22px}.pic{padding:10px}}
+</style>
+<section class="prod-sec" id="urunler">
+  <div class="sec wrap">
+    <div class="sec-h"><div><h2>Kampanyalı ürünler</h2><p>Aylık taksit tutarları 12 ay elden taksite göredir.</p></div></div>
+    <div class="chips" id="chips" role="group" aria-label="Kategori filtresi"></div>
+    <div class="grid" id="grid"></div>
+    <p class="note">Ürünler ve fiyatlar örnektir; gerçek sitede mağaza kendi ürünlerini panelden ekler.</p>
+  </div>
+</section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:s}
+.step{border-top:4px solid var(--red);padding-top:16px}
+.step h3{font-size:26px;margin-bottom:6px}.step p{margin:0;color:var(--muted)}
+.step i{font-style:normal;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;margin-bottom:10px}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec wrap" id="nasil">
+  <div class="sec-h"><div><h2>Nasıl alışveriş yaparım?</h2><p>Sitede seçin, mağazada tamamlayın.</p></div></div>
+  <div class="steps">
+    <div class="step"><i>1</i><h3>Ürünleri listenize ekleyin</h3><p>Beğendiklerinizi seçin, peşin ve aylık tutarı hemen görün.</p></div>
+    <div class="step"><i>2</i><h3>WhatsApp'tan gönderin</h3><p>Listeniz tek dokunuşla mesaj olur; stok ve fiyatı mağaza teyit eder.</p></div>
+    <div class="step"><i>3</i><h3>Mağazada taksitlendirin</h3><p>Ürünü yerinde görün, 12 ay elden taksitle alışverişinizi tamamlayın.</p></div>
+  </div>
+</section>
+
+<style>
+.store{background:#1d1b1a;color:#f3efec}
+.store .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center;padding-block:52px}
+.store h2{color:#fff}.store p{color:#c9c2bd;margin:12px 0 22px;max-width:36em}
+.store .cta .btn.ghost{background:transparent;border:1px solid #5a5552}.store .cta .btn.ghost:hover{background:#2b2826}
+.slogan{border-radius:20px;background:#fff;padding:22px}.slogan img{display:block;width:100%;height:auto}
+@media(max-width:760px){.store .wrap{grid-template-columns:minmax(0,1fr)}}
+footer{background:#141210;color:#a59e99;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding-block:20px}
+footer a{color:#f3efec}
+</style>
+<section class="store" id="magaza">
+  <div class="wrap">
+    <div>
+      <h2>Markaların buluştuğu nokta</h2>
+      <p>Mobilya takımlarını yerinde görün, beyaz eşya ve elektronikte markaları yan yana karşılaştırın. Adıgüzeller AVM, Yozgat.</p>
+      <div class="cta">
+        <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Ad%C4%B1g%C3%BCzeller%20AVM%20Yozgat" target="_blank" rel="noopener">Yol tarifi al</a>
+        <a class="btn ghost" href="https://www.instagram.com/adiguzeller_avm/" target="_blank" rel="noopener">Instagram'da takip et</a>
+      </div>
+    </div>
+    <div class="slogan"><img src="img/logo.webp" alt="" width="480" height="133"></div>
+  </div>
+</section>
+<footer><div class="wrap"><span>© Adıgüzeller AVM · Yozgat</span><span>Bu sayfa bir tanıtım demosudur · <a href="https://mrsahiner.com">mrsahiner.dev</a></span></div></footer>
+
+<style>
+.mbar{position:fixed;left:12px;right:12px;bottom:12px;z-index:25;display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 18px;border-radius:999px;background:var(--ink);color:var(--bg);box-shadow:0 8px 24px rgb(0 0 0/.25);border:0;text-align:left;font-weight:600}
+.mbar .btn{min-height:40px}
+.mbar.on{display:flex}
+@media(min-width:861px){.mbar.on{display:none}}
+.shade{position:fixed;inset:0;background:rgb(0 0 0/.45);z-index:40;opacity:0;pointer-events:none;transition:opacity .3s}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);z-index:41;background:var(--bg);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .45s cubic-bezier(.16,1,.3,1)}
+.open .shade{opacity:1;pointer-events:auto}.open .drawer{transform:none}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}.dh h2{font-size:30px}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px}
+.items{flex:1;overflow-y:auto;padding:8px 20px}
+.it{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.it .th{background:var(--tint);border-radius:10px;padding:4px}.it .th svg{display:block;width:100%;height:auto}
+.it b{display:block;font-size:15px;line-height:1.25}.it span{font-size:14px;color:var(--muted)}
+.qty{display:flex;align-items:center;gap:4px}.qty button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px}
+.qty output{min-width:22px;text-align:center;font-weight:600}
+.df{padding:16px 20px 20px;border-top:1px solid var(--line);display:grid;gap:8px}
+.row{display:flex;justify-content:space-between;gap:10px}.row b.big{font:700 30px/1 "Barlow Condensed",sans-serif;color:var(--red-ink)}
+.df .btn{width:100%;margin-top:6px}.df small{color:var(--muted);font-size:13px}
+.none{color:var(--muted);text-align:center;padding:40px 0}
+</style>
+<button class="mbar" id="mbar"><span id="mtext"></span><span class="btn">Listeyi gör</span></button>
+<div id="dl">
+  <div class="shade" id="shade"></div>
+  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dlh" id="drawer">
+    <div class="dh"><h2 id="dlh">Listem</h2><button class="x" id="close" aria-label="Kapat">×</button></div>
+    <div class="items" id="items"></div>
+    <div class="df" id="df">
+      <div class="row"><span>Toplam peşin</span><b id="tp"></b></div>
+      <div class="row"><span>12 ay elden taksit</span><b class="big" id="tm"></b></div>
+      <a class="btn wa" id="send" href="#" target="_blank" rel="noopener">WhatsApp ile mağazaya gönder</a>
+      <small>Demoda mesaj, numara seçeceğiniz WhatsApp ekranında açılır. Gerçek sitede doğrudan mağazanın numarasına gider.</small>
+    </div>
+  </aside>
+</div>
+
+<script>
+{
+const P=[
+ ["kose","Köşe koltuk takımı","","mobilya",54900,"corner","Kampanya"],
+ ["koltuk","3+3+1 koltuk takımı","","mobilya",39900,"sofa",""],
+ ["yemek","Yemek odası takımı, 6 sandalyeli","","mobilya",47500,"dining",""],
+ ["yatak","Yatak odası takımı","","yatak",62900,"bedroom","Yeni"],
+ ["baza","Baza, başlık ve yatak seti 160×200","","yatak",21900,"bed",""],
+ ["buzdolabi","No-Frost buzdolabı","","beyaz",42999,"fridge",""],
+ ["camasir","Çamaşır makinesi 9 kg","","beyaz",27999,"washer","Kampanya"],
+ ["bulasik","Bulaşık makinesi","","beyaz",24499,"dish",""],
+ ["tv","55 inç 4K televizyon","","elektronik",29999,"tv",""],
+ ["supurge","Tesla elektrikli süpürge","Arnica","kucuk",16999,"vacuum","Kampanya"],
+ ["kahve","Türk kahvesi makinesi","","kucuk",2499,"coffee",""],
+ ["tost","Tost makinesi","","kucuk",1799,"toaster",""]
+].map(([id,name,brand,cat,price,ill,tag])=>({id,name,brand,cat,price,ill,tag}));
+const C=[["mobilya","Mobilya","Koltuk, yemek odası","corner"],["yatak","Yatak & Baza","Yatak odası, baza","bed"],["beyaz","Beyaz Eşya","Buzdolabı, çamaşır","fridge"],["elektronik","Elektronik","Televizyon, ses","tv"],["kucuk","Küçük Ev Aletleri","Süpürge, kahve, tost","vacuum"]];
+const W='#eceff1',S='#9aa0a6',D='#5f646b';
+const I={
+sofa:`<rect x="30" y="60" width="140" height="34" rx="9" fill="#62676e"/><rect x="40" y="38" width="120" height="32" rx="9" fill="#7a7f86"/><rect x="20" y="52" width="24" height="46" rx="9" fill="#53575d"/><rect x="156" y="52" width="24" height="46" rx="9" fill="#53575d"/><rect x="52" y="48" width="30" height="22" rx="6" fill="#bc2d25"/><rect x="118" y="48" width="30" height="22" rx="6" fill="#e3b04b"/><rect x="32" y="98" width="6" height="12" fill="#3a2a1e"/><rect x="162" y="98" width="6" height="12" fill="#3a2a1e"/>`,
+corner:`<rect x="18" y="64" width="128" height="30" rx="9" fill="#8a6f5a"/><rect x="24" y="42" width="120" height="30" rx="9" fill="#9e826c"/><rect x="132" y="42" width="50" height="60" rx="9" fill="#8a6f5a"/><rect x="140" y="30" width="42" height="40" rx="9" fill="#9e826c"/><rect x="10" y="54" width="20" height="44" rx="9" fill="#77604e"/><rect x="40" y="50" width="28" height="20" rx="6" fill="#efe6dc"/><rect x="146" y="40" width="26" height="20" rx="6" fill="#bc2d25"/><rect x="18" y="98" width="6" height="12" fill="#3a2a1e"/><rect x="172" y="102" width="6" height="10" fill="#3a2a1e"/>`,
+dining:`<rect x="40" y="58" width="120" height="10" rx="3" fill="#a87650"/><rect x="50" y="68" width="7" height="44" fill="#8a5f3b"/><rect x="143" y="68" width="7" height="44" fill="#8a5f3b"/><g fill="#d9cbbd"><rect x="16" y="36" width="20" height="40" rx="5"/><rect x="164" y="36" width="20" height="40" rx="5"/></g><g fill="#c4b3a2"><rect x="10" y="72" width="30" height="8" rx="3"/><rect x="160" y="72" width="30" height="8" rx="3"/></g><g fill="#8a5f3b"><rect x="12" y="80" width="5" height="32"/><rect x="33" y="80" width="5" height="32"/><rect x="162" y="80" width="5" height="32"/><rect x="183" y="80" width="5" height="32"/></g><circle cx="100" cy="50" r="8" fill="#e3b04b"/><rect x="80" y="52" width="40" height="6" rx="3" fill="#fff" opacity=".8"/>`,
+bed:`<rect x="26" y="26" width="148" height="44" rx="8" fill="#7a7f86"/><rect x="22" y="62" width="156" height="30" rx="6" fill="#efe9e3"/><rect x="22" y="72" width="156" height="22" rx="6" fill="#bc2d25"/><rect x="40" y="48" width="44" height="18" rx="7" fill="#fff"/><rect x="116" y="48" width="44" height="18" rx="7" fill="#fff"/><rect x="18" y="92" width="164" height="12" rx="4" fill="#53575d"/><rect x="26" y="104" width="6" height="8" fill="#3a2a1e"/><rect x="168" y="104" width="6" height="8" fill="#3a2a1e"/>`,
+bedroom:`<rect x="130" y="14" width="56" height="98" rx="4" fill="#a87650"/><line x1="158" y1="18" x2="158" y2="108" stroke="#8a5f3b" stroke-width="2"/><rect x="152" y="58" width="3" height="12" fill="#e3b04b"/><rect x="161" y="58" width="3" height="12" fill="#e3b04b"/><rect x="12" y="40" width="112" height="34" rx="7" fill="#8a5f3b"/><rect x="10" y="68" width="116" height="26" rx="5" fill="#efe9e3"/><rect x="10" y="78" width="116" height="18" rx="5" fill="#e3b04b"/><rect x="24" y="58" width="34" height="14" rx="6" fill="#fff"/><rect x="78" y="58" width="34" height="14" rx="6" fill="#fff"/><rect x="8" y="96" width="120" height="10" rx="3" fill="#6b4a30"/>`,
+fridge:`<rect x="64" y="6" width="72" height="108" rx="8" fill="${W}" stroke="${S}" stroke-width="3"/><line x1="64" y1="44" x2="136" y2="44" stroke="${S}" stroke-width="3"/><rect x="72" y="18" width="5" height="18" rx="2" fill="${D}"/><rect x="72" y="54" width="5" height="30" rx="2" fill="${D}"/><rect x="108" y="56" width="20" height="12" rx="2" fill="#2f3f55"/><rect x="70" y="114" width="8" height="4" fill="${D}"/><rect x="122" y="114" width="8" height="4" fill="${D}"/>`,
+washer:`<rect x="50" y="14" width="100" height="100" rx="8" fill="${W}" stroke="${S}" stroke-width="3"/><line x1="50" y1="34" x2="150" y2="34" stroke="${S}" stroke-width="3"/><rect x="58" y="21" width="26" height="7" rx="2" fill="${D}"/><circle cx="130" cy="24" r="6" fill="${D}"/><circle cx="100" cy="72" r="30" fill="${D}"/><circle cx="100" cy="72" r="22" fill="#9fc3df"/><path d="M80 78q20 12 40 0v6q-20 14-40 0z" fill="#6f9fc6"/>`,
+dish:`<rect x="50" y="14" width="100" height="100" rx="8" fill="${W}" stroke="${S}" stroke-width="3"/><rect x="50" y="14" width="100" height="18" rx="8" fill="#cfd4d8"/><circle cx="64" cy="23" r="3" fill="#3f7a4a"/><rect x="104" y="19" width="36" height="8" rx="2" fill="${D}"/><rect x="88" y="44" width="24" height="5" rx="2" fill="${D}"/><g stroke="${S}" stroke-width="2"><line x1="62" y1="64" x2="138" y2="64"/><line x1="62" y1="80" x2="138" y2="80"/><line x1="62" y1="96" x2="138" y2="96"/></g>`,
+tv:`<rect x="18" y="14" width="164" height="94" rx="6" fill="#1d1b1a"/><rect x="24" y="20" width="152" height="82" rx="3" fill="#2f3f55"/><path d="M24 82l40-30 34 22 30-20 48 30v18H24z" fill="#3f5c7a"/><circle cx="148" cy="40" r="10" fill="#e3b04b"/><path d="M84 108h32l8 10H76z" fill="#3a3633"/>`,
+vacuum:`<ellipse cx="68" cy="88" rx="44" ry="26" fill="#bc2d25"/><ellipse cx="68" cy="80" rx="36" ry="16" fill="#d9443a"/><circle cx="40" cy="104" r="9" fill="#2b2826"/><circle cx="96" cy="104" r="9" fill="#2b2826"/><rect x="56" y="70" width="24" height="10" rx="5" fill="#2b2826"/><path d="M104 78c30-10 44-40 52-62" fill="none" stroke="#3a3633" stroke-width="7" stroke-linecap="round"/><rect x="150" y="12" width="10" height="70" rx="4" fill="#8d9196" transform="rotate(8 155 47)"/><rect x="146" y="96" width="44" height="12" rx="5" fill="#2b2826"/><line x1="160" y1="82" x2="166" y2="98" stroke="#8d9196" stroke-width="6"/>`,
+coffee:`<rect x="56" y="20" width="88" height="92" rx="10" fill="#1d1b1a"/><rect x="66" y="30" width="68" height="14" rx="4" fill="#3a3633"/><circle cx="76" cy="37" r="3" fill="#bc2d25"/><rect x="66" y="58" width="68" height="46" rx="6" fill="#2b2826"/><path d="M88 72h20l-3 24h-14z" fill="#b98a5e"/><rect x="106" y="76" width="16" height="4" rx="2" fill="#b98a5e"/><circle cx="124" cy="37" r="4" fill="#e3b04b"/>`,
+toaster:`<rect x="36" y="44" width="128" height="60" rx="14" fill="#cfd4d8" stroke="${S}" stroke-width="3"/><path d="M36 74h128" stroke="${S}" stroke-width="3"/><rect x="36" y="34" width="128" height="22" rx="10" fill="#8d9196"/><rect x="146" y="64" width="22" height="6" rx="3" fill="${D}"/><rect x="56" y="104" width="10" height="6" fill="${D}"/><rect x="134" y="104" width="10" height="6" fill="${D}"/><circle cx="54" cy="88" r="4" fill="#bc2d25"/>`
+};
+const svg=k=>`<svg viewBox="0 0 200 120" aria-hidden="true">${I[k]}</svg>`;
+const tl=n=>new Intl.NumberFormat('tr-TR').format(n)+' TL';
+const m12=n=>Math.ceil(n/12);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st={list:{},cat:'tumu',q:'',calc:16999};
+try{const s=JSON.parse(localStorage.getItem('adg-demo')||'null');if(s&&s.list)st.list=s.list}catch(e){}
+const save=()=>{try{localStorage.setItem('adg-demo',JSON.stringify({list:st.list}))}catch(e){}};
+
+$('nav').innerHTML=C.map(c=>`<a href="#urunler" data-c="${c[0]}">${c[1]}</a>`).join('')+'<a href="#nasil">Nasıl alırım?</a><a href="#magaza">Mağaza</a>';
+$('tiles').innerHTML=C.map(c=>`<a class="tile" href="#urunler" data-c="${c[0]}">${svg(c[3])}<b>${c[1]}</b><span>${c[2]}</span></a>`).join('');
+const chips=[['tumu','Tümü'],...C.map(c=>[c[0],c[1]])];
+
+function render(){
+  $('chips').innerHTML=chips.map(([k,v])=>`<button class="chip" data-k="${k}" aria-pressed="${st.cat===k}">${v}</button>`).join('');
+  const q=st.q.trim().toLocaleLowerCase('tr');
+  const list=P.filter(p=>(st.cat==='tumu'||p.cat===st.cat)&&(!q||(p.name+' '+p.brand).toLocaleLowerCase('tr').includes(q)));
+  $('grid').innerHTML=list.length?list.map(p=>{const n=st.list[p.id]||0;return`<article class="card"><div class="pic">${p.tag?`<span class="tag">${p.tag}</span>`:''}${svg(p.ill)}</div><div class="body"><span class="brand">${p.brand||C.find(c=>c[0]===p.cat)[1]}</span><span class="name">${esc(p.name)}</span><div class="price"><span class="m">${tl(m12(p.price))}<small> /ay</small></span><span class="p">Peşin ${tl(p.price)}</span></div><button class="btn add${n?' in':''}" data-a="${p.id}">${n?`Listede (${n}) · bir tane daha`:'Listeye ekle'}</button></div></article>`}).join(''):`<p class="empty">“${esc(st.q)}” için ürün bulunamadı.</p>`;
+  renderList();
+}
+function renderList(){
+  const ids=Object.keys(st.list).filter(id=>st.list[id]>0&&P.some(p=>p.id===id));
+  const cnt=ids.reduce((a,id)=>a+st.list[id],0);
+  const tot=ids.reduce((a,id)=>a+st.list[id]*P.find(p=>p.id===id).price,0);
+  $('count').textContent=cnt;
+  $('mbar').classList.toggle('on',cnt>0);
+  $('mtext').textContent=`${cnt} ürün · ayda ${tl(m12(tot))}`;
+  $('items').innerHTML=ids.length?ids.map(id=>{const p=P.find(x=>x.id===id);return`<div class="it"><div class="th">${svg(p.ill)}</div><div><b>${esc((p.brand?p.brand+' ':'')+p.name)}</b><span>${tl(p.price)} · ayda ${tl(m12(p.price))}</span></div><div class="qty"><button data-d="${id}" aria-label="Azalt">−</button><output>${st.list[id]}</output><button data-a="${id}" aria-label="Artır">+</button></div></div>`}).join(''):'<p class="none">Listeniz boş. Ürün kartlarındaki “Listeye ekle” ile başlayın.</p>';
+  $('df').hidden=!ids.length;
+  $('tp').textContent=tl(tot);$('tm').textContent=tl(m12(tot))+' /ay';
+  const msg='Merhaba, web sitenizden şu ürünler hakkında bilgi almak istiyorum:\n'+ids.map(id=>{const p=P.find(x=>x.id===id);return`- ${st.list[id]} × ${p.brand?p.brand+' ':''}${p.name} (${tl(p.price)})`}).join('\n')+`\n\nToplam peşin: ${tl(tot)}\n12 ay elden taksit: aylık ${tl(m12(tot))}`;
+  $('send').href='https://wa.me/?text='+encodeURIComponent(msg);
+}
+function calc(){const v=Math.max(0,Number(st.calc)||0);$('calcOut').textContent=tl(m12(v))}
+const snap=()=>window.claude?.hot?.snapshot?.(()=>st);
+
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-a]'),d=e.target.closest('[data-d]'),k=e.target.closest('[data-k]'),c=e.target.closest('[data-c]');
+  if(a){st.list[a.dataset.a]=(st.list[a.dataset.a]||0)+1;save();render()}
+  else if(d){st.list[d.dataset.d]=Math.max(0,(st.list[d.dataset.d]||0)-1);if(!st.list[d.dataset.d])delete st.list[d.dataset.d];save();renderList()}
+  else if(k){st.cat=k.dataset.k;render()}
+  else if(c){st.cat=c.dataset.c;render()}
+});
+const open=v=>{document.body.classList.toggle('open',v);if(v)$('close').focus()};
+$('openList').onclick=()=>open(true);$('mbar').onclick=()=>open(true);$('close').onclick=()=>open(false);$('shade').onclick=()=>open(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')open(false)});
+$('q').addEventListener('input',e=>{st.q=e.target.value;render();snap()});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')$('urunler').scrollIntoView()});
+$('calc').addEventListener('input',e=>{st.calc=e.target.value;calc();snap()});
+$('calcForm').addEventListener('submit',e=>e.preventDefault());
+
+function start(d){if(d&&typeof d==='object'){if(d.list)st.list=d.list;if(d.cat)st.cat=d.cat;if(typeof d.q==='string')st.q=d.q;if(d.calc!=null)st.calc=d.calc}$('q').value=st.q;$('calc').value=st.calc;render();calc();snap()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
