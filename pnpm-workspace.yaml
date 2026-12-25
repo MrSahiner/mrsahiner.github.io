@@ -4,3 +4,9 @@ auditConfig:
     # Yalnızca build sırasında, bizim yazdığımız glob kalıplarıyla çalışır; sitede yer almaz.
     # Yamalı sürüm çıkınca `pnpm update picomatch --depth Infinity` çalıştırıp bu satırı silin.
     - GHSA-fc5q-39xc-vjpf
+
+overrides:
+  # svgo 4.1.0 css-select@6 ile domutils 3.x getiriyor (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr).
+  # domutils tek başına 4.x'e çekilemez: css-select@6'nın kullandığı isTag 4.x'te yok.
+  # css-select@7 yamalı domutils 4.x ile çalışır. svgo css-select@7'ye geçince bu satırları silin.
+  svgo>css-select: ^7.0.0
