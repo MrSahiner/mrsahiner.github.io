@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="tr" data-key="meta-theme">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>META Gayrimenkul Yozgat · Tasarım önerisi</title>
+<meta name="description" content="META Gayrimenkul Yozgat için hazırlanmış web sitesi tasarım önerisi (mrsahiner.com).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js');try{document.documentElement.dataset.theme=localStorage.getItem('meta-theme')||'light'}catch(e){}</script>
+<style>
+:root{
+  --bg:#F6F7FB;--surface:#FFFFFF;--surface-2:#E9ECF7;
+  --fg:#141A33;--muted:#4F5773;--border:#DCE0EE;--border-strong:#BCC3DB;
+  --primary:#2A3EB1;--primary-hover:#22339A;--on-primary:#FFFFFF;
+  --accent:#F5A524;--accent-text:#2A3EB1;
+  --ink:#10163A;--on-ink:#EEF0FA;--on-ink-muted:#AEB5D6;
+  --wa:#1E8E4E;--focus:#F5A524;
+  --glow:rgba(245,165,36,.22);--glow-strong:rgba(42,62,177,.3);
+  --radius:18px;--btn-r:12px;
+  --shadow-lg:0 2px 4px rgba(16,22,58,.05),0 20px 44px rgba(16,22,58,.12);
+  --ease:cubic-bezier(.16,1,.3,1);
+  --f-display:"Plus Jakarta Sans",Inter,sans-serif;--f-body:Inter,system-ui,sans-serif;--display-w:800;--display-ls:-.025em;
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --bg:#0B0F24;--surface:#121838;--surface-2:#1A2147;
+  --fg:#E9ECF8;--muted:#A3AACB;--border:#262E57;--border-strong:#3A4377;
+  --primary:#8FA2FF;--primary-hover:#A9B7FF;--on-primary:#0B0F24;
+  --accent-text:#8FA2FF;--ink:#060818;
+  --glow:rgba(245,165,36,.14);--glow-strong:rgba(143,162,255,.25);
+  --shadow-lg:0 20px 44px rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+/*CORE_CSS*/
+.brand{flex-direction:row;align-items:center;gap:10px}
+.brand .mark{width:38px;height:38px;flex:none}
+.brand b{display:block;font:800 21px/1 var(--f-display);letter-spacing:.06em}
+.brand small{display:block;font:600 10px/1.3 var(--f-body);letter-spacing:.22em;color:var(--muted);margin-top:3px}
+/* giriş */
+.hero{position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(700px 380px at 90% 10%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%),radial-gradient(800px 420px at 0% 100%,color-mix(in srgb,var(--primary) 14%,transparent),transparent 70%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;gap:36px;padding-top:40px;padding-bottom:56px}
+@media(min-width:1000px){.hero .wrap{grid-template-columns:1.05fr .95fr;align-items:center;padding-top:64px;padding-bottom:80px}}
+.hero h1{font-size:clamp(40px,6.6vw,74px);line-height:1;margin-top:18px;text-wrap:balance}
+.hero h1 span{background:linear-gradient(100deg,var(--primary),color-mix(in srgb,var(--primary) 50%,var(--accent)));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{margin-top:18px;max-width:520px;color:var(--muted);font-size:17.5px}
+.search{margin-top:28px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow-lg);display:grid;gap:10px}
+@media(min-width:640px){.search{grid-template-columns:auto minmax(100px,1fr) minmax(130px,1fr) auto;align-items:end}}
+.search .btn{white-space:nowrap}
+.seg2{display:inline-flex;background:var(--surface-2);border-radius:12px;padding:4px;gap:4px}
+.seg2 button{min-height:40px;padding:0 16px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:600 14px/1 var(--f-body);cursor:pointer}
+.seg2 button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.search .field label{font-size:12.5px;color:var(--muted);font-weight:600}
+.search .field select{min-height:44px}
+.hvis{position:relative;min-height:420px;translate:var(--px,0) var(--py,0);transition:translate .9s var(--ease)}
+@media(min-width:1000px){.hvis{min-height:540px}}
+.hvis .imgbox{position:absolute;border-radius:24px;box-shadow:var(--shadow-lg)}
+.hvis .a{inset:0 12% 14% 0;background:linear-gradient(140deg,#C7D0F5,#8F9DE0)}
+.hvis .b{right:0;bottom:0;width:46%;height:42%;border:6px solid var(--surface);background:linear-gradient(140deg,#FCE3B8,#F5A524)}
+.hvis .stat{position:absolute;z-index:4;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow-lg)}
+.hvis .stat b{display:block;font:800 22px/1 var(--f-display)}
+.hvis .stat small{color:var(--muted);font-size:12.5px}
+.hvis .s1{left:-6px;bottom:22%}
+.hvis .s2{right:6%;top:6%}
+.hvis .note{position:absolute;left:14px;top:14px;z-index:3}
+/* ilanlar */
+.ltools{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:22px}
+.ltools .count{color:var(--muted);font-size:14.5px}
+.ltools select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface);color:var(--fg);font:inherit}
+.grid{display:grid;gap:18px}
+@media(min-width:680px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1040px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+.card .imgbox{aspect-ratio:4/3}
+.card .imgbox img{transition:transform .9s var(--ease)}
+.card:hover .imgbox img{transform:scale(1.05)}
+.card .badge{position:absolute;left:12px;top:12px;z-index:3;font-size:12px;font-weight:700;padding:5px 10px;border-radius:8px;background:var(--primary);color:var(--on-primary)}
+.card .badge.k{background:var(--accent);color:#2A1A00}
+.card .price{position:absolute;right:12px;bottom:12px;z-index:3;font:800 19px/1 var(--f-display);padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.94);color:#141A33}
+.card .body{padding:18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card h3{font-size:18px;line-height:1.3;letter-spacing:-.01em}
+.card .loc{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px}
+.facts{display:flex;flex-wrap:wrap;gap:6px}
+.facts span{font-size:12.5px;font-weight:600;padding:5px 9px;border-radius:8px;background:var(--surface-2);color:var(--muted)}
+.card .acts{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:auto;padding-top:6px}
+.card .acts .btn{min-height:44px;font-size:14px;padding:0 14px}
+.empty{grid-column:1/-1;padding:40px;text-align:center;border:1.5px dashed var(--border-strong);border-radius:var(--radius);color:var(--muted)}
+.lnote{margin-top:16px;font-size:13px;color:var(--muted)}
+/* bant: neden */
+.why{background:var(--ink);color:var(--on-ink);position:relative;overflow:hidden}
+.why::before{content:"";position:absolute;width:640px;height:640px;right:-240px;top:-260px;border-radius:50%;background:radial-gradient(closest-side,rgba(245,165,36,.25),transparent);pointer-events:none}
+.why .eyebrow{color:#F5C46A}.why .head p{color:var(--on-ink-muted)}
+.wgrid{display:grid;gap:14px;position:relative}
+@media(min-width:900px){.wgrid{grid-template-columns:repeat(3,1fr)}}
+.wcard{padding:26px;border-radius:var(--radius);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.wcard .n{font:800 40px/1 var(--f-display);background:linear-gradient(120deg,#FFD58A,#F5A524);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wcard b{display:block;font:700 20px/1.25 var(--f-display);margin:14px 0 6px}
+.wcard p{color:var(--on-ink-muted);font-size:15px}
+/* hesaplayıcı + mülk sahibi */
+.two{display:grid;gap:24px}
+@media(min-width:1000px){.two{grid-template-columns:1fr 1fr;align-items:start}}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:clamp(20px,4vw,30px);display:grid;gap:16px;box-shadow:var(--shadow-lg)}
+.panel h3{font-size:24px}
+.range{display:grid;gap:8px}
+.range .top{display:flex;justify-content:space-between;font-size:14px}
+.range .top b{font-variant-numeric:tabular-nums}
+.range input{width:100%;accent-color:var(--primary);min-height:28px}
+.result{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:18px;border-radius:14px;background:var(--surface-2)}
+.result b{font:800 30px/1 var(--f-display);color:var(--primary);font-variant-numeric:tabular-nums}
+.small{font-size:12.5px;color:var(--muted)}
+.row2{display:grid;gap:12px}
+@media(min-width:560px){.row2{grid-template-columns:1fr 1fr}}
+.preview{white-space:pre-line;font-size:14px;padding:12px 14px;border-radius:12px;background:var(--surface-2);color:var(--muted);border-left:3px solid var(--accent)}
+/* bölgeler */
+.areas{display:flex;flex-wrap:wrap;gap:10px}
+.areas a{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:999px;background:var(--surface);border:1px solid var(--border);text-decoration:none;font-weight:500;transition:border-color .25s,background .25s}
+.areas a:hover{border-color:var(--primary);background:var(--surface-2)}
+.areas a svg{color:var(--primary)}
+/* ofis */
+.office{display:grid;gap:20px}
+@media(min-width:960px){.office{grid-template-columns:1fr 1.25fr}}
+.office dl{margin:0;display:grid;border-top:1px solid var(--border)}
+.office dl div{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--border);font-size:15px}
+.office dt{color:var(--muted)}.office dd{margin:0}
+.fab{position:fixed;right:22px;bottom:22px;z-index:44;width:58px;height:58px;border-radius:50%;display:none;place-items:center;background:var(--wa);color:#fff;box-shadow:0 12px 30px rgba(30,142,78,.35)}
+@media(min-width:960px){.fab{display:grid}}
+</style>
+</head>
+<body>
+<!--ICONS-->
+<div class="proposal">Tasarım önerisi · <a href="/">mrsahiner.com</a> tarafından META Gayrimenkul için hazırlanmıştır · İlanlar ve görseller örnektir</div>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="#ust"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="var(--primary)"/><path d="M9 29V14l11 8 11-8v15" fill="none" stroke="#F5A524" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/></svg><span><b>META</b><small>GAYRİMENKUL · YOZGAT</small></span></a>
+    <nav class="links" aria-label="Ana menü"><a href="#ilanlar">İlanlar</a><a href="#neden">Neden META</a><a href="#hesap">Kredi hesabı</a><a href="#sahip">Mülkünüzü satın</a><a href="#ofis">Ofis</a></nav>
+    <div class="nav-actions">
+      <a class="btn btn-primary nav-cta magnetic" href="tel:+905301247762"><svg class="ico"><use href="#i-phone"/></svg>0530 124 77 62</a>
+      <button class="icon-btn" type="button" data-theme-toggle><svg class="ico i-moon"><use href="#i-moon"/></svg><svg class="ico i-sun"><use href="#i-sun"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main id="ust">
+<section class="hero">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow">Yozgat Merkez · Lise Caddesi</span>
+      <h1>Yozgat'ta aradığınız evi <span>birlikte bulalım</span></h1>
+      <p class="lead">Satılık ve kiralık daire, arsa ve iş yeri. Aradığınızı seçin, uygun ilanları gösterelim; listede yoksa sizin için arayalım.</p>
+      <form class="search" id="search" role="search">
+        <div class="seg2" role="group" aria-label="İlan türü"><button type="button" aria-pressed="true" data-t="Satılık">Satılık</button><button type="button" aria-pressed="false" data-t="Kiralık">Kiralık</button></div>
+        <div class="field"><label for="s-tur">Emlak türü</label><select id="s-tur"><option value="">Tümü</option><option>Daire</option><option>Müstakil</option><option>Arsa</option><option>İş yeri</option></select></div>
+        <div class="field"><label for="s-oda">Oda</label><select id="s-oda"><option value="">Farketmez</option><option>1+1</option><option>2+1</option><option>3+1</option><option>4+1</option></select></div>
+        <button class="btn btn-primary magnetic" type="submit">İlanları göster<svg class="ico"><use href="#i-arrow"/></svg></button>
+      </form>
+    </div>
+    <div class="hvis reveal" data-depth="22">
+      <div class="imgbox a"><img src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?fm=jpg&q=72&w=1200&auto=format&fit=crop" alt="" loading="eager"></div>
+      <div class="imgbox b"><img src="https://images.unsplash.com/photo-1502005229762-cf1b2da7c5d6?fm=jpg&q=70&w=700&auto=format&fit=crop" alt="" loading="eager"></div>
+      <span class="pill note">Temsili görsel</span>
+      <div class="stat s1"><b>Pzt – Cmt</b><small>Ofis açık · Pazar kapalı</small></div>
+      <a class="stat s2 tilt" href="#sahip" style="text-decoration:none"><b style="font-size:17px">Evinizi mi satıyorsunuz?</b><small>Ön değerleme isteyin</small></a>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="ilanlar" style="padding-top:32px">
+  <div class="wrap">
+    <div class="head reveal"><span class="eyebrow">İlanlar</span><h2>Güncel ilanlar</h2><p>Bir ilanı beğendiyseniz WhatsApp'tan sorun ya da gösterim randevusu alın.</p></div>
+    <div class="ltools reveal">
+      <div class="chips" role="group" aria-label="Filtre" id="chips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+      <div style="display:flex;gap:10px;align-items:center"><span class="count" id="count" aria-live="polite"></span><label class="sr" for="sort">Sırala</label><select id="sort"><option value="new">Yeni eklenen</option><option value="asc">Fiyat: artan</option><option value="desc">Fiyat: azalan</option></select></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="lnote">Örnek ilanlar ve temsili görseller · canlı sitede ofisin kendi ilanları ve fotoğraflarıyla değişir.</p>
+  </div>
+</section>
+
+<section class="block why" id="neden">
+  <div class="wrap">
+    <div class="head reveal"><span class="eyebrow">Neden META</span><h2>Alırken de satarken de yanınızda</h2><p>Ofis ve hizmet bilgileri META Gayrimenkul ile netleştirilecek.</p></div>
+    <div class="wgrid">
+      <div class="wcard tilt reveal"><span class="n">01</span><b>Yerinde gösterim</b><p>Beğendiğiniz evi size uygun gün ve saatte birlikte geziyoruz.</p></div>
+      <div class="wcard tilt reveal"><span class="n">02</span><b>Tapu ve kredi süreci</b><p>Belgeler, ekspertiz ve tapu randevusuna kadar süreci takip ediyoruz.</p></div>
+      <div class="wcard tilt reveal"><span class="n">03</span><b>Satış ve kiralama</b><p>Mülkünüzü fotoğraflayıp yayınlıyor, alıcı ve kiracı adaylarıyla görüştürüyoruz.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="hesap">
+  <div class="wrap two">
+    <div class="panel reveal" aria-labelledby="kh">
+      <div><span class="eyebrow">Kredi hesabı</span><h3 id="kh" style="margin-top:10px">Aylık taksitiniz ne olur?</h3></div>
+      <div class="range"><div class="top"><label for="r-fiyat">Ev fiyatı</label><b id="v-fiyat"></b></div><input type="range" id="r-fiyat" min="500000" max="15000000" step="50000" value="3500000"></div>
+      <div class="range"><div class="top"><label for="r-pesin">Peşinat</label><b id="v-pesin"></b></div><input type="range" id="r-pesin" min="0" max="80" step="5" value="30"></div>
+      <div class="range"><div class="top"><label for="r-vade">Vade</label><b id="v-vade"></b></div><input type="range" id="r-vade" min="12" max="120" step="12" value="60"></div>
+      <div class="row2"><div class="field"><label for="r-faiz">Aylık faiz (%)</label><input id="r-faiz" type="number" inputmode="decimal" step="0.01" min="0" value="3.00"></div><div class="field" style="justify-content:end"><span class="small">Faiz oranı örnektir; bankanızın güncel oranını yazın.</span></div></div>
+      <div class="result"><span>Tahmini aylık taksit</span><b id="v-taksit"></b></div>
+      <p class="small">Masraf, sigorta ve vergiler dahil değildir. Kesin tutar için bankanıza danışın.</p>
+    </div>
+    <form class="panel reveal" id="sahip" novalidate aria-labelledby="sh">
+      <div><span class="eyebrow">Mülk sahipleri</span><h3 id="sh" style="margin-top:10px">Evinizi satmak ya da kiraya vermek mi istiyorsunuz?</h3><p class="small" style="margin-top:6px;font-size:14px">Birkaç bilgi seçin; ön değerleme için hazır bir mesaj oluşsun.</p></div>
+      <div class="row2">
+        <div class="field"><label for="o-is">İşlem</label><select id="o-is"><option>Satmak istiyorum</option><option>Kiraya vermek istiyorum</option></select></div>
+        <div class="field"><label for="o-tur">Mülk türü</label><select id="o-tur"><option>Daire</option><option>Müstakil ev</option><option>Arsa</option><option>İş yeri</option></select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="o-mah">Mahalle</label><input id="o-mah" placeholder="ör. Aşağınohutlu"></div>
+        <div class="field"><label for="o-oda">Oda / m²</label><input id="o-oda" placeholder="ör. 3+1, 140 m²"></div>
+      </div>
+      <p class="preview" id="o-prev" aria-live="polite"></p>
+      <button class="btn btn-wa magnetic" type="submit"><svg class="ico"><use href="#i-wa"/></svg>WhatsApp'tan gönder</button>
+    </form>
+  </div>
+</section>
+
+<section class="block" style="padding-top:0">
+  <div class="wrap">
+    <div class="head reveal"><span class="eyebrow">Bölgeler</span><h2>Hangi mahallede arıyorsunuz?</h2><p>Mahalleye dokunun; o bölgedeki ilanları WhatsApp'tan soralım.</p></div>
+    <div class="areas reveal" id="areas"></div>
+  </div>
+</section>
+
+<section class="block" id="ofis" style="padding-top:0">
+  <div class="wrap">
+    <div class="head reveal"><span class="eyebrow">Ofis</span><h2>Bize uğrayın</h2></div>
+    <div class="office">
+      <div class="reveal">
+        <dl>
+          <div><dt>Adres</dt><dd>Aşağınohutlu Mah., Lise Cd., Tonos Apt. Kat: 1 No: 2, Merkez / Yozgat</dd></div>
+          <div><dt>Telefon</dt><dd><a href="tel:+905301247762" style="font-weight:600;text-decoration:none">0530 124 77 62</a></dd></div>
+          <div><dt>Saatler</dt><dd>Pazartesi – Cuma 08:30 – 18:00<br>Cumartesi 10:00 – 17:00 · Pazar kapalı</dd></div>
+          <div><dt>Yetki belgesi</dt><dd><span class="todo">[taşınmaz ticareti yetki belgesi no]</span></dd></div>
+        </dl>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:20px">
+          <a class="btn btn-wa magnetic" href="https://wa.me/905301247762?text=Merhaba%2C%20ilanlar%C4%B1n%C4%B1z%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."><svg class="ico"><use href="#i-wa"/></svg>WhatsApp</a>
+          <a class="btn btn-outline magnetic" href="https://www.google.com/maps/search/?api=1&query=META+Gayrimenkul+Yozgat"><svg class="ico"><use href="#i-pin"/></svg>Yol tarifi al</a>
+        </div>
+      </div>
+      <div class="reveal" style="min-height:320px"><iframe class="map" title="Ofisin haritadaki konumu" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=39.8227516,34.8101511&z=17&output=embed"></iframe></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <b style="color:var(--fg);font:800 17px/1 var(--f-display);letter-spacing:.06em">META GAYRİMENKUL</b>
+    <p>Aşağınohutlu Mah., Lise Cd., Tonos Apt. Kat: 1 No: 2, Merkez / Yozgat · 0530 124 77 62</p>
+    <p><a href="#kvkk">KVKK aydınlatma metni</a> · <a href="#cerez">Çerez politikası</a></p>
+    <p class="credit">© <span data-year>2026</span> META Gayrimenkul · Tasarım önerisi: mrsahiner.com · İlanlar ve görseller örnektir</p>
+  </div>
+</footer>
+
+<a class="fab" href="https://wa.me/905301247762?text=Merhaba%2C%20ilanlar%C4%B1n%C4%B1z%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." aria-label="WhatsApp'tan yazın"><svg class="ico" style="width:26px;height:26px"><use href="#i-wa"/></svg></a>
+<nav class="bottombar" aria-label="Hızlı iletişim">
+  <a class="btn btn-outline" href="tel:+905301247762"><svg class="ico"><use href="#i-phone"/></svg>Ara</a>
+  <a class="btn btn-wa" href="https://wa.me/905301247762?text=Merhaba%2C%20ilanlar%C4%B1n%C4%B1z%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."><svg class="ico"><use href="#i-wa"/></svg>WhatsApp</a>
+</nav>
+
+<script>
+const WA='905301247762',U=id=>`https://images.unsplash.com/photo-${id}?fm=jpg&q=70&w=900&auto=format&fit=crop`;
+const L=[
+ {t:'Satılık',k:'Daire',title:'Merkezde ara kat 3+1 daire',loc:'Aşağınohutlu',oda:'3+1',m2:140,kat:'2. kat',p:3250000,img:'1493809842364-78817add7ffb'},
+ {t:'Satılık',k:'Daire',title:'Şehir hastanesi yakını sıfır 2+1',loc:'Şehir Hastanesi bölgesi',oda:'2+1',m2:105,kat:'4. kat',p:2450000,img:'1484154218962-a197022b5858'},
+ {t:'Kiralık',k:'Daire',title:'Üniversite yolunda eşyalı 1+1',loc:'Üniversite yolu',oda:'1+1',m2:60,kat:'3. kat',p:12500,img:'1560185007-cde436f6a4d0'},
+ {t:'Satılık',k:'Müstakil',title:'Bahçeli müstakil ev 4+1',loc:'Medrese',oda:'4+1',m2:175,kat:'Bahçeli',p:4600000,img:'1570129477492-45c003edd2be'},
+ {t:'Kiralık',k:'İş yeri',title:'Cadde üstü kiralık dükkân',loc:'Lise Caddesi',m2:85,p:30000,img:'1441986300917-64674bd600d8'},
+ {t:'Satılık',k:'Arsa',title:'İmarlı konut arsası',loc:'Divanlı',m2:520,p:1950000,img:'1500382017468-9049fed747ef'}
+].map((x,i)=>({...x,i}));
+let tip='Satılık',tur='',oda='',chip='Tümü',sort='new';
+const fmt=n=>n.toLocaleString('tr-TR')+' ₺';
+const CH=['Tümü','Daire','Müstakil','Arsa','İş yeri'];
+const chips=document.getElementById('chips');
+chips.innerHTML=CH.map(c=>`<button type="button" class="chip" aria-pressed="${c==='Tümü'}">${c}</button>`).join('');
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;chip=b.textContent;tur='';document.getElementById('s-tur').value='';chips.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+document.getElementById('sort').addEventListener('change',e=>{sort=e.target.value;draw()});
+document.querySelectorAll('.seg2 button').forEach(b=>b.addEventListener('click',()=>{tip=b.dataset.t;document.querySelectorAll('.seg2 button').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+document.getElementById('search').addEventListener('submit',e=>{e.preventDefault();tur=document.getElementById('s-tur').value;oda=document.getElementById('s-oda').value;chip=tur||'Tümü';chips.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.textContent===chip));draw(true);document.getElementById('ilanlar').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+function draw(useTip){
+ let R=L.filter(x=>(chip==='Tümü'||x.k===chip)&&(!oda||x.oda===oda)&&(!useTip&&!window._tip?true:x.t===tip));
+ if(useTip)window._tip=true;
+ if(sort==='asc')R.sort((a,b)=>a.p-b.p);if(sort==='desc')R.sort((a,b)=>b.p-a.p);
+ document.getElementById('count').textContent=R.length+' ilan';
+ const g=document.getElementById('grid');
+ g.innerHTML=R.length?R.map(x=>{const f=[x.oda,x.m2&&x.m2+' m²',x.kat].filter(Boolean);const msg=encodeURIComponent(`Merhaba, "${x.title}" ilanı hakkında bilgi almak istiyorum.`);
+  return `<article class="card tilt"><div class="imgbox"><img src="${U(x.img)}" alt="" loading="lazy"><span class="badge ${x.t==='Kiralık'?'k':''}">${x.t}</span><span class="price">${fmt(x.p)}${x.t==='Kiralık'?'<small style="font:600 12px Inter"> /ay</small>':''}</span></div><div class="body"><h3>${x.title}</h3><span class="loc"><svg class="ico" style="width:16px;height:16px"><use href="#i-pin"/></svg>${x.loc} · Yozgat Merkez</span><div class="facts">${f.map(v=>`<span>${v}</span>`).join('')}<span>Örnek ilan</span></div><div class="acts"><a class="btn btn-wa" href="https://wa.me/${WA}?text=${msg}"><svg class="ico"><use href="#i-wa"/></svg>WhatsApp'tan sor</a><a class="btn btn-outline" href="tel:+${WA}" aria-label="Ara"><svg class="ico"><use href="#i-phone"/></svg></a></div></div></article>`}).join('')
+ :`<div class="empty">Bu seçime uygun ilan şu an listede yok. <a href="https://wa.me/${WA}?text=${encodeURIComponent('Merhaba, aradığım özelliklerde bir ev var mı?')}" style="color:var(--primary);font-weight:600">Sizin için arayalım</a></div>`;
+ g.querySelectorAll('img').forEach(i=>i.addEventListener('error',()=>i.style.visibility='hidden'));window.tilt&&tilt(g)}
+draw();
+// kredi
+const $=id=>document.getElementById(id);
+function calc(){const P=+$('r-fiyat').value,d=+$('r-pesin').value,n=+$('r-vade').value,r=(parseFloat(String($('r-faiz').value).replace(',','.'))||0)/100;const K=P*(1-d/100);const m=r?K*r/(1-Math.pow(1+r,-n)):K/n;
+ $('v-fiyat').textContent=fmt(P);$('v-pesin').textContent='%'+d+' · '+fmt(Math.round(P*d/100));$('v-vade').textContent=n+' ay';$('v-taksit').textContent=fmt(Math.round(m))}
+['r-fiyat','r-pesin','r-vade','r-faiz'].forEach(id=>$(id).addEventListener('input',calc));calc();
+// mülk sahibi
+function omsg(){const m=$('o-mah').value.trim(),o=$('o-oda').value.trim();return `Merhaba, ${$('o-tur').value.toLocaleLowerCase('tr')} için ön değerleme istiyorum.\nİşlem: ${$('o-is').value}`+(m?`\nMahalle: ${m}`:'')+(o?`\nOda / m²: ${o}`:'')}
+['o-is','o-tur','o-mah','o-oda'].forEach(id=>$(id).addEventListener('input',()=>$('o-prev').textContent=omsg()));$('o-prev').textContent=omsg();
+$('sahip').addEventListener('submit',e=>{e.preventDefault();window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(omsg()),'_blank','noopener')});
+// bölgeler
+$('areas').innerHTML=['Aşağınohutlu','Yukarınohutlu','Medrese','Şeyh Osman','Karatepe','Erdoğan Akdağ','Kentpark çevresi','Üniversite yolu','Şehir Hastanesi bölgesi'].map(m=>`<a href="https://wa.me/${WA}?text=${encodeURIComponent('Merhaba, '+m+' bölgesinde ilanınız var mı?')}"><svg class="ico"><use href="#i-pin"/></svg>${m}</a>`).join('');
+/*CORE_JS*/
+</script>
+</body>
+</html>

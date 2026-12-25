@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="tr" data-key="rso-theme">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Av. Rukiye Sena Önder · Tasarım önerisi</title>
+<meta name="description" content="Av. Rukiye Sena Önder Hukuk ve Danışmanlık Bürosu için hazırlanmış web sitesi tasarım önerisi (mrsahiner.com).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js');try{document.documentElement.dataset.theme=localStorage.getItem('rso-theme')||'light'}catch(e){}</script>
+<style>
+:root{
+  --bg:#F6F3EC;--surface:#FFFFFF;--surface-2:#ECE6D9;
+  --fg:#151B26;--muted:#4F5663;--border:#E2DBCC;--border-strong:#C9C0AE;
+  --primary:#6E2B2B;--primary-hover:#562020;--on-primary:#FFFFFF;
+  --accent:#B08D57;--accent-text:#7E5F2F;
+  --ink:#111827;--on-ink:#F3EEE3;--on-ink-muted:#B4BAC5;
+  --wa:#1E8E4E;--focus:#B08D57;
+  --glow:rgba(176,141,87,.2);--glow-strong:rgba(110,43,43,.28);
+  --radius:16px;--btn-r:10px;
+  --shadow-lg:0 2px 4px rgba(17,24,39,.05),0 18px 40px rgba(17,24,39,.10);
+  --ease:cubic-bezier(.16,1,.3,1);
+  --f-display:"Cormorant Garamond",Georgia,serif;--f-body:Inter,system-ui,sans-serif;--display-w:600;
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --bg:#0D121B;--surface:#141B27;--surface-2:#1B2432;
+  --fg:#EEE9DE;--muted:#A9B1BE;--border:#243042;--border-strong:#3A475B;
+  --primary:#D9B57E;--primary-hover:#E6C58F;--on-primary:#15110A;
+  --accent-text:#D9B57E;--ink:#070A10;
+  --glow:rgba(217,181,126,.14);--glow-strong:rgba(217,181,126,.22);
+  --shadow-lg:0 18px 40px rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+/*CORE_CSS*/
+.brand b{font:600 23px/1.05 var(--f-display);letter-spacing:.01em}
+.brand small{font:600 10px/1.4 var(--f-body);letter-spacing:.18em;color:var(--accent-text);margin-top:3px}
+/* giriş */
+.hero{position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 420px at 85% 0%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;gap:40px;padding-top:44px;padding-bottom:64px}
+@media(min-width:960px){.hero .wrap{grid-template-columns:1.15fr .85fr;align-items:center;padding-top:72px;padding-bottom:96px}}
+.hero h1{font-size:clamp(46px,8vw,86px);line-height:.98;margin:18px 0 0}
+.hero h1 em{font-style:italic;font-weight:500;color:var(--primary)}
+.hero .role{margin-top:14px;font:500 clamp(19px,2.4vw,24px)/1.35 var(--f-display);font-style:italic;color:var(--muted)}
+.hero .lead{margin-top:20px;max-width:520px;color:var(--muted);font-size:17px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.meta{display:grid;gap:14px;margin-top:34px;padding-top:24px;border-top:1px solid var(--border);font-size:14.5px}
+@media(min-width:640px){.meta{grid-template-columns:1fr 1fr}}
+.meta div{display:flex;gap:10px}
+.meta svg{color:var(--accent-text);margin-top:3px}
+.meta b{display:block;font-weight:600}
+.portrait{position:relative;aspect-ratio:4/5;border-radius:220px 220px var(--radius) var(--radius);box-shadow:var(--shadow-lg);translate:var(--px,0) var(--py,0);transition:translate .9s var(--ease)}
+.portrait .imgbox{position:absolute;inset:0;border-radius:inherit}
+.portrait .imgbox::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(17,24,39,.15),rgba(17,24,39,.82))}
+.portrait .mono{position:absolute;inset:auto 0 0 0;padding:28px;color:#F3EEE3;z-index:3}
+.portrait .mono span{display:block;font:500 92px/1 var(--f-display);letter-spacing:.04em;color:#E8D3AE}
+.portrait .mono small{font-size:13px;opacity:.85}
+.portrait .frame{position:absolute;inset:-12px;border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);border-radius:232px 232px 22px 22px;pointer-events:none}
+/* çalışma alanları */
+.areas{display:grid;gap:16px}
+@media(min-width:700px){.areas{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1040px){.areas{grid-template-columns:repeat(3,1fr)}}
+.area{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.area:hover{border-color:color-mix(in srgb,var(--accent) 70%,var(--border))}
+.area .no{font:500 15px/1 var(--f-display);color:var(--accent-text);letter-spacing:.08em}
+.area h3{font-size:28px}
+.area p{color:var(--muted);font-size:15px}
+.area ul{list-style:none;margin:6px 0 0;padding:14px 0 0;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:6px}
+.area li{font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+.disclaim{margin-top:18px;font-size:13px;color:var(--muted)}
+/* büro */
+.about{display:grid;gap:36px}
+@media(min-width:960px){.about{grid-template-columns:.9fr 1.1fr;align-items:center;gap:64px}}
+.about .imgbox{aspect-ratio:5/4;border-radius:var(--radius);box-shadow:var(--shadow-lg)}
+.about .txt{display:flex;flex-direction:column;gap:16px}
+.about .txt>p{color:var(--muted);font-size:17px}
+.cv{display:grid;gap:0;margin-top:8px;border-top:1px solid var(--border)}
+.cv div{display:grid;grid-template-columns:140px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);font-size:15px}
+.cv span:first-child{color:var(--muted)}
+.cv .todo{justify-self:start}
+.principles{display:grid;gap:12px;margin-top:10px}
+@media(min-width:700px){.principles{grid-template-columns:repeat(3,1fr)}}
+.principle{padding:18px;border-radius:12px;background:var(--surface);border:1px solid var(--border)}
+.principle b{display:block;font:600 21px/1.2 var(--f-display);margin-bottom:4px}
+.principle p{font-size:14px;color:var(--muted)}
+/* süreç */
+.process{background:var(--ink);color:var(--on-ink);position:relative;overflow:hidden}
+.process::before{content:"";position:absolute;width:620px;height:620px;right:-200px;top:-260px;border-radius:50%;background:radial-gradient(closest-side,rgba(176,141,87,.22),transparent);pointer-events:none}
+.process .head p{color:var(--on-ink-muted)}
+.process .eyebrow{color:#D9B57E}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px;position:relative}
+@media(min-width:960px){.steps{grid-template-columns:repeat(4,1fr)}}
+.step{padding:24px;border-radius:var(--radius);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}
+.step .n{font:500 46px/1 var(--f-display);background:linear-gradient(120deg,#E8D3AE,#B08D57);-webkit-background-clip:text;background-clip:text;color:transparent}
+.step b{display:block;font:600 24px/1.2 var(--f-display);margin:14px 0 6px}
+.step p{font-size:14.5px;color:var(--on-ink-muted)}
+.bring{margin-top:28px;display:grid;gap:18px;padding:24px;border-radius:var(--radius);border:1px solid rgba(217,181,126,.35);background:rgba(217,181,126,.06)}
+@media(min-width:960px){.bring{grid-template-columns:260px 1fr;align-items:center}}
+.bring h3{font-size:26px}
+.bring ul{list-style:none;margin:0;padding:0;display:grid;gap:8px 20px}
+@media(min-width:640px){.bring ul{grid-template-columns:1fr 1fr}}
+.bring li{display:flex;gap:10px;font-size:15px;color:var(--on-ink)}
+.bring li svg{color:#D9B57E;margin-top:3px}
+/* bilgi notları */
+.notes{display:grid;gap:16px}
+@media(min-width:900px){.notes{grid-template-columns:repeat(3,1fr)}}
+.note{display:flex;flex-direction:column;gap:12px;padding:26px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--border);text-decoration:none;min-height:230px}
+.note .cat{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-text)}
+.note h3{font-size:27px}
+.note p{color:var(--muted);font-size:15px}
+.note .more{margin-top:auto;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted)}
+.note .more svg{transition:translate .35s var(--ease);color:var(--primary)}
+.note:hover .more svg{translate:5px 0}
+/* iletişim */
+.contact{display:grid;gap:20px}
+@media(min-width:960px){.contact{grid-template-columns:1fr 1.2fr}}
+.cards{display:grid;gap:12px}
+.ccard{display:flex;gap:14px;align-items:flex-start;padding:18px 20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--border);text-decoration:none}
+.ccard .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--surface-2);color:var(--primary);flex:none}
+.ccard small{display:block;color:var(--muted);font-size:13px}
+.ccard b{font-weight:600}
+.site-footer .legal{max-width:760px}
+</style>
+</head>
+<body>
+<!--ICONS-->
+<div class="proposal">Tasarım önerisi · <a href="/">mrsahiner.com</a> tarafından hazırlanmıştır · Köşeli parantezli bilgiler büroyla netleştirilecek</div>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="#ust"><b>R. Sena Önder</b><small>HUKUK VE DANIŞMANLIK BÜROSU</small></a>
+    <nav class="links" aria-label="Ana menü">
+      <a href="#alanlar">Çalışma alanları</a><a href="#buro">Büro</a><a href="#surec">Görüşme süreci</a><a href="#notlar">Bilgi notları</a><a href="#iletisim">İletişim</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-primary nav-cta magnetic" href="tel:+905077209350"><svg class="ico"><use href="#i-phone"/></svg>Randevu için arayın</a>
+      <button class="icon-btn" type="button" data-theme-toggle><svg class="ico i-moon"><use href="#i-moon"/></svg><svg class="ico i-sun"><use href="#i-sun"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main id="ust">
+<section class="hero">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow">Yozgat Merkez · Avukatlık bürosu</span>
+      <h1>Av. Rukiye <em>Sena</em> Önder</h1>
+      <p class="role">Hukuk ve Danışmanlık Bürosu</p>
+      <p class="lead">Aile, ceza, iş, miras, icra ve gayrimenkul hukuku alanlarında avukatlık ve danışmanlık. Görüşmeler Lise Caddesi'ndeki büroda, randevu ile yapılır.</p>
+      <div class="ctas">
+        <a class="btn btn-primary magnetic" href="tel:+905077209350"><svg class="ico"><use href="#i-phone"/></svg>0507 720 93 50</a>
+        <a class="btn btn-outline magnetic" href="https://wa.me/905077209350?text=Merhaba%2C%20g%C3%B6r%C3%BC%C5%9Fme%20randevusu%20almak%20istiyorum."><svg class="ico" style="color:var(--wa)"><use href="#i-wa"/></svg>WhatsApp'tan yazın</a>
+      </div>
+      <div class="meta">
+        <div><svg class="ico"><use href="#i-pin"/></svg><span><b>Büro</b>Aşağınohutlu Mah., Lise Cd., Celal Tonoz Apt. A Blok, Kat 3 No 6</span></div>
+        <div><svg class="ico"><use href="#i-clock"/></svg><span><b>Görüşme saatleri</b>Hafta içi <span class="todo">[saat aralığı]</span> · randevu ile</span></div>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="portrait" data-depth="24">
+        <div class="frame" aria-hidden="true"></div>
+        <div class="imgbox"><img src="https://images.unsplash.com/photo-1505664194779-8beaceb93744?fm=jpg&q=70&w=900&auto=format&fit=crop" alt="" loading="eager"></div>
+        <div class="mono"><span aria-hidden="true">RSÖ</span><small>Portre fotoğrafı büroda çekilecek · temsili görsel</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="alanlar" style="padding-top:24px">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">Çalışma alanları</span>
+      <h2>Hangi konularda yardımcı oluyoruz?</h2>
+      <p>Her dosya, ilk görüşmede belgeler ve olayın ayrıntıları üzerinden değerlendirilir.</p>
+    </div>
+    <div class="areas" id="areas"></div>
+    <p class="disclaim">Örnek liste · büronun fiilen çalıştığı alanlarla netleştirilecek.</p>
+  </div>
+</section>
+
+<section class="block" id="buro" style="background:var(--surface-2)">
+  <div class="wrap about">
+    <div class="imgbox reveal"><img src="https://images.unsplash.com/photo-1450101499163-c8848c66ca85?fm=jpg&q=70&w=1000&auto=format&fit=crop" alt="" loading="lazy"><span class="tagline">Temsili görsel · büro fotoğrafı gelecek</span></div>
+    <div class="txt reveal">
+      <span class="eyebrow">Büro</span>
+      <h2 style="font-size:clamp(30px,4.4vw,48px)">Yozgat Merkez'de, randevulu ve birebir</h2>
+      <p>Av. Rukiye Sena Önder, Lise Caddesi'ndeki bürosunda avukatlık ve hukuki danışmanlık hizmeti vermektedir. Görüşmeler önceden randevu alınarak, büroda yüz yüze yapılır.</p>
+      <div class="cv">
+        <div><span>Eğitim</span><span class="todo">[fakülte, mezuniyet yılı]</span></div>
+        <div><span>Baro</span><span class="todo">[kayıtlı baro · sicil no]</span></div>
+        <div><span>Diller</span><span class="todo">[Türkçe, …]</span></div>
+      </div>
+      <div class="principles">
+        <div class="principle"><b>Bilgilendirme</b><p>Dosyanın hangi aşamada olduğu müvekkille düzenli olarak paylaşılır.</p></div>
+        <div class="principle"><b>Gizlilik</b><p>Görüşmede paylaşılan bilgiler avukatın sır saklama yükümlülüğü kapsamındadır.</p></div>
+        <div class="principle"><b>Randevu</b><p>Görüşmeler zaman ayrılarak, acele etmeden yapılır.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block process" id="surec">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">Görüşme süreci</span>
+      <h2>İlk aramadan dosyanın takibine</h2>
+      <p>Büroya ilk kez başvuracaklar için sürecin genel işleyişi.</p>
+    </div>
+    <ol class="steps">
+      <li class="step tilt reveal"><span class="n">01</span><b>Randevu</b><p>Telefon ya da WhatsApp ile konuyu kısaca anlatıp uygun bir gün belirlersiniz.</p></li>
+      <li class="step tilt reveal"><span class="n">02</span><b>Ön görüşme</b><p>Büroda olayı ve elinizdeki belgeleri birlikte ele alırız.</p></li>
+      <li class="step tilt reveal"><span class="n">03</span><b>Değerlendirme</b><p>Hukuki seçenekler, olası süreç ve izlenecek yol açıkça anlatılır.</p></li>
+      <li class="step tilt reveal"><span class="n">04</span><b>Takip</b><p>Vekâlet verilirse dosyanın gelişmeleri size düzenli olarak iletilir.</p></li>
+    </ol>
+    <div class="bring reveal">
+      <h3>Görüşmeye gelirken</h3>
+      <ul>
+        <li><svg class="ico"><use href="#i-check"/></svg>Kimlik kartınız</li>
+        <li><svg class="ico"><use href="#i-check"/></svg>Aldığınız tebligat, ihtarname ya da dava evrakı</li>
+        <li><svg class="ico"><use href="#i-check"/></svg>Varsa sözleşme, senet, tapu gibi belgeler</li>
+        <li><svg class="ico"><use href="#i-check"/></svg>Olayların tarih sırasıyla kısa bir notu</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="notlar">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">Bilgi notları</span>
+      <h2>Sık sorulan konularda kısa yazılar</h2>
+      <p>Genel bilgilendirme amaçlıdır; kendi durumunuz için mutlaka bir avukata danışın.</p>
+    </div>
+    <div class="notes">
+      <a class="note tilt reveal" href="#notlar"><span class="cat">Usul</span><h3>Tebligat aldım, ilk ne yapmalıyım?</h3><p>Tebligatta yazan sürelerin neden önemli olduğu ve belgeyi nasıl saklamanız gerektiği.</p><span class="more"><span>Örnek başlık · 4 dk</span><svg class="ico"><use href="#i-arrow"/></svg></span></a>
+      <a class="note tilt reveal" href="#notlar"><span class="cat">Gayrimenkul</span><h3>Kira sözleşmesinde nelere dikkat edilmeli?</h3><p>Sözleşmeyi imzalamadan önce kontrol edilecek temel maddeler.</p><span class="more"><span>Örnek başlık · 5 dk</span><svg class="ico"><use href="#i-arrow"/></svg></span></a>
+      <a class="note tilt reveal" href="#notlar"><span class="cat">Miras</span><h3>Mirasçılık belgesi nasıl alınır?</h3><p>Belgenin nereden ve hangi bilgilerle alınabileceğine dair genel bir yol haritası.</p><span class="more"><span>Örnek başlık · 3 dk</span><svg class="ico"><use href="#i-arrow"/></svg></span></a>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="iletisim" style="padding-top:0">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">İletişim</span>
+      <h2>Randevu ve ulaşım</h2>
+    </div>
+    <div class="contact">
+      <div class="cards reveal">
+        <a class="ccard tilt" href="tel:+905077209350"><span class="ic"><svg class="ico"><use href="#i-phone"/></svg></span><span><small>Telefon</small><b>0507 720 93 50</b></span></a>
+        <a class="ccard tilt" href="https://wa.me/905077209350?text=Merhaba%2C%20g%C3%B6r%C3%BC%C5%9Fme%20randevusu%20almak%20istiyorum."><span class="ic" style="color:var(--wa)"><svg class="ico"><use href="#i-wa"/></svg></span><span><small>WhatsApp</small><b>Randevu için mesaj gönderin</b></span></a>
+        <div class="ccard"><span class="ic"><svg class="ico"><use href="#i-mail"/></svg></span><span><small>E-posta</small><b class="todo">[e-posta adresi]</b></span></div>
+        <a class="ccard tilt" href="https://www.google.com/maps/search/?api=1&query=Celal+Tonoz+Apartman%C4%B1+Lise+Caddesi+Yozgat"><span class="ic"><svg class="ico"><use href="#i-pin"/></svg></span><span><small>Adres · yol tarifi al</small><b>Aşağınohutlu Mah., Lise Cd., Celal Tonoz Apt. A Blok, Kat 3 No 6, 66100 Yozgat Merkez</b></span></a>
+      </div>
+      <div class="reveal" style="min-height:320px"><iframe class="map" title="Büronun haritadaki konumu" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Lise%20Caddesi%20Celal%20Tonoz%20Apartman%C4%B1%20Yozgat&z=16&output=embed"></iframe></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <b style="color:var(--fg);font:600 20px/1.2 var(--f-display)">Av. Rukiye Sena Önder · Hukuk ve Danışmanlık Bürosu</b>
+    <p class="legal">Bu sitedeki bilgiler yalnızca genel bilgilendirme amaçlıdır, hukuki danışmanlık yerine geçmez.</p>
+    <p><a href="#kvkk">KVKK aydınlatma metni</a> · <a href="#cerez">Çerez politikası</a> · Son güncelleme: <span class="todo">[tarih]</span></p>
+    <p class="credit">© <span data-year>2026</span> Av. Rukiye Sena Önder · Tasarım önerisi: mrsahiner.com</p>
+  </div>
+</footer>
+
+<nav class="bottombar" aria-label="Hızlı iletişim">
+  <a class="btn btn-outline" href="tel:+905077209350"><svg class="ico"><use href="#i-phone"/></svg>Ara</a>
+  <a class="btn btn-wa" href="https://wa.me/905077209350?text=Merhaba%2C%20g%C3%B6r%C3%BC%C5%9Fme%20randevusu%20almak%20istiyorum."><svg class="ico"><use href="#i-wa"/></svg>WhatsApp</a>
+</nav>
+
+<script>
+const AREAS=[
+ ['Aile hukuku','Boşanma, velayet, nafaka ve mal rejimi süreçleri.',['Anlaşmalı boşanma','Velayet','Nafaka']],
+ ['Ceza hukuku','Soruşturma ve kovuşturma aşamalarında müdafilik ve vekillik.',['Soruşturma','Kovuşturma','Şikâyet']],
+ ['İş hukuku','İşçi ile işveren arasındaki alacak ve işe iade uyuşmazlıkları.',['Kıdem tazminatı','İşe iade','Arabuluculuk']],
+ ['Miras hukuku','Mirasçılık belgesi, tenkis ve ortaklığın giderilmesi davaları.',['Mirasçılık belgesi','Vasiyetname','Paylaşım']],
+ ['İcra ve iflas hukuku','İcra takipleri, itirazlar ve alacak tahsil süreçleri.',['İcra takibi','İtiraz','Haciz']],
+ ['Gayrimenkul hukuku','Tapu, kira ve kat mülkiyeti uyuşmazlıkları.',['Kira','Tapu iptali','Kat mülkiyeti']]
+];
+document.getElementById('areas').innerHTML=AREAS.map((a,i)=>`<article class="area tilt reveal"><span class="no">${String(i+1).padStart(2,'0')}</span><h3>${a[0]}</h3><p>${a[1]}</p><ul>${a[2].map(t=>`<li>${t}</li>`).join('')}</ul></article>`).join('');
+/*CORE_JS*/
+</script>
+</body>
+</html>

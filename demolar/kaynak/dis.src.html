@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="tr" data-key="sdh-theme">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Special Dental Hacettepe · Tasarım önerisi</title>
+<meta name="description" content="Special Dental Hacettepe Ağız ve Diş Sağlığı Polikliniği için hazırlanmış web sitesi tasarım önerisi (mrsahiner.com).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js');try{document.documentElement.dataset.theme=localStorage.getItem('sdh-theme')||'light'}catch(e){}</script>
+<style>
+:root{
+  --bg:#F4F8F8;--surface:#FFFFFF;--surface-2:#E3EFEE;
+  --fg:#12262A;--muted:#4D6166;--border:#D5E2E3;--border-strong:#B3C8CA;
+  --primary:#0E5C61;--primary-hover:#0A4A4E;--on-primary:#FFFFFF;
+  --accent:#7CC8C2;--accent-text:#0B6B70;
+  --ink:#0B3B3F;--on-ink:#EAF6F5;--on-ink-muted:#A8CFCC;
+  --wa:#1E8E4E;--focus:#12A0A3;
+  --glow:rgba(124,200,194,.28);--glow-strong:rgba(14,92,97,.28);
+  --warn-bg:#FFF3E0;--warn-fg:#6B4200;--warn-border:#F0CF9A;
+  --radius:20px;--btn-r:14px;
+  --shadow-lg:0 2px 4px rgba(14,92,97,.05),0 20px 44px rgba(14,92,97,.12);
+  --ease:cubic-bezier(.16,1,.3,1);
+  --f-display:Manrope,Inter,sans-serif;--f-body:Inter,system-ui,sans-serif;--display-w:800;--display-ls:-.02em;
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --bg:#0A1416;--surface:#112022;--surface-2:#172C2E;
+  --fg:#E6F1F0;--muted:#9DB3B5;--border:#22393B;--border-strong:#355153;
+  --primary:#6FC3BE;--primary-hover:#86D2CD;--on-primary:#062426;
+  --accent-text:#7FD3CD;--ink:#061113;
+  --glow:rgba(111,195,190,.16);--glow-strong:rgba(111,195,190,.25);
+  --warn-bg:#2E2414;--warn-fg:#F3CF8E;--warn-border:#5A4421;
+  --shadow-lg:0 20px 44px rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+/*CORE_CSS*/
+.brand b{font:800 21px/1 var(--f-display);letter-spacing:-.02em;color:var(--primary)}
+.brand small{font-size:12px;color:var(--muted);margin-top:3px}
+/* durum */
+.status{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;padding:7px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--border)}
+.status i{width:9px;height:9px;border-radius:50%;background:#9AA6A8}
+.status.open i{background:#1FA463;box-shadow:0 0 0 0 rgba(31,164,99,.5);animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 8px rgba(31,164,99,0)}100%{box-shadow:0 0 0 0 rgba(31,164,99,0)}}
+/* giriş */
+.hero{position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;width:760px;height:760px;right:-260px;top:-320px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 35%,transparent),transparent);pointer-events:none}
+.hero .wrap{position:relative;display:grid;gap:40px;padding-top:36px;padding-bottom:64px}
+@media(min-width:960px){.hero .wrap{grid-template-columns:1.05fr .95fr;align-items:center;padding-top:64px;padding-bottom:96px}}
+.hero h1{font-size:clamp(40px,6.4vw,70px);line-height:1.02;margin-top:18px;text-wrap:balance}
+.hero h1 span{color:var(--primary)}
+.hero .lead{margin-top:18px;max-width:520px;color:var(--muted);font-size:17.5px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:30px;max-width:520px}
+.quick a{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--border);text-decoration:none;font-size:13.5px;font-weight:600}
+.quick a svg{color:var(--primary)}
+.visual{position:relative;min-height:420px}
+.visual .imgbox{position:absolute;inset:0 0 0 8%;border-radius:200px 28px 28px 28px;box-shadow:var(--shadow-lg);translate:var(--px,0) var(--py,0);transition:translate .9s var(--ease)}
+.float{position:absolute;z-index:4;background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow-lg);padding:16px 18px;font-size:14px}
+.float.hours{left:0;bottom:28px;min-width:230px}
+.float.hours b{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.float.hours dl{display:grid;grid-template-columns:auto auto;gap:3px 18px;margin:0}
+.float.hours dt{color:var(--muted)}.float.hours dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.float.hours .today{color:var(--primary);font-weight:700}
+.float.em{right:16px;top:22px;max-width:220px;background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-border)}
+.float.em b{display:flex;gap:6px;align-items:center}
+/* tedaviler */
+.treat{display:grid;gap:14px}
+@media(min-width:640px){.treat{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1040px){.treat{grid-template-columns:repeat(4,1fr)}}
+.t-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.t-card .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--surface-2);color:var(--primary);transition:background .3s,color .3s}
+.t-card:hover .ic{background:var(--primary);color:var(--on-primary)}
+.t-card h3{font-size:19px;letter-spacing:-.01em}
+.t-card p{font-size:14.5px;color:var(--muted)}
+.t-card details{margin-top:auto;border-top:1px solid var(--border);padding-top:10px}
+.t-card summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--accent-text);list-style:none;min-height:32px;display:flex;align-items:center}
+.t-card summary::-webkit-details-marker{display:none}
+.t-card details p{margin-top:6px;font-size:14px}
+/* ilk ziyaret */
+.visit{background:var(--ink);color:var(--on-ink);position:relative;overflow:hidden}
+.visit .head p{color:var(--on-ink-muted)}.visit .eyebrow{color:#8FDAD3}
+.vsteps{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:s}
+@media(min-width:960px){.vsteps{grid-template-columns:repeat(4,1fr)}}
+.vstep{padding:24px;border-radius:var(--radius);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.vstep .n{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#8FDAD3,#3EA39C);color:#052224;font:800 17px/1 var(--f-display)}
+.vstep b{display:block;font:700 19px/1.25 var(--f-display);margin:16px 0 6px}
+.vstep p{font-size:14.5px;color:var(--on-ink-muted)}
+/* acil */
+.emerg{display:grid;gap:16px;padding:26px;border-radius:var(--radius);background:var(--warn-bg);color:var(--warn-fg);border:1px solid var(--warn-border)}
+@media(min-width:960px){.emerg{grid-template-columns:1.4fr 1fr;align-items:center;padding:32px 36px}}
+.emerg h2{font-size:26px;display:flex;align-items:center;gap:10px}
+.emerg p{margin-top:8px}
+.emerg .acts{display:flex;flex-wrap:wrap;gap:10px}
+.emerg .btn-em{background:var(--warn-fg);color:var(--warn-bg)}
+/* hekimler */
+.team{display:grid;gap:14px}
+@media(min-width:760px){.team{grid-template-columns:repeat(2,1fr)}}
+.doc{display:flex;gap:18px;align-items:center;padding:22px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--border)}
+.doc .av{flex:none;width:76px;height:76px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(135deg,var(--surface-2),color-mix(in srgb,var(--accent) 40%,var(--surface-2)));color:var(--primary);font:800 24px/1 var(--f-display)}
+.doc b{display:block;font-size:17px}.doc small{display:block;color:var(--muted);font-size:14px}
+/* sss + randevu */
+.split{display:grid;gap:28px}
+@media(min-width:1000px){.split{grid-template-columns:1fr 1fr;gap:48px;align-items:start}}
+.form{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:clamp(20px,4vw,32px);display:grid;gap:16px;box-shadow:var(--shadow-lg)}
+.form .row{display:grid;gap:14px}
+@media(min-width:560px){.form .row{grid-template-columns:1fr 1fr}}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{min-height:44px;display:flex;align-items:center;padding:0 16px;border-radius:12px;border:1.5px solid var(--border-strong);cursor:pointer;font-size:14px;font-weight:500}
+.seg input:checked+label{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.seg input:focus-visible+label{outline:3px solid var(--focus);outline-offset:2px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted)}
+.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--primary)}
+.form .err{font-size:13.5px;color:#B3261E;min-height:20px}
+[data-theme="dark"] .form .err{color:#F2867E}
+/* ulaşım */
+.loc{display:grid;gap:20px}
+@media(min-width:960px){.loc{grid-template-columns:1.3fr 1fr}}
+.loc .info{display:grid;gap:12px;align-content:start}
+.loc .info>div{padding:18px 20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--border)}
+.loc .info small{display:block;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<!--ICONS-->
+<div class="proposal">Tasarım önerisi · <a href="/">mrsahiner.com</a> tarafından Special Dental Hacettepe için hazırlanmıştır · Görseller temsilidir</div>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="#ust"><b>Special Dental</b><small>Hacettepe · Ağız ve Diş Sağlığı</small></a>
+    <nav class="links" aria-label="Ana menü">
+      <a href="#tedaviler">Tedaviler</a><a href="#ilk-ziyaret">İlk ziyaret</a><a href="#hekimler">Hekimlerimiz</a><a href="#sss">Sorular</a><a href="#ulasim">Ulaşım</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-primary nav-cta magnetic" href="#randevu">Randevu talebi</a>
+      <button class="icon-btn" type="button" data-theme-toggle><svg class="ico i-moon"><use href="#i-moon"/></svg><svg class="ico i-sun"><use href="#i-sun"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main id="ust">
+<section class="hero">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="status" id="status" role="status"><i></i><span>Çalışma saatleri</span></span>
+      <h1>Randevunuzu alın, tedavinizi <span>birlikte planlayalım</span></h1>
+      <p class="lead">Yozgat Merkez, Lise Caddesi'nde ağız ve diş sağlığı polikliniği. Muayene, tedavi ve kontrol randevularınız için telefonla, WhatsApp'tan ya da formdan ulaşın.</p>
+      <div class="ctas">
+        <a class="btn btn-primary magnetic" href="#randevu">Randevu talebi oluştur<svg class="ico"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-outline magnetic" href="tel:+905442176898"><svg class="ico"><use href="#i-phone"/></svg>0544 217 68 98</a>
+      </div>
+      <div class="quick">
+        <a href="#tedaviler"><svg class="ico"><use href="#i-check"/></svg>Tedaviler</a>
+        <a href="#ilk-ziyaret"><svg class="ico"><use href="#i-clock"/></svg>İlk ziyaret</a>
+        <a href="#ulasim"><svg class="ico"><use href="#i-pin"/></svg>Yol tarifi</a>
+      </div>
+    </div>
+    <div class="visual reveal">
+      <div class="imgbox" data-depth="22"><img src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?fm=jpg&q=70&w=1000&auto=format&fit=crop" alt="" loading="eager"></div>
+      <div class="float hours">
+        <b><svg class="ico" style="color:var(--primary)"><use href="#i-clock"/></svg>Çalışma saatleri</b>
+        <dl id="hours"><dt data-d="1-5">Pazartesi – Cuma</dt><dd>09:00 – 18:30</dd><dt data-d="6">Cumartesi</dt><dd>10:00 – 17:00</dd><dt data-d="0">Pazar</dt><dd>Kapalı</dd></dl>
+      </div>
+      <div class="float em"><b><svg class="ico"><use href="#i-alert"/></svg>Ağrı ya da şişlik mi var?</b><span>Çalışma saatlerinde önce telefonla arayın.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="tedaviler" style="padding-top:24px">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">Tedaviler</span>
+      <h2>Polikliniğimizde neler yapılıyor?</h2>
+      <p>Her tedavi, muayene sonrasında hekiminiz tarafından planlanır. Liste klinikle netleştirilecek.</p>
+    </div>
+    <div class="treat" id="treat"></div>
+  </div>
+</section>
+
+<section class="block visit" id="ilk-ziyaret">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">İlk ziyaretiniz</span>
+      <h2>Kapıdan girdiğiniz andan itibaren neler olacak?</h2>
+      <p>İlk kez gelecekler için muayenenin genel akışı. Ne olacağını bilmek kaygıyı azaltır.</p>
+    </div>
+    <ol class="vsteps">
+      <li class="vstep tilt reveal"><span class="n">1</span><b>Karşılama</b><p>Kısa bir bilgi formu doldurursunuz; kullandığınız ilaçları ve şikâyetinizi not ederiz.</p></li>
+      <li class="vstep tilt reveal"><span class="n">2</span><b>Muayene</b><p>Hekiminiz ağız ve diş sağlığınızı değerlendirir, gerekirse röntgen ister.</p></li>
+      <li class="vstep tilt reveal"><span class="n">3</span><b>Tedavi planı</b><p>Seçenekler, süre ve seans sayısı size açıkça anlatılır; sorularınızı sorarsınız.</p></li>
+      <li class="vstep tilt reveal"><span class="n">4</span><b>Randevular</b><p>Size uygun gün ve saatlere göre tedavi randevularınız planlanır.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="block" style="padding-bottom:0">
+  <div class="wrap">
+    <div class="emerg reveal" aria-labelledby="acil">
+      <div>
+        <h2 id="acil"><svg class="ico" style="width:24px;height:24px"><use href="#i-alert"/></svg>Acil bir durumda</h2>
+        <p>Şiddetli ağrı, şişlik, kanama, kırılan ya da yerinden çıkan diş gibi durumlarda çalışma saatleri içinde önce telefonla arayın. Hat meşgulse WhatsApp'tan durumu kısaca yazın.</p>
+        <p style="font-size:14px">Çalışma saatleri dışında: <span class="todo" style="color:inherit;border-color:currentColor">[nöbetçi hekim ya da yönlendirme bilgisi]</span> · Hayati tehlike durumunda <b>112</b>'yi arayın.</p>
+      </div>
+      <div class="acts">
+        <a class="btn btn-em" href="tel:+905442176898"><svg class="ico"><use href="#i-phone"/></svg>Hemen ara</a>
+        <a class="btn btn-outline" style="color:inherit;box-shadow:inset 0 0 0 1.5px currentColor" href="https://wa.me/905442176898"><svg class="ico"><use href="#i-wa"/></svg>WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="hekimler">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">Hekimlerimiz</span>
+      <h2>Sizi kim karşılayacak?</h2>
+      <p>Hekim bilgileri ve fotoğrafları klinikle netleştirilecek.</p>
+    </div>
+    <div class="team">
+      <div class="doc tilt reveal"><span class="av" aria-hidden="true">Dt.</span><span><b class="todo">[Hekim adı soyadı]</b><small>Diş Hekimi · [uzmanlık alanı]</small><small>Mezuniyet: [üniversite, yıl]</small></span></div>
+      <div class="doc tilt reveal"><span class="av" aria-hidden="true">Dt.</span><span><b class="todo">[Hekim adı soyadı]</b><small>Diş Hekimi · [uzmanlık alanı]</small><small>Mezuniyet: [üniversite, yıl]</small></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="sss" style="background:var(--surface-2)">
+  <div class="wrap split">
+    <div>
+      <div class="head reveal">
+        <span class="eyebrow">Sorular</span>
+        <h2>Sık sorulanlar</h2>
+      </div>
+      <div class="faq reveal">
+        <details><summary>İlk muayeneye gelirken ne getirmeliyim?</summary><p class="ans">Kimliğinizi, düzenli kullandığınız ilaçların listesini ve varsa daha önce çekilmiş diş röntgenlerinizi getirmeniz yeterli.</p></details>
+        <details><summary>Randevumu nasıl değiştirebilirim?</summary><p class="ans">Telefonla ya da WhatsApp'tan yazarak randevunuzu değiştirebilirsiniz. Gelemeyecekseniz önceden haber vermeniz başka bir hastaya yer açar.</p></details>
+        <details><summary>Tedavim kaç seans sürer?</summary><p class="ans">Seans sayısı tedavinin türüne ve muayene bulgularına göre değişir. Hekiminiz tedavi planında bunu size açıkça söyler.</p></details>
+        <details><summary>Anlaşmalı kurumlar ve ödeme seçenekleri</summary><p class="ans"><span class="todo">[klinikle netleştirilecek]</span></p></details>
+      </div>
+    </div>
+    <form class="form reveal" id="randevu" novalidate aria-labelledby="rb">
+      <div>
+        <h2 id="rb" style="font-size:28px">Randevu talebi</h2>
+        <p style="color:var(--muted);font-size:14.5px;margin-top:6px">Talebiniz WhatsApp mesajı olarak kliniğe iletilir. Randevunuz, klinik size dönüp saati belirlediğinde kesinleşir.</p>
+      </div>
+      <div class="row">
+        <div class="field"><label for="f-ad">Ad soyad</label><input id="f-ad" autocomplete="name" required></div>
+        <div class="field"><label for="f-tel">Telefon</label><input id="f-tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="05xx xxx xx xx" required></div>
+      </div>
+      <div class="field"><label for="f-konu">Konu</label><select id="f-konu"><option>Muayene / kontrol</option><option>Ağrı / şikâyet</option><option>Dolgu ve diş taşı temizliği</option><option>Kanal tedavisi</option><option>İmplant ve protez</option><option>Ortodonti</option><option>Çocuk diş hekimliği</option><option>Diğer</option></select></div>
+      <fieldset style="border:0;margin:0;padding:0"><legend style="font-size:14px;font-weight:600;margin-bottom:8px">Size uygun zaman</legend>
+        <div class="seg"><input type="radio" name="z" id="z1" value="Sabah" checked><label for="z1">Sabah</label><input type="radio" name="z" id="z2" value="Öğleden sonra"><label for="z2">Öğleden sonra</label><input type="radio" name="z" id="z3" value="Cumartesi"><label for="z3">Cumartesi</label></div>
+      </fieldset>
+      <label class="check"><input type="checkbox" id="f-kvkk"><span><a href="#kvkk" style="color:var(--primary)">KVKK aydınlatma metnini</a> okudum; bilgilerimin randevu talebim için kullanılmasını kabul ediyorum.</span></label>
+      <p class="err" id="f-err" role="alert"></p>
+      <button class="btn btn-wa magnetic" type="submit"><svg class="ico"><use href="#i-wa"/></svg>WhatsApp'tan gönder</button>
+    </form>
+  </div>
+</section>
+
+<section class="block" id="ulasim">
+  <div class="wrap">
+    <div class="head reveal"><span class="eyebrow">Ulaşım</span><h2>Bizi nasıl bulursunuz?</h2></div>
+    <div class="loc">
+      <div class="reveal" style="min-height:320px"><iframe class="map" title="Kliniğin haritadaki konumu" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Special%20Dental%20Hacettepe%20Yozgat&z=16&output=embed"></iframe></div>
+      <div class="info reveal">
+        <div><small>Adres</small><b>Aşağınohutlu Mah., Lise Cad., Atalay İş Merkezi Kat: 3 Daire: 14, Merkez / Yozgat</b></div>
+        <div><small>Telefon</small><b><a href="tel:+905442176898" style="text-decoration:none">0544 217 68 98</a></b></div>
+        <a class="btn btn-outline" href="https://www.google.com/maps/search/?api=1&query=Special+Dental+Hacettepe+Yozgat"><svg class="ico"><use href="#i-pin"/></svg>Yol tarifi al</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <b style="color:var(--fg)">Special Dental Hacettepe Ağız ve Diş Sağlığı Polikliniği</b>
+    <p>Aşağınohutlu Mah., Lise Cad., Atalay İş Merkezi K:3 D:14, Merkez / Yozgat · 0544 217 68 98 · Mesul müdür: <span class="todo">[netleştirilecek]</span></p>
+    <p>Bu sitedeki bilgiler genel bilgilendirme amaçlıdır; tanı ve tedavi için hekiminize başvurunuz.</p>
+    <p>Son güncelleme: 10.12.2026 · Site editörü: <span class="todo">[ad soyad, e-posta]</span> · <a href="#kvkk">KVKK aydınlatma metni</a> · <a href="#cerez">Çerez politikası</a></p>
+    <p class="credit">© <span data-year>2026</span> Special Dental Hacettepe · Tasarım önerisi: mrsahiner.com</p>
+  </div>
+</footer>
+
+<nav class="bottombar" aria-label="Hızlı iletişim">
+  <a class="btn btn-outline" href="tel:+905442176898"><svg class="ico"><use href="#i-phone"/></svg>Ara</a>
+  <a class="btn btn-primary" href="#randevu">Randevu talebi</a>
+</nav>
+
+<script>
+const T=[
+ ['Muayene ve kontrol','Ağız ve diş sağlığınızın değerlendirilmesi.','Hekim dişlerinizi ve diş etlerinizi inceler, gerekirse röntgen ister ve size bir tedavi planı önerir.','M4 12h16M12 4v16'],
+ ['Dolgu ve temizlik','Çürük tedavisi ve diş taşı temizliği.','Çürük temizlenip diş dolgu malzemesiyle onarılır; diş taşı temizliği diş eti sağlığını korumaya yardımcı olur.','M5 8c0-3 3-4 7-4s7 1 7 4c0 5-2 12-4 12s-2-5-3-5-1 5-3 5-4-7-4-12z'],
+ ['Kanal tedavisi','Dişin iç dokusundaki iltihap ya da hasarın tedavisi.','Hasarlı doku temizlenir, kanallar şekillendirilip doldurulur. Seans sayısı dişin durumuna göre değişir.','M12 3v18M8 7l4-4 4 4'],
+ ['İmplant ve protez','Eksik dişlerin yerine konması için seçenekler.','Uygunluk muayene ve görüntüleme ile belirlenir; hekim size uygun seçenekleri anlatır.','M8 3h8M9 3v6h6V3M10 9v4h4V9M11 13v8M13 13v8'],
+ ['Ortodonti','Diş ve çene düzensizliklerinin tedavisi.','Tel ya da plak gibi seçenekler, muayene ve ölçü sonrasında planlanır.','M3 12h18M6 9v6M10 9v6M14 9v6M18 9v6'],
+ ['Çocuk diş hekimliği','Süt dişleri ve çocukların ağız sağlığı.','Koruyucu uygulamalar ve tedaviler, çocuğun yaşına ve uyumuna göre planlanır.','M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM9 13h.01M15 13h.01M9.5 16a3.5 3.5 0 0 0 5 0'],
+ ['Diş çekimi ve cerrahi','Gömülü ve sorunlu dişlerin çekimi.','İşlem öncesinde röntgen değerlendirilir; işlem sonrası dikkat edilecekler size yazılı olarak verilir.','M6 18L18 6M14 6h4v4'],
+ ['Diş eti tedavileri','Diş eti kanaması ve hastalıklarının tedavisi.','Diş eti durumu ölçülür, temizlik ve gerekirse ileri tedavi planlanır.','M4 14c2-3 5-4 8-4s6 1 8 4M6 14v4M10 13v5M14 13v5M18 14v4']
+];
+document.getElementById('treat').innerHTML=T.map(t=>`<article class="t-card tilt reveal"><span class="ic"><svg class="ico" style="width:24px;height:24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${t[3]}"/></svg></span><h3>${t[0]}</h3><p>${t[1]}</p><details><summary>Nasıl ilerler?</summary><p>${t[2]}</p></details></article>`).join('');
+// açık mı?
+(function(){const n=new Date(),d=n.getDay(),m=n.getHours()*60+n.getMinutes();const H=d>=1&&d<=5?[540,1110]:d===6?[600,1020]:null;const s=document.getElementById('status'),t=s.querySelector('span');const hh=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
+ if(H&&m>=H[0]&&m<H[1]){s.classList.add('open');t.textContent='Şu an açık · kapanış '+hh(H[1])}else{t.textContent='Şu an kapalı · randevu talebi bırakabilirsiniz'}
+ document.querySelectorAll('#hours dt').forEach(dt=>{const r=dt.dataset.d;const on=r==='1-5'?(d>=1&&d<=5):+r===d;if(on){dt.classList.add('today');dt.nextElementSibling.classList.add('today')}})})();
+// form
+document.getElementById('randevu').addEventListener('submit',e=>{e.preventDefault();const $=id=>document.getElementById(id),err=$('f-err');const ad=$('f-ad').value.trim(),tel=$('f-tel').value.trim();
+ if(!ad||tel.replace(/\D/g,'').length<10){err.textContent='Lütfen adınızı ve geçerli bir telefon numarası yazın.';(!ad?$('f-ad'):$('f-tel')).focus();return}
+ if(!$('f-kvkk').checked){err.textContent='Devam etmek için KVKK onay kutusunu işaretleyin.';$('f-kvkk').focus();return}
+ err.textContent='';const z=document.querySelector('input[name=z]:checked').value;const msg=`Merhaba, randevu talebi:\nAd soyad: ${ad}\nTelefon: ${tel}\nKonu: ${$('f-konu').value}\nUygun zaman: ${z}`;
+ window.open('https://wa.me/905442176898?text='+encodeURIComponent(msg),'_blank','noopener')});
+/*CORE_JS*/
+</script>
+</body>
+</html>

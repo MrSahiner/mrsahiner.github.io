@@ -5,3 +5,7 @@ pnpm-lock.yaml
 
 # Müşteri demoları (biçimlendirme dışı, tek dosyalık sayfalar).
 public/demo/
+
+# Demo kaynakları ve Claude notları (elle yazılmış, biçimlendirme dışı).
+demolar/
+CLAUDE.md
