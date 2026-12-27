@@ -1,0 +1,92 @@
+/* Atölye paneli */
+.yon{padding-block:32px 64px}
+.yon h1{margin-bottom:8px}
+.yon h2{font-size:24px;margin-bottom:12px}
+.yon h3{margin:28px 0 10px}
+.yon ul{list-style:none;margin:0;padding:0}
+.yon-sekmeler{display:flex;flex-wrap:wrap;gap:4px;margin:24px 0;border-bottom:1.5px solid var(--border)}
+.yon-sekmeler button{min-height:46px;padding:8px 16px;border:0;border-bottom:3px solid transparent;background:none;cursor:pointer;font-weight:600;color:var(--muted)}
+.yon-sekmeler button[aria-selected=true]{color:var(--primary);border-bottom-color:var(--primary)}
+.yon-iki{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;align-items:start}
+@media (min-width:900px){.yon-iki{grid-template-columns:minmax(0,360px) minmax(0,1fr)}}
+.yon-liste{border-top:1px solid var(--border)}
+.yon-liste li{border-bottom:1px solid var(--border)}
+.yon-liste button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;min-height:44px;padding:12px;border:0;border-left:4px solid transparent;background:none;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.yon-liste button:hover{background:var(--surface)}
+.yon-liste button[aria-pressed=true]{background:var(--surface);border-left-color:var(--primary)}
+.yon-liste .soluk{grid-column:1/-1;font-size:14px}
+.yon-ayrinti{overflow-wrap:anywhere}
+.yon dl{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:6px 20px;margin:0;max-width:640px}
+.yon dt{color:var(--muted)}.yon dd{margin:0}
+.yon-ayrinti .alan{margin-top:28px;max-width:320px}
+.yon-plakalar{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.yon figure{margin:0}
+.yon svg{display:block;width:100%;height:auto}
+.yon-plaka svg{background:var(--birch)}
+.yon-plaka svg rect,.yon-plaka svg path{fill:var(--blue);stroke:var(--on-blue);stroke-width:4}
+.yon-plaka svg text{fill:var(--on-blue);font-size:60px}
+.yon-tablo{overflow-x:auto;margin-bottom:12px}
+.yon table{width:100%;border-collapse:collapse;font-size:14px;overflow-wrap:normal}
+.yon th,.yon td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+.yon textarea[readonly]{width:100%;padding:10px;border:1.5px solid var(--border);border-radius:var(--r);background:var(--surface);font-size:14px}
+.yon-sil{display:flex;width:fit-content;margin-top:40px}
+.yon .yon-sil,.yon .yon-tehlike{border-color:var(--danger);color:var(--danger)}
+.yon form{display:grid;gap:16px;max-width:520px;margin-bottom:40px}
+.yon form h2{margin:0}
+.yon form .btn{justify-self:start}
+.yon input[type=file]{font-size:14px}
+.yon [aria-invalid=true]{border-color:var(--danger)}
+.yon .hata:empty{display:none}
+.yon-isler li{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:16px 0;border-top:1px solid var(--border);overflow-wrap:anywhere}
+.yon-isler h3{margin:0 0 4px}
+.yon-cift{display:flex;gap:8px}
+.yon-cift img{width:calc(50% - 4px);max-width:140px;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r)}
+@media (min-width:700px){.yon-isler li{grid-template-columns:288px minmax(0,1fr) auto;align-items:center}}
+.yon h4{margin:24px 0 8px;font-size:16px}
+.yon-suz{display:grid;gap:12px;margin-bottom:12px}
+.yon-liste .yon-bos{padding:12px}
+.yon-kalem{margin-top:32px;border-top:1.5px solid var(--border)}
+.yon-kalem h3{margin-top:20px}
+.yon .yon-dokum>div{display:contents}
+/* Teknik çizim her temada beyaz zeminde durur */
+.yon-cizimler{display:grid;gap:16px}
+.yon-cizim svg{color-scheme:light;max-height:480px;background:#fff;border:1px solid var(--border);border-radius:var(--r)}
+.yon-indir{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:12px}
+.yon-dugmeler{display:flex;flex-wrap:wrap;gap:8px}
+.yon-teklifler li{display:grid;gap:12px;justify-items:start;padding:16px 0;border-top:1px solid var(--border);overflow-wrap:anywhere}
+.yon-teklifler h3{margin:0 0 4px}
+.yon-teklifler img{width:100%;max-width:360px;border-radius:var(--r)}
+.yon .yon-tarife{max-width:none;margin:20px 0 0;gap:24px}
+.yon fieldset{margin:0;padding:0;border:0;border-top:1px solid var(--border)}
+.yon legend{padding:12px 8px 12px 0;font-weight:680;font-size:19px}
+.yon-alanlar{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px 16px;align-items:end}
+.yon-yenile button{margin-bottom:16px}
+.yon .yon-bekle{grid-column:1/-1;font-size:14px;color:var(--primary)}
+.yon .yon-degisik{color:var(--danger)}
+.yon-ara-bag,.yon-kisisel{margin-top:12px}
+.yon .yon-kesin,.yon .yon-olcu{margin:12px 0 0;gap:12px}
+.yon-ayrinti .yon-kesin .alan,.yon-ayrinti .yon-olcu .alan{margin-top:0}
+.yon-olcu .yon-alanlar{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));align-items:start}
+.yon-olcu .alan{align-content:start}
+.yon-ayrinti .not{margin-top:8px}
+.yon-ac{margin-bottom:12px}
+.yon-ac summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:600;color:var(--primary)}
+.yon table img.yon-onizleme{width:84px;height:64px;max-width:none;object-fit:contain;background:#fff;border:1px solid var(--border);border-radius:var(--r)}
+.yon td .yon-uzun{display:block;min-width:180px;max-width:280px;white-space:normal}
+.yon-satir-dugme{display:flex;gap:8px}
+.yon-yedek{display:grid;gap:12px;justify-items:start;margin-top:48px;padding-top:24px;border-top:1.5px solid var(--border);max-width:520px}
+.yon .yon-yedek .alan{width:100%}
+.yon .yon-yedek input[type=file]{min-height:46px;max-width:100%}
+/* İş emri: css/ek.css'teki baskı kurallarına ek. Her kalem yeni sayfada başlar. */
+@media print{
+  #baski .ie-kalem{break-before:page}
+  #baski dl:has(>dt){grid-template-columns:minmax(0,max-content) minmax(0,1fr)}
+  #baski dl>dd{text-align:left}
+  #baski h2{font-size:14pt;margin:0 0 2mm}
+  #baski h3,#baski h4{font-size:11.5pt;margin:4mm 0 1.5mm;break-after:avoid}
+  #baski table{width:100%;border-collapse:collapse;font-size:9pt}
+  #baski th,#baski td{padding:1mm 1.5mm;border:.5pt solid #98a1bd;text-align:left;vertical-align:top}
+  #baski thead{display:table-header-group}
+  #baski tr{break-inside:avoid}
+  #baski .ie-bos{display:block;min-width:30mm;height:8mm}
+}

@@ -1,0 +1,69 @@
+// Demo verisi tarayıcıda (localStorage) tutulur. Gerçek sürümde bu dosyanın yerini sunucu API'si alır.
+import { ORNEKLER, fiyat } from './mobilya.js';
+import { temizTasarim } from './dogrula.js';
+const oku = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch { return v; } };
+const dizi = k => { const v = oku(k, []); return Array.isArray(v) ? v.filter(q => q && typeof q === 'object') : []; }; // bozuk kayıt sayfayı kırmasın
+const yaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+// Fotoğraflar tarayıcının ayırdığı alanı doldurup siparişi engellemesin: siparişlere her zaman yer kalır
+const fotoYeri = o => { let n = 0; try { for (let i = 0; i < localStorage.length; i++) n += localStorage.getItem(localStorage.key(i)).length; } catch { return false; } return n + JSON.stringify(o).length < 3.8e6; };
+const ANA = { hazir: 'kvl-taslak', serbest: 'kvl-serbest' };
+// Son tasarım sürüm başına, ayrıca her mobilya türü için ayrı saklanır
+export const taslakOku = (s = 'hazir') => temizTasarim(oku(ANA[s], null));
+export const turOku = tip => temizTasarim(oku('kvl-tur', {})[tip]);
+export const taslakYaz = (p, s = 'hazir') => { yaz('kvl-tur', { ...oku('kvl-tur', {}), [p.tip]: p }); return yaz(ANA[s], p); };
+
+// Panel boş görünmesin diye üç örnek sipariş (kişiler kurgudur)
+const gun = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString(); };
+const onayli = (t, n) => ({ tutar: fiyat(t).toplam, not: '', tarih: gun(n), cevap: 'onay', mesaj: '', cevapTarih: gun(n - 1) });
+const ORNEK_SIPARIS = () => [
+  { no: 'KV-1042', tarih: gun(1), durum: 0, musteri: { ad: 'Örnek Müşteri A', telefon: '0500 000 00 01', ilce: 'Merkez', not: 'Süpürgelik payı bırakılsın.' }, tasarim: { ...ORNEKLER.tv, g: 2200 } },
+  { no: 'KV-1041', tarih: gun(6), durum: 2, musteri: { ad: 'Örnek Müşteri B', telefon: '0500 000 00 02', ilce: 'Merkez', not: '' }, tasarim: { ...ORNEKLER.dolap }, kesin: onayli(ORNEKLER.dolap, 4) },
+  { no: 'KV-1038', tarih: gun(19), durum: 3, musteri: { ad: 'Örnek Müşteri C', telefon: '0500 000 00 03', ilce: 'Merkez', not: 'Teslimat hafta sonu.' }, tasarim: { ...ORNEKLER.masa, malzeme: 'ceviz' }, kesin: onayli({ ...ORNEKLER.masa, malzeme: 'ceviz' }, 16) },
+];
+// Sipariş: { no, tarih, durum, musteri, kalemler: [{ tasarim, adet, birim }], toplam, randevu?, kesin? }  birim ve toplam: sipariş günündeki fiyat (kuruş)
+// randevu: { gun: '2027-01-05', saat: '09.00–12.00' }  yerinde ölçü için müşterinin seçtiği zaman
+// kesin: { tutar (kuruş), not, tarih, cevap: null | 'onay' | 'degisiklik', mesaj, cevapTarih }  ölçüden sonra atölyenin gönderdiği son fiyat
+const kalemYap = (tasarim, adet = 1) => ({ tasarim, adet, birim: fiyat(tasarim).toplam });
+const yeni = s => { if (s.kalemler) return s; const { tasarim, ...d } = s, k = [kalemYap(tasarim)]; return { ...d, kalemler: k, toplam: k[0].birim }; };
+// Okunamayan kayıt paneli ve takibi kırmasın; yedek yüklerken de aynı kural geçerlidir
+export const siparisGecerli = x => !!x && typeof x.no === 'string' && /^KV-\d+$/.test(x.no) && !!x.musteri && typeof x.musteri === 'object' && Number.isInteger(x.durum) && x.durum >= 0 && x.durum <= 4
+  && (x.kalemler === undefined ? !!temizTasarim(x.tasarim) : Array.isArray(x.kalemler) && x.kalemler.some(q => temizTasarim(q?.tasarim)));
+export function siparisler() {
+  let s = oku('kvl-siparis', null); if (!Array.isArray(s)) { s = ORNEK_SIPARIS().map(yeni); yaz('kvl-siparis', s); return s; }
+  s = s.filter(siparisGecerli); if (s.some(x => !x.kalemler)) { s = s.map(yeni); yaz('kvl-siparis', s); }
+  return s.map(x => ({ ...x, kalemler: x.kalemler.map(q => ({ ...q, tasarim: temizTasarim(q?.tasarim) })).filter(q => q.tasarim) }));
+}
+// liste: [{ tasarim, adet }]. Silinen siparişin numarası yeniden kullanılmaz.
+export function siparisEkle(musteri, liste, ek = {}) {
+  const s = siparisler(), sira = Math.max(1042, oku('kvl-no', 0), ...s.map(x => +x.no.slice(3))) + 1, kalemler = liste.map(q => kalemYap(structuredClone(q.tasarim), q.adet));
+  const y = { no: 'KV-' + sira, tarih: new Date().toISOString(), durum: 0, musteri, ...ek, kalemler, toplam: kalemler.reduce((t, k) => t + k.birim * k.adet, 0) };
+  return yaz('kvl-no', sira) && yaz('kvl-siparis', [y, ...s]) ? y : null; // önce numara: yarım kalırsa sipariş iki kez yazılmaz
+}
+export const siparisGuncelle = (no, o) => yaz('kvl-siparis', siparisler().map(x => x.no === no ? { ...x, ...(typeof o === 'function' ? o(x) : o) } : x));
+export const durumYaz = (no, durum) => siparisGuncelle(no, { durum });
+// Atölye kesin fiyatı gönderir; müşteri takip sayfasından onaylar veya değişiklik ister
+export const kesinGonder = (no, tutar, not = '') => siparisGuncelle(no, x => ({ durum: Math.max(1, x.durum), kesin: { tutar, not, tarih: new Date().toISOString(), cevap: null } }));
+export const kesinCevap = (no, cevap, mesaj = '') => siparisGuncelle(no, x => x.kesin ? { kesin: { ...x.kesin, cevap, mesaj, cevapTarih: new Date().toISOString() } } : {});
+// Ölçüden sonra düzeltilen tasarım; gönderilmiş kesin fiyat geçersiz olur
+export const kalemTasarim = (no, i, tasarim) => { const t = temizTasarim(tasarim); return !!t && siparisGuncelle(no, x => ({ kalemler: x.kalemler.map((k, j) => j === i ? { ...k, tasarim: t } : k), kesin: undefined })); };
+// Takip: numara (KV-1041, kv1041, 1041) ve telefonun son dört hanesi birlikte tutmalı
+export function siparisBul(no, son4) { const n = String(no).replace(/\D/g, ''), t = String(son4).replace(/\D/g, ''); return n && t.length === 4 ? siparisler().find(x => x.no.slice(3) === n && String(x.musteri.telefon).replace(/\D/g, '').endsWith(t)) || null : null; }
+export function siparisSil(no) { yaz('kvl-no', Math.max(oku('kvl-no', 0), ...siparisler().map(x => +x.no.slice(3)))); return yaz('kvl-siparis', siparisler().filter(x => x.no !== no)); }
+
+// Sepet: [{ id, tasarim, adet }]
+export const sepet = () => dizi('kvl-sepet').map(q => ({ ...q, tasarim: temizTasarim(q.tasarim) })).filter(q => q.tasarim);
+export const sepetYaz = l => yaz('kvl-sepet', l);
+export const sepeteEkle = p => yaz('kvl-sepet', [...sepet(), { id: 's' + Date.now(), tasarim: structuredClone(p), adet: 1 }]);
+
+// Teklif istekleri: { id, tarih, ad, telefon, not, foto? (data URL), okundu }
+const YIL = 365 * 864e5; // aydınlatma metnindeki süre: bir yılı dolan istek silinir
+export function teklifler() { const l = dizi('kvl-teklif'), y = l.filter(t => !(Date.now() - new Date(t.tarih) > YIL)); if (y.length !== l.length) yaz('kvl-teklif', y); return y; }
+export const teklifEkle = t => (!t.foto || fotoYeri(t)) && yaz('kvl-teklif', [{ id: 't' + Date.now(), tarih: new Date().toISOString(), okundu: false, ...t }, ...teklifler()]);
+export const teklifYaz = (id, o) => yaz('kvl-teklif', teklifler().map(t => t.id === id ? { ...t, ...o } : t));
+export const teklifSil = id => yaz('kvl-teklif', teklifler().filter(t => t.id !== id));
+
+// Panelden eklenen işler: { id, ad, aciklama, tur, cizim, foto } (cizim ve foto: data URL)
+export const ekIsler = () => dizi('kvl-isler');
+export const isEkle = i => fotoYeri(i) && yaz('kvl-isler', [{ id: 'ek' + Date.now(), ...i }, ...ekIsler()]);
+export const isGuncelle = (id, o) => fotoYeri(o) && yaz('kvl-isler', ekIsler().map(i => i.id === id ? { ...i, ...o } : i));
+export const isSil = id => yaz('kvl-isler', ekIsler().filter(x => x.id !== id));

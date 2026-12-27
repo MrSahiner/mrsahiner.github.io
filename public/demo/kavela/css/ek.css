@@ -1,0 +1,110 @@
+/* Sepet, teklif formu, aydınlatma metni ve yazdırma */
+.js-yok{margin:0;max-width:none;padding:16px var(--px);background:var(--birch);color:var(--on-birch);font-weight:600}
+@media (min-width:900px) and (max-width:1099px){.ust nav{gap:2px}.ust nav a:not(.btn){padding-inline:7px;font-size:15px}.ust .btn{margin-left:4px;padding-inline:12px}.ust .kap{padding-inline:20px}}
+
+/* Alt bölüm: iletişim ve teklif */
+.alt-ust{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:start}
+.alt-cagri{align-content:start}
+.alt dd a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+.teklif{background:var(--background);color:var(--foreground);border-radius:10px;padding:24px}
+.teklif form,.tk-tamam{display:grid;gap:16px}.tk-tamam{justify-items:start}
+.teklif h3{font-size:24px;outline:0}
+.teklif textarea,.teklif input,dialog input,dialog textarea{color:var(--foreground)}
+.alt .teklif :focus-visible{outline-color:var(--red)}
+.tk-onizleme{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.tk-onizleme img{max-width:160px;max-height:120px;border:1px solid var(--border);border-radius:var(--r)}
+.kvkk-bag{display:inline-flex;align-items:center;min-height:44px;padding-left:36px;font-size:14px}
+.demo-not a{margin-right:14px;padding-block:12px}
+@media (max-width:899px){.alt-ust{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){.teklif{padding:18px}.kvkk-bag{padding-left:0}}
+
+/* Sipariş ve takip kalemleri */
+.ozet-liste,.takip-kalem,.sepet-liste{list-style:none;margin:0;padding:0}
+.ozet-liste{display:grid;gap:10px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.ozet-liste li,.takip-kalem li{display:grid;overflow-wrap:anywhere}
+.takip-kalem{display:grid;gap:12px;margin-block:12px}
+.takip-toplam strong{font-size:22px;margin-left:8px}
+dialog .alan input[readonly]{text-overflow:ellipsis}
+
+/* Sepet */
+[data-sayfa=sepet],[data-sayfa=kvkk]{padding-bottom:80px}
+.sepet-bos{display:grid;gap:20px}
+.sepet-liste li{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:16px 24px;padding-block:24px;border-top:1px solid var(--border);align-items:start}
+.sepet-resim{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:8px;aspect-ratio:4/3}
+.sepet-resim svg{display:block;width:100%;height:100%}
+.sepet-bilgi{display:grid;gap:12px}.sepet-bilgi h2{font-size:22px}
+.sepet-satir{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.sepet-satir .alan select{width:96px}
+.sepet-satir p{display:grid;text-align:right}.sepet-satir strong{font-size:22px}
+.sepet-toplam{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;border-top:3px solid var(--foreground);padding-block:20px}
+.sepet-toplam p{display:grid}.sepet-toplam strong{font-size:30px;line-height:1.15}
+@media (max-width:599px){.sepet-liste li{grid-template-columns:minmax(0,1fr)}.sepet-toplam .btn{width:100%}}
+
+/* Aydınlatma metni */
+.metin-sayfa{display:grid;gap:14px;padding-top:clamp(36px,5vw,64px)}
+.metin-sayfa h1{font-size:clamp(28px,3.6vw,42px);overflow-wrap:anywhere}
+.metin-sayfa h2{font-size:21px;margin-top:16px}
+.metin-sayfa ul{margin:0;padding-left:20px;max-width:66ch}
+.metin-sayfa a{color:var(--primary);overflow-wrap:anywhere}
+
+/* Yazdırma: yalnızca #baski, tema ne olursa olsun beyaz zemin ve koyu yazı */
+#baski{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  :root:has(body.baski-var){color-scheme:light}
+  body.baski-var{background:#fff;color:#121a33}
+  body.baski-var>:not(#baski){display:none!important}
+  body.baski-var #baski{display:block;font-size:10.5pt;line-height:1.4;color:#121a33;background:#fff}
+  #baski header{display:flex;justify-content:space-between;border-bottom:2pt solid #121a33;padding-bottom:2mm;margin-bottom:4mm}
+  #baski h1{font-size:18pt;margin-bottom:2mm}
+  #baski p{max-width:none}.baski-fiyat{font-weight:700}
+  .baski-cizim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4mm;margin-block:4mm}
+  .baski-cizim figure{margin:0;break-inside:avoid;text-align:center}.baski-cizim .genis{grid-column:1/-1}
+  .baski-cizim svg{display:block;width:100%;height:55mm}.baski-cizim .genis svg{height:80mm}
+  .baski-cizim figcaption{font-size:9pt}
+  #baski dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1mm 8mm;margin:0}
+  #baski dl div{display:flex;justify-content:space-between;gap:4mm;border-bottom:.5pt solid #d5dbec;break-inside:avoid}
+  #baski dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+}
+
+/* Görsel ölçüleri verildi; şeritte yükseklik orandan gelir */
+.serit img{height:auto}
+
+/* Hakkımızda, sorular ve koşullar */
+[data-sayfa=hakkimizda],[data-sayfa=sorular],[data-sayfa=kosullar]{padding-bottom:80px}
+.metin-sayfa details{border-bottom:1px solid var(--border)}
+.metin-sayfa summary{min-height:44px;padding-block:12px;font-weight:620;cursor:pointer}
+.metin-sayfa details>p,.metin-sayfa details>ul{margin-bottom:14px}
+
+/* Alt gezinme */
+.alt-gez{display:flex;flex-wrap:wrap;column-gap:24px}
+.alt-gez a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+
+/* Randevu, desen uyarısı ve kesin fiyat */
+.randevu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0;padding:0;border:0;min-width:0}
+.randevu legend{font-weight:680;padding:0;margin-bottom:8px}
+.randevu .alan{align-content:start}
+.randevu p{grid-column:1/-1}
+dialog select,dialog .alan input[type=date]{color:var(--foreground);min-width:0}
+.uyari{margin:6px 0 0;padding-left:30px;border-left:3px solid var(--red)}
+.ozet .uyari{background:var(--background)}
+.takip-form #takip-son4{letter-spacing:.1em}
+.kesin{display:grid;gap:10px;justify-items:start;margin-block:20px;padding-block:16px;border-block:2px solid var(--border)}
+.kesin .takip-toplam strong{margin-left:0}
+.kesin-not{overflow-wrap:anywhere;white-space:pre-line}
+#kesin-mesaj-alan{display:grid;gap:12px;justify-items:start;width:100%}
+#kesin-mesaj-alan .alan{width:100%}
+#kesin-durum{overflow-wrap:anywhere}
+@media (max-width:480px){.randevu{grid-template-columns:minmax(0,1fr)}}
+
+/* JavaScript kapalıyken dar ekranda menü düğmesi çalışmaz; bağlantılar açık durur */
+@media (scripting:none) and (max-width:899px){
+  .menu{display:none}
+  .ust{position:static;height:auto}
+  .ust .kap{flex-wrap:wrap;padding-block:12px}
+  .ust nav{display:flex;position:static;width:100%;padding:8px 0 0}
+}
+/* Formun içinde açılan aydınlatma ve koşul metni */
+.onay-metin summary{min-height:44px;padding-block:11px;font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.onay-metin>div{max-height:260px;overflow-y:auto;border:1px solid var(--border);border-radius:6px;padding:14px;font-size:15px}
+.onay-metin h3{font-size:16px;margin:14px 0 4px}
