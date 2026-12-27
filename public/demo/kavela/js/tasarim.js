@@ -247,7 +247,7 @@ function boyut() {
 let sonKadraj = '';
 function kadraj(sifirla) { // Mobilyayı ekrana sığdır, bakış açısını koru
   const g = p.g / 1000, y = p.y / 1000, d = p.d / 1000, yon = sifirla ? new THREE.Vector3(0.5, 0.28, 1) : cam.position.clone().sub(kon.target); yon.normalize();
-  const t = Math.tan(cam.fov * Math.PI / 360), dar = serbestMi() && innerWidth < 900, en = g * 0.9 + d * 0.6 + 0.42, boy = (y + d * 0.35 + 0.42) * (dar ? 1.22 : 1); // darda üstteki düğmelere pay
+  const t = Math.tan(cam.fov * Math.PI / 360), dar = innerWidth < 900, en = g * 0.9 + d * 0.6 + 0.42, boy = (y + d * 0.35 + 0.42) * (dar ? 1.22 : 1); // darda üstteki düğmelere pay
   const u = Math.max(boy / 2 / t, en / 2 / t / cam.aspect) + d / 2;
   kon.target.set(0, y / 2 - 0.02 + (dar ? boy * 0.07 : 0), 0); cam.position.copy(kon.target).addScaledVector(yon, u); kon.minDistance = u * 0.5; kon.maxDistance = u * 1.5; kon.update();
 }
