@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- paylasim -->
+<title>Mobilyanızı tasarlayın | Silanlı Ahşap Atölyesi</title>
+<meta name="description" content="Ölçüyü, bölmeleri, ahşabı ve kapağı seçin. Üç boyutlu görünümü ve tahmini fiyatı anında görün.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://mrsahiner.com/demo/silanli/tasarla.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:site_name" content="Silanlı Ahşap Atölyesi">
+<meta property="og:title" content="Mobilyanızı tasarlayın | Silanlı Ahşap Atölyesi">
+<meta property="og:description" content="Ölçüyü, bölmeleri, ahşabı ve kapağı seçin. Üç boyutlu görünümü ve tahmini fiyatı anında görün.">
+<meta property="og:url" content="https://mrsahiner.com/demo/silanli/tasarla.html">
+<meta property="og:image" content="https://mrsahiner.com/demo/silanli/img/paylasim.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1d3f9e" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1533" media="(prefers-color-scheme: dark)">
+<!-- /paylasim -->
+<link rel="stylesheet" href="css/temel.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/yonetim.css">
+<link rel="stylesheet" href="css/ek.css">
+<link rel="stylesheet" href="css/tema.css">
+<link rel="stylesheet" href="css/ana.css">
+<link rel="icon" href="img/simge.svg" type="image/svg+xml">
+<script type="importmap">{"imports":{"three":"./kutuphane/three.module.js"}}</script>
+</head>
+<body data-ilk="tasarla">
+<noscript><p class="js-yok">Bu sitede tasarım, sipariş ve takip için JavaScript gerekiyor. Tarayıcınızda JavaScript’i açıp sayfayı yenileyin.</p></noscript>
+<a class="atla" href="#icerik">İçeriğe geç</a>
+<header class="ust">
+  <div class="kap">
+    <a class="logo" href="./" aria-label="Silanlı, ana sayfa"><svg viewBox="0 0 34 24" width="34" height="24" aria-hidden="true"><rect x="0" y="0" width="15" height="24" fill="currentColor"/><rect x="19" y="0" width="15" height="24" fill="currentColor"/><rect x="8" y="9" width="18" height="6" rx="3" fill="var(--red)"/></svg><span data-firma="ad">Silanlı</span></a>
+    <button class="menu" aria-expanded="false" aria-controls="gezinme">Menü</button>
+    <nav id="gezinme" aria-label="Ana menü">
+      <a href="index.html#ornekler">Örnekler</a><a href="index.html#cizim">Serbest çizim</a><a href="index.html#atolye">Atölye</a><a href="isler.html">Yaptığımız işler</a><a href="#takip">Sipariş takibi</a><a href="#teklif">Teklif isteyin</a><a href="#sepet" id="sepet-bag" hidden>Sepet</a>
+      <a class="btn" href="tasarla.html" aria-current="page">Tasarlamaya başla</a>
+    </nav>
+  </div>
+</header>
+<main id="icerik" tabindex="-1">
+
+<div data-sayfa="ana" hidden>
+<section class="acilis-ana"><div class="sahne" id="sahne" ><img class="ana-foto acik" data-desen="baklava" width="1400" height="700" src="img/acilis-foto.webp" alt="Salonda gece mavisi kapaklı konsol"><img class="ana-foto" data-desen="duz" data-src="img/acilis-duz-foto.webp" width="1400" height="700" alt=""><img class="ana-foto" data-desen="dalga" data-src="img/acilis-dalga-foto.webp" width="1400" height="700" alt=""><img class="ana-foto" data-desen="yivli" data-src="img/acilis-yivli-foto.webp" width="1400" height="700" alt=""><img class="ana-cizim acik" data-desen="baklava" width="1400" height="700" src="img/acilis-cizim.webp" alt="Aynı konsolun ölçülü teknik çizimi"><img class="ana-cizim" data-desen="duz" data-src="img/acilis-duz-cizim.webp" width="1400" height="700" alt=""><img class="ana-cizim" data-desen="dalga" data-src="img/acilis-dalga-cizim.webp" width="1400" height="700" alt=""><img class="ana-cizim" data-desen="yivli" data-src="img/acilis-yivli-cizim.webp" width="1400" height="700" alt=""><button class="tutma" role="slider" aria-label="Çizim ve oda arasında geçiş" aria-valuemin="10" aria-valuemax="95" aria-valuenow="66"></button></div>
+<div class="orta"><h1>Ölçüsünü siz verin, atölyede yapalım.</h1>
+<div class="ilk-arac"><label>Genişlik <output id="gen">140 cm</output></label><input id="genislik" aria-label="Genişlik" type="range" min="100" max="220" step="10" value="140">
+<fieldset class="kapak-desen"><legend>Kapak deseni</legend><div><button type="button" aria-pressed="false">Düz</button><button type="button" aria-pressed="true">Baklava</button><button type="button" aria-pressed="false">Dalga</button><button type="button" aria-pressed="false">Yiv</button></div></fieldset>
+<div class="ilk-fiyat" id="fiyat" aria-live="polite">₺27.900</div><button type="button" class="btn" id="konsol-ac">Bu konsolla devam et</button></div></div></section>
+
+<section class="renk-oda"><div class="oda-resim netles" id="oda"><img src="img/oda-adacayi.webp" alt="Odada gömme dolap" class="acik"><img src="img/oda-gece.webp" alt="" loading="lazy"><img src="img/oda-beyaz.webp" alt="" loading="lazy"><img src="img/oda-mese.webp" alt="" loading="lazy"><img src="img/oda-ceviz.webp" alt="" loading="lazy"><img src="img/oda-kayin.webp" alt="" loading="lazy"></div>
+<div class="orta"><h2>Dolabınızın rengini odanızda görün.</h2><div class="kartela" id="kartela"><button type="button" aria-label="Adaçayı" aria-pressed="true" style="--r:#8b9b82"></button><button type="button" aria-label="Gece mavisi" aria-pressed="false" style="--r:#2b3b60"></button><button type="button" aria-label="Kırık beyaz" aria-pressed="false" style="--r:#f4f1ea"></button><button type="button" aria-label="Meşe" aria-pressed="false" style="--r:#c79e6b"></button><button type="button" aria-label="Ceviz" aria-pressed="false" style="--r:#6f4a30"></button><button type="button" aria-label="Kayın" aria-pressed="false" style="--r:#e0bb8d"></button></div><b id="renkad" aria-live="polite">Adaçayı</b></div></section>
+
+<section class="ornek" id="ornekler"><div class="orta"><h2>Bir örnekten başlayın</h2><div class="urunler" id="ornek-liste"></div></div></section>
+
+<section class="cizimb" id="cizim"><div class="orta"><h2>Şeklini kendiniz çizin</h2><p>Kenarı çekip bükün. Çizdiğiniz tabla atölyede aynen kesilsin.</p><div class="masa netles"><img src="img/cizim-masa.webp" alt="Serbest biçimli ceviz masa tablası; sol yanı çizim, sağ yanı gerçek ahşap" loading="lazy"><svg viewBox="0 0 1376 768" aria-hidden="true"><path d="M1200,384C1200.3,398.7,1197.7,413.7,1194,428C1190.3,442.3,1183.2,456.2,1178,470C1172.8,483.8,1168.5,497.7,1163,511C1157.5,524.3,1154.3,538.7,1145,550C1135.7,561.3,1124.5,572.8,1107,579C1089.5,585.2,1061.8,585.8,1040,587C1018.2,588.2,1001.0,591.5,976,586C951.0,580.5,913.0,562.7,890,554C867.0,545.3,855.3,539.2,838,534C820.7,528.8,802.8,525.5,786,523C769.2,520.5,753.3,519.8,737,519C720.7,518.2,704.3,518.0,688,518C671.7,518.0,655.7,517.5,639,519C622.3,520.5,605.5,523.8,588,527C570.5,530.2,552.0,532.7,534,538C516.0,543.3,503.5,550.3,480,559C456.5,567.7,417.0,585.3,393,590C369.0,594.7,354.5,589.8,336,587C317.5,584.2,298.8,579.3,282,573C265.2,566.7,246.2,559.3,235,549C223.8,538.7,220.8,524.2,215,511C209.2,497.8,204.8,483.8,200,470C195.2,456.2,190.0,442.3,186,428C182.0,413.7,177.3,398.8,176,384C174.7,369.2,176.0,353.7,178,339C180.0,324.3,181.2,309.5,188,296C194.8,282.5,208.0,269.7,219,258C230.0,246.3,241.3,235.5,254,226C266.7,216.5,280.7,208.2,295,201C309.3,193.8,321.7,185.5,340,183C358.3,180.5,383.5,183.2,405,186C426.5,188.8,444.2,189.3,469,200C493.8,210.7,531.3,239.3,554,250C576.7,260.7,589.7,261.2,605,264C620.3,266.8,632.2,266.3,646,267C659.8,267.7,673.8,268.3,688,268C702.2,267.7,716.5,266.8,731,265C745.5,263.2,757.2,263.5,775,257C792.8,250.5,813.2,237.8,838,226C862.8,214.2,898.2,195.2,924,186C949.8,176.8,972.3,172.7,993,171C1013.7,169.3,1032.7,171.3,1048,176C1063.3,180.7,1076.2,189.3,1085,199C1093.8,208.7,1093.8,222.8,1101,234C1108.2,245.2,1117.3,255.0,1128,266C1138.7,277.0,1154.3,287.7,1165,300C1175.7,312.3,1186.2,326.0,1192,340C1197.8,354.0,1199.7,369.3,1200,384Z" fill="#1d409f" stroke="#fff" stroke-width="3"/><circle cx="340" cy="183" r="10" fill="#fff" stroke="#1d409f" stroke-width="4"/><circle cx="178" cy="339" r="10" fill="#fff" stroke="#1d409f" stroke-width="4"/><circle cx="235" cy="549" r="10" fill="#fff" stroke="#1d409f" stroke-width="4"/><circle cx="480" cy="559" r="10" fill="#fff" stroke="#1d409f" stroke-width="4"/><circle cx="554" cy="250" r="10" fill="#fff" stroke="#1d409f" stroke-width="4"/></svg></div><a class="btn koyu-btn" href="#serbest">Serbest tasarıma geç</a></div></section>
+
+<section class="atolye-ana" id="atolye"><div class="ana-foto"></div><div class="orta"><h2>Makine keser, usta bitirir.</h2><ol class="yapim"><li><b>Çizim</b>Ölçüyü evinizde alırız.</li><li><b>CNC'de kesim</b>Parçalar çizimden kesilir.</li><li><b>Evde montaj</b>Kurar, ayarını yaparız.</li></ol></div></section>
+
+<section class="isler-ana" id="ana-isler"><div class="orta is-bas"><h2>Yaptığımız işler</h2><div class="is-sec" id="sec"><button type="button" aria-pressed="true">Yivli TV ünitesi</button><button type="button" aria-pressed="false">Dalgalı bank</button><button type="button" aria-pressed="false">Çatılı çocuk yatağı</button></div></div><div class="is-resim netles" id="is"><img src="img/tv-foto.webp" alt="Yivli TV ünitesi" class="acik" loading="lazy"><img src="img/bank-foto.webp" alt="Dalgalı bank" loading="lazy"><img src="img/yatak-foto.webp" alt="Çatılı çocuk yatağı" loading="lazy"></div></section>
+</div>
+
+<div data-sayfa="isler" hidden>
+  <div class="kap sayfa-bas"><h1>Yaptığımız işler</h1><p class="soluk">Sürgüyü çekin: solda atölyeye giden çizim, sağda bitmiş iş.</p><div class="suzgec" id="suzgec" role="group" aria-label="Türe göre süz"></div></div>
+  <div class="kap is-izgara" id="is-izgara"></div>
+</div>
+
+<div data-sayfa="tasarla"><div id="tasarim"><h1 class="gizli">Mobilyanızı tasarlayın</h1><p class="kap yukleniyor">Tasarım aracı yükleniyor…</p></div></div>
+
+<div data-sayfa="takip" hidden>
+  <div class="kap sayfa-bas dar"><h1>Siparişim ne durumda?</h1>
+    <form id="takip-form" class="takip-form" novalidate><div class="alan"><label for="takip-no">Sipariş numarası</label><input id="takip-no" autocomplete="off" placeholder="SL-1041" aria-describedby="takip-ip takip-hata"></div><div class="alan"><label for="takip-son4">Telefonunuzun son 4 hanesi</label><input id="takip-son4" inputmode="numeric" autocomplete="off" maxlength="4" aria-describedby="takip-ip takip-hata"></div><button class="btn">Durumu göster</button></form>
+    <p id="takip-ip" class="soluk kucuk">Numaranız sipariş onayında yazar. Denemek için SL-1041 ve 0002 yazabilirsiniz.</p>
+    <p id="takip-hata" class="hata" role="alert"></p>
+    <div id="takip-sonuc" aria-live="polite"></div></div>
+</div>
+
+<div data-sayfa="sepet" hidden>
+  <div class="kap sayfa-bas dar"><h1>Sepetiniz</h1></div>
+  <div class="kap dar" id="sepet-ic"></div>
+</div>
+
+<div data-sayfa="kvkk" hidden>
+  <article class="kap dar metin-sayfa">
+    <h1>Kişisel verilerin korunması aydınlatma metni</h1>
+    <p class="not">Örnek metindir, yayından önce hukukçu kontrolünden geçmelidir.</p>
+    <p>Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) uyarınca, bu site üzerinden paylaştığınız bilgilerin nasıl işlendiğini anlatır.</p>
+    <h2>Veri sorumlusu</h2>
+    <p><span data-firma="tam">Silanlı Ahşap Atölyesi</span>. Adres: <span data-firma="adres">Atölye adresi, Mobilyacılar Sitesi</span>. E-posta: <span data-firma="eposta">siparis@example.com</span></p>
+    <h2>Hangi verileri işliyoruz</h2>
+    <ul><li>Adınız ve soyadınız</li><li>Cep telefonu numaranız</li><li>Montaj yapılacak ilçe</li><li>Yerinde ölçü için seçtiğiniz gün ve saat</li><li>Yazdığınız notlar</li><li>Teklif isteğine eklediğiniz fotoğraf veya kroki</li><li>Kesin fiyata verdiğiniz cevap ve mesajınız</li><li>Hazırladığınız mobilya tasarımı ve tasarıma yazdığınız yazılar</li></ul>
+    <h2>Hangi amaçla işliyoruz</h2>
+    <p>Yerinde ölçü için sizinle görüşmek, teklif hazırlamak, siparişinizi üretmek, teslim etmek ve durumunu size bildirmek.</p>
+    <h2>Hukuki sebep</h2>
+    <p>Sözleşmenin kurulması veya yerine getirilmesiyle doğrudan ilgili olması (KVKK madde 5/2-c), hukuki yükümlülüklerin yerine getirilmesi (madde 5/2-ç) ve haklarınıza zarar vermemek kaydıyla meşru menfaat (madde 5/2-f). Veriler bu sitedeki formlar aracılığıyla elektronik ortamda toplanır.</p>
+    <h2>Kimlere aktarılır</h2>
+    <p>Yalnızca gerektiği kadarıyla: teslimat ve montaj yapan kişilere, muhasebe hizmeti aldığımız kişilere ve kanunen yetkili kurumlara. Verileriniz satılmaz, reklam amacıyla paylaşılmaz.</p>
+    <p>Bu site bir demodur: formlara yazdıklarınız hiçbir yere gönderilmez, yalnızca kendi tarayıcınızda saklanır. Tarayıcınızın site verilerini sildiğinizde bu bilgiler de silinir.</p>
+    <h2>Ne kadar saklanır</h2>
+    <p>Teklif istekleri, eklediğiniz fotoğraflarla birlikte, gönderildikten bir yıl sonra silinir. Sipariş kayıtları, ilgili mevzuatta öngörülen süre boyunca (ticari kayıtlar için on yıl) saklanır. Süre dolunca silinir, yok edilir veya anonim hale getirilir.</p>
+    <h2>Haklarınız (KVKK madde 11)</h2>
+    <ul><li>Verinizin işlenip işlenmediğini öğrenmek</li><li>İşlenmişse buna ilişkin bilgi istemek</li><li>İşlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenmek</li><li>Yurt içinde veya yurt dışında aktarıldığı kişileri bilmek</li><li>Eksik veya yanlış işlenmişse düzeltilmesini istemek</li><li>Kanundaki şartlar çerçevesinde silinmesini veya yok edilmesini istemek</li><li>Düzeltme, silme ve yok etme işlemlerinin verinin aktarıldığı kişilere bildirilmesini istemek</li><li>Yalnızca otomatik sistemlerle yapılan bir analiz sonucunda aleyhinize bir sonuç çıkmasına itiraz etmek</li><li>Kanuna aykırı işleme nedeniyle zarara uğrarsanız zararın giderilmesini istemek</li></ul>
+    <h2>Nasıl başvurursunuz</h2>
+    <p>Talebinizi yukarıdaki adrese yazılı olarak veya e-posta adresimize gönderebilirsiniz. Başvurunuz en geç otuz gün içinde yanıtlanır. Yanıtı yetersiz bulursanız Kişisel Verileri Koruma Kurulu’na şikâyette bulunabilirsiniz.</p>
+  </article>
+</div>
+
+<div data-sayfa="hakkimizda" hidden>
+  <article class="kap dar metin-sayfa">
+    <h1>Hakkımızda</h1>
+    <p><span data-firma="tam">Silanlı Ahşap Atölyesi</span>, ölçüye göre mobilya yapan bir atölye. Kitaplık, TV ünitesi, gardırop, konsol, masa ve odaya göre şekil alan özel parçalar üretiyoruz.</p>
+    <p class="not">Bu sayfa bir demo için yazıldı. Atölyenin kuruluş öyküsü, ustaların adları, atölye fotoğrafları ve açık adres yayından önce gerçek bilgilerle doldurulacak.</p>
+    <h2>Nasıl çalışıyoruz</h2>
+    <p>Siz mobilyayı sitede tasarlarsınız veya bize fotoğraf, kroki ve ölçü gönderirsiniz. Ekranda gördüğünüz fiyat tahminidir.</p>
+    <p>Usta evinize gelip duvarı, köşeyi, süpürgeliği ve prizleri ölçer. Çizim bu ölçülere göre düzeltilir ve size kesin fiyat gönderilir. Siz onaylamadan üretim başlamaz.</p>
+    <p>Parçalar CNC’de kesilir. Desen, yazı ve delikler de bu aşamada açılır. Birleştirme, zımpara, yağ ve lake atölyede elle yapılır. Montajı biz yaparız.</p>
+    <h2>Ahşap ve yüzey</h2>
+    <p>Meşe, ceviz ve kayın ile kırık beyaz, adaçayı ve gece mavisi lake seçeneklerimiz var. Ahşabın damarı ve tonu parçadan parçaya değişir; ekrandaki görüntü birebir aynısı değildir.</p>
+    <h2>Hizmet bölgemiz</h2>
+    <p>Yerinde ölçü ve montaj yaptığımız ilçeler:</p>
+    <ul data-bolge><li>Merkez</li><li>Örnek İlçe 1</li><li>Örnek İlçe 2</li><li>Örnek İlçe 3</li></ul>
+    <p>Listede olmayan bir ilçedeyseniz sipariş verirken “Başka ilçe” seçin; önce sizi arayıp uygunluğu söyleriz.</p>
+  </article>
+</div>
+
+<div data-sayfa="sorular" hidden>
+  <div class="kap dar metin-sayfa">
+    <h1>Sık sorulan sorular</h1>
+    <details><summary>Siparişim ne kadar sürede hazır olur?</summary><p>İşin büyüklüğüne göre değişir; çoğu parça için birkaç haftadır. Sipariş penceresi tasarımınıza göre tahmini süreyi hafta olarak gösterir. Kesin süre, ölçüden sonra fiyatla birlikte bildirilir.</p></details>
+    <details><summary>Hangi malzemeleri kullanıyorsunuz?</summary><p>Meşe, ceviz, kayın ve üç renkte lake (kırık beyaz, adaçayı, gece mavisi). Hangisinin nerede kullanılacağını tasarım aracında seçersiniz. Ölçü sırasında örnek parçalara bakarak karar değiştirebilirsiniz.</p></details>
+    <details><summary>Mobilyanın bakımını nasıl yapmalıyım?</summary><p>Hafif nemli, yumuşak bir bezle silip hemen kurulayın. Aşındırıcı temizleyici, çözücü ve çamaşır suyu kullanmayın. Sıcak kabın altına altlık koyun, dökülen suyu bekletmeyin. Yağlı ahşap yüzeylerde yağın zaman zaman yenilenmesi gerekir.</p></details>
+    <details><summary>Ölçüyü ben mi almalıyım?</summary><p>Hayır. Tasarıma yaklaşık ölçüyü yazmanız yeter. Üretimden önce usta gelip yerinde ölçer ve çizimi buna göre düzeltir.</p></details>
+    <details><summary>Yerinde ölçü randevusu nasıl işliyor?</summary><p>Sipariş verirken bir gün ve saat aralığı seçersiniz. Pazar günü ölçüye gelmiyoruz. Seçtiğiniz zaman telefonla kesinleşir.</p></details>
+    <details><summary>Montajı kim yapıyor?</summary><p>Montajı atölye yapar. Asansörün boyutu, merdiven darlığı veya duvarın yapısı gibi taşımayı ve montajı etkileyecek durumları ölçü sırasında söyleyin.</p></details>
+    <details><summary>Kendi çizimimi yükleyebilir miyim?</summary><p>Tasarım aracında kapak yüzeyine SVG dosyanızı ekleyebilir veya elle desen çizebilirsiniz. Mobilyanın fotoğrafı ya da krokisi için sayfanın altındaki teklif formunu kullanın.</p></details>
+    <details><summary>Siparişten sonra değişiklik yapabilir miyim?</summary><p>Kesin fiyatı onaylayana kadar evet. Takip sayfasında “Değişiklik istiyorum” deyip ne istediğinizi yazın. Üretim başladıktan sonra ölçüye göre kesilmiş parçalar değiştirilemez.</p></details>
+    <details><summary>Ödemeyi nasıl yapacağım?</summary><p>Bu sitede ödeme alınmaz ve kart bilgisi istenmez. Ödeme yöntemi ve taksit durumu, kesin fiyatla birlikte size bildirilir.</p></details>
+    <details><summary>Garanti var mı?</summary><p><span data-firma="garantiYil">2</span> yıl garanti veriyoruz. Neleri kapsadığı koşullar sayfasında yazar.</p></details>
+    <details><summary>Hangi ilçelere hizmet veriyorsunuz?</summary><ul data-bolge><li>Merkez</li><li>Örnek İlçe 1</li><li>Örnek İlçe 2</li><li>Örnek İlçe 3</li></ul><p>Başka bir ilçedeyseniz önce sizi arayıp uygunluğu söyleriz.</p></details>
+    <p>Sorunuz burada yoksa bizi arayın. Ayrıntılar için <a href="kosullar.html">teslimat, garanti ve iptal koşullarını</a> okuyabilirsiniz.</p>
+  </div>
+</div>
+
+<div data-sayfa="kosullar" hidden>
+  <article class="kap dar metin-sayfa">
+    <h1>Teslimat, garanti ve iptal koşulları</h1>
+    <p class="not">Örnek metindir, yayından önce hukukçu kontrolünden geçmelidir.</p>
+    <h2>Satıcı</h2>
+    <p><span data-firma="tam">Silanlı Ahşap Atölyesi</span>. Adres: <span data-firma="adres">Atölye adresi, Mobilyacılar Sitesi</span>. E-posta: <span data-firma="eposta">siparis@example.com</span></p>
+    <h2>Ürün ve fiyat</h2>
+    <p>Ürün, sizin seçtiğiniz ölçü, malzeme ve ayrıntılara göre üretilen mobilyadır. Sitede görünen fiyat tahminidir. Yerinde ölçüden sonra vergiler dahil toplam fiyat size gönderilir. Siz onaylamadan üretim başlamaz.</p>
+    <h2>Ödeme</h2>
+    <p>Bu site üzerinden ödeme alınmaz. Ödeme yöntemi, varsa ön ödeme tutarı ve kalan ödemenin zamanı kesin fiyatla birlikte yazılı olarak bildirilir.</p>
+    <h2>Teslimat</h2>
+    <p>Sitede yazan süre tahminidir. Teslim süresi kesin fiyatla birlikte bildirilir ve teslim günü önceden sizinle kararlaştırılır. Teslimat yapılan ilçeler Hakkımızda sayfasında yazar.</p>
+    <h2>Montaj</h2>
+    <p>Montajı atölye yapar. Montaj yerinin boş ve ulaşılabilir olması gerekir. Duvarın içinden geçen su, elektrik ve doğalgaz hatlarını biliyorsanız montajdan önce söyleyin.</p>
+    <h2>Garanti</h2>
+    <p>Malzeme ve işçilik kusurlarına karşı <span data-firma="garantiYil">2</span> yıl garanti verilir. Su baskını, darbe, yanlış temizlik ve sonradan yapılan müdahaleler kapsam dışıdır. Doğal ahşaptaki damar ve ton farkı tek başına kusur sayılmaz. 6502 sayılı Tüketicinin Korunması Hakkında Kanun’daki ayıplı mala ilişkin haklarınız saklıdır.</p>
+    <h2>İptal ve cayma</h2>
+    <p>Kesin fiyatı onaylamadan önce siparişinizi ücret ödemeden iptal edebilirsiniz. İptal için e-posta gönderin veya atölyeyi arayın.</p>
+    <p>Mesafeli Sözleşmeler Yönetmeliği’nin 15. maddesine göre, tüketicinin istekleri veya kişisel ihtiyaçları doğrultusunda hazırlanan mallarda cayma hakkı kullanılamaz. Ölçünüze göre üretilen mobilya bu istisnanın kapsamındadır. Bu nedenle kesin fiyatı onayladıktan sonra cayma hakkı bulunmaz. Kusurlu veya siparişe uymayan teslimatta yasal haklarınız geçerlidir.</p>
+    <h2>Şikayet ve başvuru</h2>
+    <p>Önce bize yazın. Çözülmezse parasal sınırlara göre tüketici hakem heyetine veya tüketici mahkemesine başvurabilirsiniz.</p>
+  </article>
+</div>
+
+<div data-sayfa="panel" hidden><div id="panel"></div></div>
+</main>
+
+<footer class="alt" id="iletisim">
+  <div class="kap">
+    <div class="alt-ust">
+      <div class="alt-cagri"><h2>Aklınızdaki mobilya</h2><p>Elinizde fotoğraf, kroki veya yalnızca bir ölçü olsun yeter. Arayın, birlikte çizelim. İsterseniz formu doldurun, biz sizi arayalım.</p></div>
+      <div id="teklif" class="teklif"></div>
+    </div>
+    <dl><div><dt>Telefon</dt><dd data-firma="telefon">0 (5XX) XXX XX XX</dd></div><div><dt>E-posta</dt><dd data-firma="eposta">siparis@example.com</dd></div><div><dt>Adres</dt><dd data-firma="adres">Atölye adresi, Mobilyacılar Sitesi</dd></div><div><dt>Çalışma saatleri</dt><dd data-firma="saat">Pazartesi–Cumartesi, 08.30–18.30</dd></div></dl>
+    <nav class="alt-gez" aria-label="Alt gezinme"><a href="isler.html">İşlerimiz</a><a href="tasarla.html">Tasarım aracı</a><a href="#takip">Sipariş takibi</a><a href="hakkimizda.html">Hakkımızda</a><a href="sorular.html">Sık sorulan sorular</a><a href="kosullar.html">Teslimat, garanti ve iptal</a></nav>
+    <p class="demo-not">Bu site bir demodur. Firma adı, iletişim bilgileri, fiyatlar ve iş görselleri örnektir; görsellerin yerine atölyenin kendi fotoğrafları gelecek. Tasarım ve yazılım: <a href="https://mrsahiner.com/">mrsahiner.com</a> <a href="kvkk.html">Aydınlatma metni</a> <a href="#panel">Atölye panelini aç</a></p>
+  </div>
+</footer>
+
+<dialog id="siparis" aria-labelledby="siparis-bas"></dialog>
+<script src="js/acildi-mi.js" defer></script>
+<script type="module" src="js/uygulama.js"></script>
+</body>
+</html>
