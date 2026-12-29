@@ -1,0 +1,51 @@
+/* Ana sayfanın renk ve yazı dili bütün sayfalarda: çırpı mavisi, hardal düğme, sıcak duvar tonu, düz köşe */
+:root{--r:0px;--hardal:#d19e2e;--surface:light-dark(#f3eee9,#13214a);--border:light-dark(#d8cec6,#2b3b70);--muted:light-dark(#565a6b,#aab5d8)}
+h1,h2{font-stretch:120%;font-weight:780}
+.btn{background:var(--hardal);border-color:var(--hardal);color:#121a33;font-weight:700}.btn:hover{filter:none;background:#e2b34c;border-color:#e2b34c}
+.btn.bos{background:transparent;color:var(--foreground);border-color:var(--foreground)}.btn.bos:hover{background:var(--surface)}
+.btn.koyu-btn{position:relative;z-index:1;background:#121a33;border-color:#121a33;color:#fff}.btn.koyu-btn:hover{background:var(--blue)}
+.ust .btn{background:var(--hardal);border-color:var(--hardal);color:#121a33}.ust .btn:hover{background:#e2b34c}
+.ust nav{gap:0}.ust nav a:not(.btn){font-weight:600;font-size:16px;padding-inline:12px;white-space:nowrap}
+.ikili button{border-radius:0}dialog,.teklif{border-radius:0}
+
+/* Teklif formu: kutusuz, mavinin üstünde */
+.alt h2{font-size:clamp(30px,3.7vw,50px)}
+.alt .teklif{--foreground:#fff;--muted:#dbe4ff;--danger:#ffd3cb;--border:#ffffff66;--primary:#fff;background:none;color:#fff;padding:0}
+.alt .teklif :is(input:not([type=checkbox],[type=file]),textarea){background:#fff;color:#121a33;border-color:#fff}
+.alt .teklif input[type=file]{background:none;color:#fff;border-color:#ffffff66}
+.alt .teklif .btn:not(.bos){justify-self:start}.alt .teklif .btn.bos:hover{background:#ffffff1f}
+.alt .teklif :focus-visible{outline-color:#fff}
+.alt .teklif .onay input{accent-color:var(--hardal)}
+
+/* Tasarım aracı */
+.tas{grid-template-columns:minmax(0,1fr) 432px}
+.tas-gor{color-scheme:light;color:#121a33;background:#d9cfc6}
+.tas-surum button{min-height:56px;padding-block:8px}.tas-surum [aria-pressed=true]{border-bottom-color:var(--hardal)}
+.tas-pan{background:var(--background)}
+.cip[aria-pressed=true]{background:#121a33;color:#fff}
+.adimlik{position:sticky;top:0;z-index:4;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--background);border-bottom:1px solid var(--border)}
+.adimlik button{border:0;border-bottom:3px solid transparent;background:none;padding:12px 6px 10px;min-height:66px;font-size:15px;line-height:1.2;font-weight:600;color:var(--muted);cursor:pointer;display:grid;gap:3px;align-content:start;text-align:left;padding-left:14px}
+.adimlik i{font-style:normal;font-weight:780;font-stretch:118%;font-size:17px}
+.adimlik button:hover{color:var(--foreground)}.adimlik [aria-current]{color:var(--foreground);border-bottom-color:var(--hardal)}
+.adimlik button:focus-visible{outline-offset:-3px}
+.tas-form>section{display:grid;gap:26px}
+.tas[data-adimno="1"] :is(.tas-form>section,.tas-son,.tur):not([data-asama="1"]),.tas[data-adimno="2"] :is(.tas-form>section,.tas-son,.tur):not([data-asama="2"]),.tas[data-adimno="3"] :is(.tas-form>section,.tas-son,.tur):not([data-asama="3"]),.tas[data-adimno="4"] :is(.tas-form>section,.tas-son,.tur):not([data-asama="4"]){display:none}
+.yuz-form>section{display:grid!important}
+.tas-form{gap:20px;padding-top:16px}.tas-bas{justify-content:flex-end}
+.tas-bas .gecmis .btn{min-height:44px;padding:6px 12px;border-color:var(--border);font-weight:600}
+.tas-sonraki{padding:0 24px 28px}.tas-sonraki .btn{width:100%}
+.modeller{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.modeller label{position:relative;cursor:pointer}.modeller input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.modeller span{display:grid;grid-template-rows:78px auto;gap:8px;padding:12px 10px 10px;border:2px solid transparent;background:var(--surface);height:100%}
+.modeller svg{width:100%;height:78px}.modeller b{font-size:14px;font-weight:640;text-align:center}
+.modeller :checked+span{border-color:var(--primary)}.modeller :focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+.renkler{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.renkler span{height:92px;background-size:300px}
+.tas input[type=range]{accent-color:var(--hardal)}
+@media (max-width:899px){
+.tas-pan{overflow:visible}.adimlik{top:calc(68px + max(44svh,260px))}.tas.serbest .adimlik{top:calc(68px + max(48svh,260px))}.tas.serbest.ayak-ozel[data-goz=uc] .adimlik{top:calc(68px + max(32svh,230px))}
+.adimlik button{min-height:52px;font-size:13px;padding:8px 4px 6px 10px}.adimlik i{font-size:14px}
+.tas-form{padding-bottom:20px}.tas-sonraki{padding:0 var(--px) 110px}}
+@media (max-height:520px) and (min-width:560px) and (max-width:1099px){.tas{grid-template-columns:minmax(0,1fr) minmax(290px,42%)}.tas-pan{overflow-y:auto}.adimlik,.tas.serbest .adimlik{top:0}.adimlik button{min-height:44px}.tas-sonraki{padding:0 16px 20px}}
+.tas-gor .ipucu{right:auto;padding:5px 10px;background:rgb(255 255 255/.86);color:#121a33}.tas-gor.cizim .ipucu{background:none;color:#dfe7ff}
+#t-insan{position:absolute;right:16px;bottom:14px}
+@media (max-width:899px){#t-insan{right:10px;bottom:10px;min-height:44px}}
