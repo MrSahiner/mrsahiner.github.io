@@ -39,6 +39,12 @@ function setupFilters() {
         );
       }
     });
+    // Kartlarının hiçbiri uymayan bölüm (ör. müşteri işleri) başlığıyla birlikte gizlenir.
+    document.querySelectorAll<HTMLElement>("[data-project-group]").forEach((section) => {
+      section.hidden = ![...section.querySelectorAll<HTMLElement>("[data-project]")].some(
+        (card) => value === "all" || (card.dataset.categories ?? "").split(" ").includes(value),
+      );
+    });
     if (status && template) status.textContent = template.replace("{n}", String(shown));
   });
 }

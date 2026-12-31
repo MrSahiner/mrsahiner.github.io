@@ -4,6 +4,8 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import Container from "../ui/Container.astro";
 import Icon from "../ui/Icon.astro";
 import ProjectShowcase from "./ProjectShowcase.astro";
+import ClientCard from "./ClientCard.astro";
+import { clientWorks } from "../../data/clients";
 import { codeSampleUrl, projects, type Category } from "../../data/projects";
 import { useTranslations } from "../../i18n/utils";
 import { pathFor } from "../../i18n/routes";
@@ -104,6 +106,23 @@ const filters: { value: "all" | Category; label: string }[] = [
         />
       ))}
     </div>
+
+    <section class="space-y-8" aria-labelledby="musteri-isleri" data-project-group>
+      <div class="max-w-2xl">
+        <p class="mb-3 font-mono text-[11px] font-semibold tracking-widest text-primary uppercase">
+          {t("projects.clients.eyebrow")}
+        </p>
+        <h2 id="musteri-isleri" class="mb-3 text-[36px] text-foreground sm:text-[42px]">
+          {t("projects.clients.title")}
+        </h2>
+        <p class="text-lg text-muted">{t("projects.clients.text")}</p>
+      </div>
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-2">
+        {clientWorks.map((work) => (
+          <ClientCard work={work} lang={lang} />
+        ))}
+      </div>
+    </section>
 
     <section class="reveal flex flex-col items-center justify-center space-y-4 rounded-card border border-border bg-accent-soft p-8 text-center sm:p-12">
       <p class="rounded-full border border-border bg-surface px-3 py-1 font-mono text-[11px] font-semibold text-primary">
