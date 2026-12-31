@@ -1,0 +1,73 @@
+---
+// Müşteri işi kartı: önizleme, kısa tanım, öne çıkanlar, teknolojiler ve canlı siteye bağlantı.
+// Proje filtresine katılır (data-project, data-categories).
+import Icon from "../ui/Icon.astro";
+import ProjectCover from "./ProjectCover.astro";
+import { useTranslations } from "../../i18n/utils";
+import type { Lang } from "../../i18n/ui";
+import type { ClientWork } from "../../data/clients";
+
+interface Props {
+  work: ClientWork;
+  lang: Lang;
+}
+
+const { work: w, lang } = Astro.props;
+const t = useTranslations(lang);
+const headingId = `musteri-${w.slug}-baslik`;
+const host = new URL(w.liveUrl).host;
+---
+
+<article
+  data-project
+  data-categories={w.categories.join(" ")}
+  aria-labelledby={headingId}
+  class="showcase reveal flex h-full flex-col gap-6 rounded-card border border-border bg-surface p-6 text-foreground shadow-card sm:p-8"
+>
+  <ProjectCover cover={w.cover} />
+
+  <div class="flex flex-1 flex-col items-start space-y-4">
+    <p class="font-mono text-[11px] font-semibold tracking-wider text-primary uppercase">{w.meta[lang]}</p>
+    <h3 id={headingId} class="text-[32px] leading-tight sm:text-[36px]">
+      {w.name}
+    </h3>
+    <p class="leading-relaxed text-muted">{w.pitch[lang]}</p>
+
+    <ul class="w-full space-y-2.5 border-t border-border pt-4">
+      {w.features.map((f) => (
+        <li class="flex items-start gap-3">
+          <span class="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-accent-soft text-primary">
+            <Icon name={f.icon} class="size-3.5" />
+          </span>
+          <span class="text-[13px] leading-[20px]">{f.text[lang]}</span>
+        </li>
+      ))}
+    </ul>
+
+    <ul class="flex flex-wrap items-center gap-2 pt-1" aria-label={t("projects.tags")}>
+      {w.tags.map((tag) => (
+        <li class="rounded border border-border bg-background px-2.5 py-1 font-mono text-[11px] font-medium">
+          {tag}
+        </li>
+      ))}
+    </ul>
+
+    <div class="mt-auto pt-3">
+      <a
+        href={w.liveUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="group inline-flex h-12 items-center gap-2 rounded-full border border-border bg-background px-6 text-sm font-medium text-foreground no-underline transition-colors hover:border-accent hover:text-primary"
+      >
+        {host}
+        <Icon
+          name="arrow-up-right"
+          class="size-[18px] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        />
+        <span class="sr-only">
+          : {w.name} {t("newTab")}
+        </span>
+      </a>
+    </div>
+  </div>
+</article>

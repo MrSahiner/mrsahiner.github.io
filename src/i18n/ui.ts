@@ -77,6 +77,9 @@ const tr = {
   "projects.highlights": "Teknik öne çıkanlar",
   "projects.screens": "Ekranlar",
   "projects.screensNote": "Ekran görüntüleri yerel geliştirme ortamında, örnek verilerle alındı.",
+  "projects.clients.eyebrow": "Müşteri işleri",
+  "projects.clients.title": "Yayındaki siteler",
+  "projects.clients.text": "Yozgat'taki işletmeler için tasarlayıp geliştirdiğim ve yayına aldığım siteler.",
   "projects.roadmap.badge": "Kod",
   "projects.roadmap.title": "Kod örnekleri",
   "projects.roadmap.text":
@@ -175,6 +178,9 @@ const en: Record<keyof typeof tr, string> = {
   "projects.highlights": "Technical highlights",
   "projects.screens": "Screens",
   "projects.screensNote": "Screenshots were taken in a local development environment with sample data.",
+  "projects.clients.eyebrow": "Client work",
+  "projects.clients.title": "Live websites",
+  "projects.clients.text": "Websites I designed, built and launched for local businesses in Yozgat.",
   "projects.roadmap.badge": "Code",
   "projects.roadmap.title": "Code samples",
   "projects.roadmap.text":
