@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Örnek Bungalov · Tasarım önerisi</title>
+<meta name="description" content="Bungalov işletmeleri için hazırlanmış örnek web sitesi (mrsahiner.com).">
+<link rel="icon" href="img/simge.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Örnek Bungalov · Web sitesi önerisi">
+<meta property="og:description" content="Bungalov işletmeleri için örnek web sitesi. Kaydırın, akşam olsun.">
+<meta property="og:url" content="https://mrsahiner.com/demo/bungalov/">
+<meta property="og:image" content="https://mrsahiner.com/demo/bungalov/img/onizleme.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="font/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="tema.js"></script>
+<link rel="stylesheet" href="bungalov.css">
+<noscript><link rel="stylesheet" href="betiksiz.css"></noscript>
+</head>
+<body>
+<div class="oneri">Tasarım önerisi, <a href="/">mrsahiner.com</a> tarafından hazırlandı. Çizim ve görseller örnektir.</div>
+<main>
+<section class="sahne" id="sahne">
+  <div class="kilit">
+    <div class="kareler" role="img" aria-label="Orman kenarında kütük bungalov; kaydırdıkça gündüzden geceye döner, ışıkları ve ateşi yanar">
+      <img src="img/gunduz-720.webp" srcset="img/gunduz-720.webp 720w, img/gunduz-1080.webp 1080w" sizes="(min-width:900px) 48vw, 100vw" width="1080" height="1812" alt="" fetchpriority="high">
+      <img data-bas="0.05" data-son="0.34" src="img/gunbatimi-720.webp" srcset="img/gunbatimi-720.webp 720w, img/gunbatimi-1080.webp 1080w" sizes="(min-width:900px) 48vw, 100vw" width="1080" height="1812" alt="">
+      <img data-bas="0.38" data-son="0.64" src="img/aksam-720.webp" srcset="img/aksam-720.webp 720w, img/aksam-1080.webp 1080w" sizes="(min-width:900px) 48vw, 100vw" width="1080" height="1812" alt="">
+      <img data-bas="0.70" data-son="0.92" src="img/gece-720.webp" srcset="img/gece-720.webp 720w, img/gece-1080.webp 1080w" sizes="(min-width:900px) 48vw, 100vw" width="1080" height="1812" alt="">
+    </div>
+    <header class="ust w"><a class="logo" href="#sahne">Örnek Bungalov</a><a class="t" href="#yol">Yol tarifi</a><button class="tema" type="button" id="tema">Gündüz</button></header>
+    <div class="adim su"><h1>Bu akşam ateş başındasınız</h1><p>Orman kenarında bungalov ve fanus çadır. Kaydırın, akşam olsun.</p></div>
+    <div class="adim"><h2>Güneş dağın ardında</h2><p>Bungalovun ışıkları yanmaya başlar.</p></div>
+    <div class="adim"><h2>Ateş hazır</h2><p>Mangalınızı yakın, tabureyi ateşe çekin.</p></div>
+    <div class="adim"><h2>Gerisi yıldız</h2><p>Şehir ışığı yok, gökyüzü açık.</p></div>
+    <div class="saat" id="saat" aria-hidden="true">16.00</div>
+    <div class="kumanda"><a href="#sor">Müsait mi, sor</a><button type="button" id="ses" aria-pressed="false">Ateş sesini aç</button></div>
+  </div>
+</section>
+
+<div class="w">
+  <form class="sor" id="sor">
+    <div><label for="yer">Nerede kalacaksınız?</label><select id="yer"><option>Bungalov</option><option>Fanus çadır</option></select></div>
+    <div><label for="gir">Giriş tarihi</label><input id="gir" type="date"></div>
+    <div><span class="e" id="g0">Gece</span><div class="ad" role="group" aria-labelledby="g0"><button type="button" data-h="gece" data-d="-1" aria-label="Gece azalt">−</button><output id="gece">1</output><button type="button" data-h="gece" data-d="1" aria-label="Gece artır">+</button></div></div>
+    <div><span class="e" id="k0">Kişi</span><div class="ad" role="group" aria-labelledby="k0"><button type="button" data-h="kisi" data-d="-1" aria-label="Kişi azalt">−</button><output id="kisi">2</output><button type="button" data-h="kisi" data-d="1" aria-label="Kişi artır">+</button></div></div>
+    <a class="gonder" id="git" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp’tan sor</a>
+    <p class="ozet" id="ozet" aria-live="polite"></p>
+  </form>
+  <p class="uyari"><strong>Tek resmi numaramız: <span class="todo" data-telefon>[telefon numarası]</span></strong> Başka bir numaradan kapora istenirse ödeme yapmayın, önce bu numarayı arayın.</p>
+</div>
+
+<section class="bl w">
+  <h2>Çatının altı ya da yıldızların altı</h2>
+  <div class="iki">
+    <article class="oda"><img src="img/bungalov.webp" width="960" height="640" alt="Kütük duvarlı bungalovun önden görünüşü, örnek çizim" loading="lazy"><div><h3>Bungalov</h3><dl><div><dt>Isınma</dt><dd><span class="todo">[klima, soba]</span></dd></div><div><dt>Dışarıda</dt><dd><span class="todo">[barbekü, ateş çukuru]</span></dd></div><div><dt>Kaç kişilik</dt><dd><span class="todo">[kişi sayısı]</span></dd></div><div><dt>Hafta içi gecelik</dt><dd><span class="todo">[fiyat]</span></dd></div><div><dt>Hafta sonu gecelik</dt><dd><span class="todo">[fiyat]</span></dd></div></dl><button type="button" data-yer="Bungalov">Bungalov için tarih seç</button></div></article>
+    <article class="oda"><img src="img/fanus.webp" width="960" height="640" alt="Ahşap güverte üzerinde şeffaf fanus çadır, örnek çizim" loading="lazy"><div><h3>Fanus çadır</h3><dl><div><dt>Gökyüzü</dt><dd>Yataktan görünür</dd></div><div><dt>Dışarıda</dt><dd><span class="todo">[barbekü, ateş çukuru]</span></dd></div><div><dt>Kaç kişilik</dt><dd><span class="todo">[kişi sayısı]</span></dd></div><div><dt>Hafta içi gecelik</dt><dd><span class="todo">[fiyat]</span></dd></div><div><dt>Hafta sonu gecelik</dt><dd><span class="todo">[fiyat]</span></dd></div></dl><button type="button" data-yer="Fanus çadır">Fanus için tarih seç</button></div></article>
+  </div>
+</section>
+
+<section class="bl w getir" id="liste">
+  <div><h2>Yemek sizden, ateş bizden</h2><p>Gelmeden önce listeye bir bakın. İşaretledikleriniz yalnızca bu cihazda saklanır.</p></div>
+  <ul><li><label><input type="checkbox" name="mangal"><span>Mangallık et ve sebze</span></label></li><li><label><input type="checkbox" name="kahvalti"><span>İçecek ve kahvaltılık</span></label></li><li><label><input type="checkbox" name="ust"><span>Akşam serinliği için kalın bir üst</span></label></li><li><label><input type="checkbox" name="kimlik"><span>Kimlik (giriş kaydı için)</span></label></li></ul>
+</section>
+
+<section class="w son">
+  <h2>Sizin fotoğraflarınız burada olacak</h2>
+  <div class="foto"><figure><img src="img/gece-yakin.webp" width="1080" height="720" alt="Gece ışıkları ve ateşi yanan bungalov, örnek çizim" loading="lazy"><figcaption>Gece, örnek çizim</figcaption></figure><figure><img src="img/gun-batimi.webp" width="900" height="760" alt="Gün batımında bungalov ve arkasındaki dağ, örnek çizim" loading="lazy"><figcaption>Gün batımı, örnek çizim</figcaption></figure></div>
+</section>
+</main>
+
+<footer id="yol"><div class="w">
+  <h2>Yol tarifi</h2>
+  <address><span class="todo" data-adres>[açık adres]</span><br><a id="harita" href="https://www.google.com/maps/dir/" target="_blank" rel="noopener">Haritada yol tarifi al</a></address>
+  <p class="tel">Tek resmi numaramız<br><b class="todo" data-telefon>[telefon numarası]</b></p>
+  <div class="k"><span>Örnek Bungalov</span><button type="button" class="kv" id="kvac">KVKK aydınlatma metni</button></div>
+</div></footer>
+<dialog id="kvkk" aria-labelledby="kvb"><h2 id="kvb">KVKK aydınlatma metni</h2><p>İşletme için hazırlanacak aydınlatma metni bu pencerede yer alacak. Metin, işletmenin veri işleme biçimine göre yayından önce yazılır.</p><p>Bu tasarım önerisindeki form bilgi saklamaz; yalnızca WhatsApp mesajı hazırlar.</p><button type="button" id="kvkapat">Kapat</button></dialog>
+<script src="bungalov.js"></script>
+</body>
+</html>
