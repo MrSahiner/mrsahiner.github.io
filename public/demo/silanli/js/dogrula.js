@@ -5,6 +5,7 @@ import { SINIR, kesisiyor, olculeriYaz } from './serbest-model.js';
 import { AYAK_MODEL, AYAK_SINIR, KESIT } from './ayak.js';
 import { KULP, KULP_RENK } from './kulp.js';
 import { MOTIF, FONT, DESEN_RENK, DESEN_SINIR, YUZEY, yeniKimlik } from './desen.js';
+import { LIM, SECENEK, bolumler, sayili, uygunSayi, duzelt } from './dolap.js';
 
 const say = (v, a, b, y) => Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : y, sec = (v, o, y) => typeof v === 'string' && Object.hasOwn(o, v) ? v : y, nesne = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
 const bos = o => Object.fromEntries(Object.entries(o).filter(q => q[1] !== undefined)), hepsi = Number.MAX_SAFE_INTEGER;
@@ -19,16 +20,34 @@ function desen(a) {
     ad: typeof a.ad === 'string' ? a.ad.slice(0, 40) : undefined, yol, tekrar: t.n > 1 ? { n: Math.round(say(t.n, 1, 20)), ara: say(t.ara, -500, 2000, 0), yon: t.yon === 'y' ? 'y' : 'x' } : undefined });
 }
 const hucre = v => [0, 1, 2].includes(v) ? v : 0;
+// Bağımsız sütunlu dolap: yapısı bozuksa null döner, yalnız sınırı aşan ölçü kırpılır
+function kolonSuz(ham, tip) {
+  const dizi = (v, az, cok) => Array.isArray(v) && v.length >= az && v.length <= cok, kimlik = (v, s) => Number.isInteger(v) && v >= 0 && v <= 99 && !s.has(v) && !!s.add(v), turler = bolumler(tip), K = TIPLER[tip], ids = new Set();
+  if (!dizi(ham, 1, LIM.kolon)) return null;
+  const l = ham.map(q => {
+    const k = nesne(q), bids = new Set();
+    if (!kimlik(k.id, ids) || !Number.isFinite(k.w) || ![k.h, k.d].every(v => v === undefined || Number.isFinite(v)) || !dizi(k.bol, 1, LIM.bol) || !dizi(k.kapak, 0, LIM.bol)) return null;
+    const bol = k.bol.map(q => {
+      const b = nesne(q); if (!kimlik(b.id, bids) || !turler.includes(b.t) || !Number.isFinite(b.h)) return null;
+      const h = say(b.h, LIM.bolum, K.y[1]), O = SECENEK[b.t];
+      return bos({ id: b.id, t: b.t, h, n: sayili(b.t) ? Number.isInteger(b.n) && b.n >= 1 && b.n <= 8 ? b.n : uygunSayi(b.t, h) : undefined, s: O && b.s !== Object.keys(O)[0] ? sec(b.s, O) : undefined, sabit: b.sabit === 1 ? 1 : undefined });
+    });
+    if (bol.includes(null) || !k.kapak.every(q => Number.isInteger(nesne(q).a) && Number.isInteger(q.b))) return null;
+    return bos({ id: k.id, w: say(k.w, ...LIM.w), h: say(k.h, LIM.kolonH, K.y[1]), d: say(k.d, LIM.kolonD, K.d[1]), sabit: k.sabit === 1 ? 1 : undefined, bol, kapak: k.kapak.filter(q => q.a >= 0 && q.a <= q.b && q.b < bol.length).map(q => bos({ a: q.a, b: q.b, ac: sec(q.ac, ACILIM) })) });
+  });
+  return l.includes(null) ? null : l;
+}
 export function temizTasarim(ham) {
   try {
     const t = nesne(ham), kasa = TIPLER[t.tip], s = { tip: t.tip }; if (!kasa && !['smasa', 'sdolap'].includes(t.tip) || !Object.hasOwn(MALZEME, t.malzeme)) return null;
     s.malzeme = t.malzeme; const masa = t.tip === 'masa' || t.tip === 'smasa';
     if (!masa) { Object.assign(s, bos({ kapakMalzeme: sec(t.kapakMalzeme, MALZEME, t.malzeme), kapak: sec(t.kapak, KAPAKLAR, 'duz'), cekmeceYuzey: sec(t.cekmeceYuzey, KAPAKLAR), kulp: sec(t.kulp, KULP, 'siyah'), ayak: sec(t.ayak, AYAK, 'baza'), acilim: sec(t.acilim, ACILIM) }));
-      const ka = nesne(t.kulpAyar), ko = Object.entries(nesne(t.kulpOzel)).filter(q => /^[\w-]{2,12}$/.test(q[0])).slice(0, 200);
+      const ka = nesne(t.kulpAyar), ko = Object.entries(nesne(t.kulpOzel)).filter(q => /^[\w:-]{2,12}$/.test(q[0]) && q[0] !== '__proto__').slice(0, 200);
       if (Object.keys(ka).length) s.kulpAyar = { kapak: kulp(nesne(ka.kapak)), cekmece: kulp(nesne(ka.cekmece)) }; if (ko.length) s.kulpOzel = Object.fromEntries(ko.map(([k, a]) => [k, kulp(nesne(a))])); }
     if (kasa) {
       const O = ORNEKLER[t.tip]; for (const a of ['g', 'y', 'd']) s[a] = Math.round(say(t[a], ...kasa[a], O[a]));
       if (masa) Object.assign(s, { masaAyak: sec(t.masaAyak, MASA_AYAK, 'dort'), kose: say(t.kose, 0, 400, 60) });
+      else if (t.kolon !== undefined) { s.kolon = kolonSuz(t.kolon, t.tip); if (!s.kolon) return null; duzelt(s); if (s.y > kasa.y[1]) return null; } // bölümler türün en büyük boyuna sığmıyor
       else { s.sutun = Math.round(say(t.sutun, ...kasa.sutun, O.sutun)); s.sira = Math.round(say(t.sira, ...kasa.sira, O.sira)); s.hucre = Object.fromEntries(Object.entries(nesne(t.hucre)).filter(q => /^\d-\d$/.test(q[0])).map(([k, v]) => [k, hucre(v)])); }
     } else if (masa) {
       if (!Array.isArray(t.kose) || t.kose.length < 3 || t.kose.length > 20 || !Array.isArray(t.ayaklar)) return null;

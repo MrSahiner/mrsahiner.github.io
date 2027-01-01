@@ -34,6 +34,7 @@ export const FIYAT = {
   masaAyak: { dort: 180000, metal: 320000, capraz: 260000 },
   yazi: 60000,          // CNC yazı, adet
   desen: { motif: 45000, cizim: 75000, metre: 3500, dolgu: 35000 }, // hazırlık + kesici yolunun metresi + renkli dolgu
+  ic: { pantolon: 165000 }, // hazır iç aksesuar, adet
   // Serbest tasarım
   serbestAyak: { kare: 45000, yuvarlak: 52000, konik: 60000, tambur: 240000, firkete: 38000,
     profil: 70000, nokta: 3500, yiv: 18000, burgu: 24000, kavis: 40000, govdeKat: 2.4 }, // adet; ikinci satır torna/CNC ayaklar için

@@ -3,6 +3,7 @@
 import { FIYAT, MALZEME } from './ayar.js';
 import { T, kutu, cephe, yedekNotu } from './mobilya.js';
 import { kulpKoy } from './kulp.js';
+import { BOLUM, kapakBul } from './dolap.js';
 import { ayakR, tabanR, govdeMi, ayakFiyat, ayakParca } from './ayak.js';
 
 export const SINIR = { masaG: 2700, masaD: 1400, masaMin: 400, g: 3600, y: 2600, mg: [240, 1250], mh: [200, 2600], md: [200, 650], bolme: 120 };
@@ -210,14 +211,64 @@ export const DOLAP_SEKIL = {
 };
 export const dolapBasla = (k, q = {}) => olculeriYaz({ tip: 'sdolap', malzeme: 'mese', kapakMalzeme: k === 'cati' ? 'adacayi' : 'mese', kapak: 'duz', kulp: 'siyah', ayak: 'baza', yazi: '', ...q, moduller: structuredClone(DOLAP_SEKIL[k].moduller) });
 
+// --- Bağımsız sütunlu hazır dolap (p.kolon) → modüller. Her sütun bir modül olur ---
+const sikistir = (v, [a, b]) => Math.min(b, Math.max(a, v));
+// Sütun enleri: her biri iki yan panelli modül olur, toplam p.g kalır (modül sınırları izin verdiği sürece)
+function modulEnleri(p) {
+  const n = p.kolon.length, ideal = p.kolon.map(k => k.w + T * (n + 1) / n), g = ideal.map(v => sikistir(v, SINIR.mg)), toplam = sikistir(p.g, SINIR.mg.map(v => v * n));
+  for (let t = 0; t < 20; t++) {
+    const f = toplam - g.reduce((a, b) => a + b, 0); if (Math.abs(f) < 0.005) break;
+    const oynar = g.map((_, i) => i).filter(i => f > 0 ? g[i] < SINIR.mg[1] : g[i] > SINIR.mg[0]), S = oynar.reduce((a, i) => a + g[i], 0); if (!oynar.length) break;
+    for (const i of oynar) g[i] = sikistir(g[i] + f * g[i] / S, SINIR.mg);
+  }
+  return g;
+}
+// Sütunun rafları (bölüm sınırları ve iç raflar) ve bölmeleri. Ölçüler alt tablanın üstünden, mm
+function sutunCevir(p, k) {
+  const h = sikistir(Math.round(k.h || p.y), SINIR.mh), IH = h - ayakPay(p, { y: 0 }) - 2 * T; let y = 0;
+  const bol = k.bol.map((b, i) => { const s = { ...b, i, y, ic: BOLUM[b.t].ic, kapak: kapakBul(k, i) }; y += b.h + T; return s; });
+  const araya = (s, parca) => [...Array(parca - 1).keys()].map(j => s.y + (s.h + T) * (j + 1) / parca - T / 2);
+  // serbestte çekmece sayısı boydan bulunur: sayı tutmuyorsa her çekmece ayrı bölmeye konur
+  const ayri = s => s.ic === 'cekmece' && !s.kapak && s.n > 1 && Math.max(1, Math.round(s.h / 260)) !== s.n && (s.h + T) / s.n - T >= SINIR.bolme;
+  const aday = [...bol.slice(0, -1).map(s => s.y + s.h + T / 2), ...bol.flatMap(s => ayri(s) ? araya(s, s.n) : []), ...bol.flatMap(s => s.ic === 'raf' ? araya(s, s.n + 1) : s.ic === 'ayakkabi' ? araya(s, s.n) : [])];
+  const raf = [], en = SINIR.bolme - 0.5; // en çok 16 raf, her bölme en az SINIR.bolme
+  for (const v of aday) if (raf.length < 16 && v - T / 2 >= en && IH - v - T / 2 >= en && raf.every(q => Math.abs(q - v) - T >= en)) raf.push(v);
+  raf.sort((a, b) => a - b);
+  const bolme = [0, ...raf].map((lo, i) => { const hi = raf[i] ?? IH, l = bol.filter(s => s.y < hi && s.y + s.h > lo); return { lo, l, tur: l.some(s => s.kapak) ? 1 : l.some(s => s.ic === 'cekmece') ? 2 : 0 }; });
+  return { h, IH, bol, bolme, raf: raf.map(v => v / IH), ayri };
+}
+// Tek bölmeye verilmiş kulp ayarları (sütun-bölüm kimliğiyle) yeni modül ve bölme sırasına taşınır
+function kulpTasi(p, sutunlar) {
+  return Object.fromEntries(Object.entries(structuredClone(p.kulpOzel)).flatMap(([a, v]) => {
+    const [, kid, bid, son] = a.match(/^(\d+)-(\d+)(.*)$/) || [], c = p.kolon.findIndex(k => k.id === +kid), S = sutunlar[c], s = S?.bol.find(b => b.id === +bid); if (!s) return [];
+    const kendi = S.bolme.flatMap((q, r) => q.l.includes(s) || s.kapak && q.l.some(b => b.kapak === s.kapak) ? [r] : []), cek = son.match(/^c(\d+)$/);
+    if (cek) return s.kapak ? [] : [S.ayri(s) ? [`${c}_${kendi[+cek[1]]}c0`, v] : [`${c}_${kendi[0]}${son}`, v]];
+    return son[0] === 'k' && s.kapak ? kendi.map(r => [`${c}_${r}${son}`, structuredClone(v)]) : [];
+  }));
+}
+function kolonModulleri(p) {
+  const sutunlar = p.kolon.map(k => sutunCevir(p, k)), g = modulEnleri(p); let t = 0;
+  const xs = [0, ...g.map(v => t += v)].map(Math.round), genel = p.acilim || 'mentese';
+  const moduller = p.kolon.map((k, c) => {
+    const S = sutunlar[c], ac = k.kapak[0] && (k.kapak[0].ac || genel); // modülde tek açılış olur: ilk kapağınki
+    return M(xs[c], 0, xs[c + 1] - xs[c], S.h, sikistir(Math.round(k.d || p.d), SINIR.md), S.raf, S.bolme.map(q => q.tur), { ...(S.bol.some(s => s.ic === 'aski' || s.ic === 'pantolon') && { aski: true }), ...(ac && ac !== genel && { acilim: ac }) });
+  });
+  return { moduller, kulpOzel: p.kulpOzel && kulpTasi(p, sutunlar) };
+}
+// Eski sütun ve sıra sayılı model
+function sutunModulleri(p) {
+  const xs = [...Array(p.sutun + 1).keys()].map(c => Math.round(p.g * c / p.sutun)), o = oran(p); let t = 0; const raf = o.slice(0, -1).map(a => t += a);
+  return { moduller: [...Array(p.sutun).keys()].map(c => M(xs[c], 0, xs[c + 1] - xs[c], p.y, p.d, [...raf], o.map((_, r) => p.hucre[`${c}-${r}`] || 0), p.tip === 'dolap' ? { aski: true } : {})), kulpOzel: p.kulpOzel && Object.fromEntries(Object.entries(structuredClone(p.kulpOzel)).map(([a, b]) => [a.replace('-', '_'), b])) };
+}
+
 // Hazır modeli serbest tasarıma çevirir
 export function serbesteCevir(p) {
   if (p.tip === 'masa') {
     const x = p.g / 2, y = p.d / 2, r = p.kose;
     return olculeriYaz({ tip: 'smasa', y: p.y, kalinlik: 36, malzeme: p.malzeme, ayakBicim: 'kare', ayakMetal: p.masaAyak === 'metal', yazi: '', ...(p.desen && { desen: structuredClone(p.desen) }), simetri: true, kose: [K(-x, -y, r), K(x, -y, r), K(x, y, r), K(-x, y, r)], ayaklar: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => ({ x: i * (x - 110), y: j * (y - 100) })) });
   }
-  const xs = [...Array(p.sutun + 1).keys()].map(c => Math.round(p.g * c / p.sutun)), o = oran(p); let t = 0; const raf = o.slice(0, -1).map(a => t += a);
-  return olculeriYaz({ tip: 'sdolap', malzeme: p.malzeme, kapakMalzeme: p.kapakMalzeme, kapak: p.kapak, kulp: p.kulp, ayak: p.ayak, ...(p.acilim && { acilim: p.acilim }), ...(p.cekmeceYuzey && { cekmeceYuzey: p.cekmeceYuzey }), ...(p.kulpAyar && { kulpAyar: structuredClone(p.kulpAyar) }), ...(p.kulpOzel && { kulpOzel: Object.fromEntries(Object.entries(structuredClone(p.kulpOzel)).map(([a, b]) => [a.replace('-', '_'), b])) }), ...(p.desen && { desen: p.desen.map(it => it.yuzey === 'ust' ? { ...structuredClone(it), yuzey: 'sag' } : structuredClone(it)) }), yazi: '', moduller: [...Array(p.sutun).keys()].map(c => M(xs[c], 0, xs[c + 1] - xs[c], p.y, p.d, [...raf], o.map((_, r) => p.hucre[`${c}-${r}`] || 0), p.tip === 'dolap' ? { aski: true } : {})) });
+  const { moduller, kulpOzel } = p.kolon ? kolonModulleri(p) : sutunModulleri(p);
+  return olculeriYaz({ tip: 'sdolap', malzeme: p.malzeme, kapakMalzeme: p.kapakMalzeme, kapak: p.kapak, kulp: p.kulp, ayak: p.ayak, ...(p.acilim && { acilim: p.acilim }), ...(p.cekmeceYuzey && { cekmeceYuzey: p.cekmeceYuzey }), ...(p.kulpAyar && { kulpAyar: structuredClone(p.kulpAyar) }), ...(kulpOzel && { kulpOzel }), ...(p.desen && { desen: p.desen.map(it => it.yuzey === 'ust' ? { ...structuredClone(it), yuzey: 'sag' } : structuredClone(it)) }), yazi: '', moduller });
 }
 const oran = p => p.tip === 'dolap' && p.sira === 2 ? [0.8, 0.2] : p.tip === 'dolap' && p.sira === 3 ? [0.2, 0.62, 0.18] : p.tip === 'konsol' && p.sira === 2 ? [0.68, 0.32] : Array(p.sira).fill(1 / p.sira);
 
