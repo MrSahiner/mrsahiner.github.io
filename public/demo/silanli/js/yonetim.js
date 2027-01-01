@@ -1,6 +1,7 @@
 // Atölye paneli: siparişler, yapılan işler, teklif istekleri ve fiyatlar
 import { siparisler, siparisGecerli, durumYaz, siparisSil, siparisGuncelle, kesinGonder, kalemTasarim, ekIsler, isEkle, isGuncelle, isSil, teklifler, teklifYaz, teklifSil } from './depo.js';
 import { ACILIM, KAPAKLAR, TIPLER, tipAdi, kur, kesimListesi, yerlesim, fiyat, kalemHtml, siraSiniri, tl, olcu, cm } from './mobilya.js';
+import { duzelt } from './dolap.js';
 import { DURUMLAR, MALZEME, tarifeListe, tarifeYaz, tarifeUygula } from './ayar.js';
 import { gorunus, donanim } from './cizim.js';
 import { KULP } from './kulp.js';
@@ -300,15 +301,16 @@ function olcuBolumu(p, i) {
       <p class="kucuk" role="status" id="yon-o${i}-bilgi"></p>
     </form>`;
 }
-// Yeni ölçüye göre bölme sayısı sınırda tutulur (tasarım sayfasındaki kural)
-function sigdir(p) {
-  const T = TIPLER[p.tip];
-  if (!T.sutun) return p;
+// Yeni ölçüyü kurallara uydurur (tasarım sayfasındaki kural). Dönen: panelde söylenecek not
+export function sigdir(p) {
+  if (p.kolon) return duzelt(p).map(n => ' ' + n).join('');
+  const T = TIPLER[p.tip], { sutun, sira } = p;
+  if (!T.sutun) return '';
   const a = Math.max(T.sutun[0], Math.ceil(p.g / 1250)), b = Math.max(a, Math.min(T.sutun[1], Math.floor(p.g / 240)));
   p.sutun = Math.min(b, Math.max(a, p.sutun));
   const [c, e] = siraSiniri(p); p.sira = Math.min(e, Math.max(c, p.sira));
   if (Object.values(p.hucre).includes(2)) for (const h of kur(p).hucreler) if (h.tur === 2 && h.h > 900) p.hucre[h.k] = 1;
-  return p;
+  return p.sutun !== sutun || p.sira !== sira ? ` Bölme sayısı ${p.sutun} sütun, ${p.sira} sıra oldu.` : '';
 }
 
 // Bütün siparişin birleşik kesim listesi ve plaka sayısı
@@ -394,9 +396,9 @@ function kalemCiz(el, x, q, i, yeniden) {
     if (ilkHatali) return ilkHatali.focus();
     const bilgi = el.querySelector(`#yon-o${i}-bilgi`);
     if (['g', 'y', 'd'].every(a => yeni[a] === p[a])) { bilgi.textContent = 'Ölçü değişmedi.'; return; }
-    const son = sigdir(yeni), bolme = son.sutun !== p.sutun || son.sira !== p.sira ? ` Bölme sayısı ${son.sutun} sütun, ${son.sira} sıra oldu.` : '';
-    if (!kalemTasarim(x.no, i, son)) { bilgi.textContent = 'Ölçü kaydedilemedi.'; return; }
-    yeniden(`#yon-o${i}-bilgi`, `Ölçü kaydedildi.${bolme} Bugünkü birim fiyat ${tl(fiyat(son).toplam)}. Kesin fiyatı müşteriye yeniden göndermeniz gerekir.`);
+    const not = sigdir(yeni);
+    if (!kalemTasarim(x.no, i, yeni)) { bilgi.textContent = 'Ölçü kaydedilemedi.'; return; }
+    yeniden(`#yon-o${i}-bilgi`, `Ölçü kaydedildi.${not} Bugünkü birim fiyat ${tl(fiyat(yeni).toplam)}. Kesin fiyatı müşteriye yeniden göndermeniz gerekir.`);
   };
 }
 

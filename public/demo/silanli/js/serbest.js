@@ -13,7 +13,7 @@ const TUR = ['Açık', 'Kapaklı', 'Çekmeceli'];
 
 // d: { p (al/ver), kaydet(alan), hafif(), hepsi(), geri(), gecmisVar(), secim, renk, SEC }
 export function serbestKur(svg, form, d) {
-  let sec = null, bak = null, surukle = null, uyari = '', not = '', detay = false, olcekIlk = null;
+  let sec = null, bak = null, surukle = null, uyari = '', not = '', engel = '', detay = false, olcekIlk = null;
   const ayakC = ayakCizer(form, { get p() { return d.p; }, kaydet: a => kayit(a), hafif: d.hafif, hepsi() { S.ayaklariSigdir(d.p); d.hepsi(); } });
   const kayit = alan => { uyari = not = ''; d.kaydet(alan); };
   const masaMi = () => d.p.tip === 'smasa';
@@ -50,13 +50,25 @@ export function serbestKur(svg, form, d) {
       if (g > L.g) neden ||= `Toplam genişlik ${cm(L.g)} cm’yi geçemez.`; else if (Math.max(...y.map(S.ust)) > L.y) neden ||= `Toplam yükseklik ${cm(L.y)} cm’yi geçemez.`; else if (y.some(q => q.y < 0 || S.cakisiyor(p, q))) neden ||= 'Bu ölçüde modül yanındakine veya üstündekine çarpıyor. Önce onu kaydırın.';
       else { d.p.moduller = y; return true; }
     }
-    if (olcu) uyari = neden; return false;
+    engel = neden; if (olcu) uyari = neden; return false;
   }
   function yasla(i, x, y) { // komşu kenarlara yapış
     const l = d.p.moduller, m = l[i], E = 45; let bx = [E, x], by = [E, y];
     const dene = (b, v, h) => { if (Math.abs(v - h) < b[0]) { b[0] = Math.abs(v - h); b[1] = h; } };
     l.forEach((n, k) => { if (k === i) return; for (const h of [n.x, n.x + n.g, n.x - m.g, n.x + n.g - m.g]) dene(bx, x, h); if (!S.egik(n)) dene(by, y, n.y + n.h); dene(by, y, n.y); if (!S.egik(m)) dene(by, y, S.ust(n) - m.h); }); dene(by, y, 0);
-    return modulYaz(i, { x: bx[1] === x ? yuv(x) : bx[1], y: by[1] === y ? yuv(y) : by[1] });
+    const X = bx[1] === x ? yuv(x) : bx[1], Y = by[1] === y ? yuv(y) : by[1];
+    if (modulYaz(i, { x: X, y: Y })) { engel = ''; return true; }
+    carpti(); return yanas(i, X, Math.max(0, Y), x, Math.max(0, y));
+  }
+  const carpti = () => { uyari = engel.startsWith('Toplam') ? engel : 'Buraya sığmıyor, yanındaki modüle çarpıyor.'; };
+  // Engellenen sürüklemede modül, işaretçiye (x, y) en yakın geçerli yere kayar: yalnız bir yönde ilerler ya da engelin kenarına dayanır
+  function yanas(i, X, Y, x, y) {
+    const l = d.p.moduller, m = l[i], H = Math.max(m.h, m.h2), o = l.filter(n => n !== m), L = S.SINIR;
+    const xs = new Set([m.x, X, ...o.flatMap(n => [n.x - m.g, n.x + n.g])]), ys = new Set([m.y, Y, 0, L.y - H, ...o.flatMap(n => [n.y - H, S.ust(n)])]);
+    if (o.length) xs.add(Math.min(...o.map(n => n.x)) + L.g - m.g).add(Math.max(...o.map(n => n.x + n.g)) - L.g);
+    const uzak = q => Math.hypot(q.x - x, q.y - y), aday = [...xs].flatMap(a => [...ys].filter(b => b >= 0).map(b => ({ x: a, y: b }))).sort((a, b) => uzak(a) - uzak(b));
+    for (const q of aday) { if (q.x === m.x && q.y === m.y) return false; if (modulYaz(i, q)) return true; }
+    return false;
   }
 
   // --- Çizim ---
@@ -150,6 +162,7 @@ export function serbestKur(svg, form, d) {
   const bitir = () => {
     const s = surukle; surukle = null; if (!s) return;
     if (!s.oynadi && s.t === 'modul' && s.eskiSec && s.r !== undefined) return bolmeCevir(`${s.i}:${s.r}`);
+    if (s.t === 'modul' && s.oynadi && !engel) uyari = ''; // boş yere bırakıldıysa çarpma nedeni silinir
     d.yeniAdim(); d.hepsi();
   };
   svg.addEventListener('pointerup', bitir); svg.addEventListener('pointercancel', bitir);
@@ -172,7 +185,7 @@ export function serbestKur(svg, form, d) {
     if ((e.key === 'Delete' || e.key === 'Backspace') && ['kose', 'ayak', 'modul'].includes(t)) { e.preventDefault(); sec = { t, i }; return sil(); }
     if (x === undefined) return; e.preventDefault(); kayit('ok' + t + i); const p = d.p;
     if (t === 'kose') { sec = { t, i }; koseTasi(i, p.kose[i].x + x, p.kose[i].y + y); } else if (t === 'ayak') { sec = { t, i }; ayakTasi(i, p.ayaklar[i].x + x, p.ayaklar[i].y + y); }
-    else if (t === 'modul') { sec = { t, i }; modulYaz(i, { x: p.moduller[i].x + x, y: p.moduller[i].y - y }); } else if (t === 'raf') rafTasi(sec.i, i, structuredClone(p.moduller[sec.i]), -y); else if (t !== 'ekle') kenar(t, i, { ...p.moduller[i] }, x, y);
+    else if (t === 'modul') { sec = { t, i }; if (!modulYaz(i, { x: p.moduller[i].x + x, y: p.moduller[i].y - y })) carpti(); } else if (t === 'raf') rafTasi(sec.i, i, structuredClone(p.moduller[sec.i]), -y); else if (t !== 'ekle') kenar(t, i, { ...p.moduller[i] }, x, y);
     d.hepsi();
   });
 
@@ -262,7 +275,7 @@ export function serbestKur(svg, form, d) {
   }
   const durumHtml = n => `${[uyari, ...n.hata].filter(Boolean).map(t => `<p class="not kotu">${t}</p>`).join('')}${[not, ...n.bilgi].filter(Boolean).map(t => `<p class="not">${t}</p>`).join('')}`;
   let sonDurum = '', sonSec = '';
-  function durum() { const e = form.querySelector('.ser-durum'), h = durumHtml(S.denetle(d.p)); if (e && h !== sonDurum) e.innerHTML = sonDurum = h; }
+  function durum() { d.cizNeden(uyari); const e = form.querySelector('.ser-durum'), h = durumHtml(S.denetle(d.p)); if (e && h !== sonDurum) e.innerHTML = sonDurum = h; }
   function formCiz() {
     const p = d.p, o = document.activeElement, od = form.contains(o) && (o.id ? '#' + o.id : ['is', 'raf', 'bol', 'sekil', 'ayak'].filter(k => o.dataset[k]).map(k => `[data-${k}="${o.dataset[k]}"]`)[0] || (o.name && `[name="${o.name}"]:checked`));
     const f = fiyat(p), n = S.denetle(p); if (sec && !(({ kose: p.kose, ayak: p.ayaklar, modul: p.moduller })[sec.t]?.[sec.i])) sec = null;

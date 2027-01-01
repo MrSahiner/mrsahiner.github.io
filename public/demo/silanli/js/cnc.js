@@ -42,10 +42,11 @@ function kulpIsle(g, yol, delik) {
     else if (q.model === 'kabuk') for (const i of [-1, 1]) del(X + i * b * 0.3, q.hy + b * 0.1); else if (q.model === 'halka') del(X, q.hy + b / 2 - 4); else if (q.model !== 'boydan') del(X, q.hy);
   }
 }
-function menteseIsle(g, x0, x1, y0, y1, delik) { // 35 mm menteşe yuvası, arka yüzden 13 mm derin
+function menteseIsle(g, x0, x1, y0, y1, delik, raflar = []) { // 35 mm menteşe yuvası, arka yüzden 13 mm derin
   const y = g.pan, cok = (a, n) => [...Array(n).keys()].map(i => a[0] + (a[1] - a[0]) * i / (n - 1)), pay = v => Math.max(20, Math.min(100, v * 0.2)), del = (x, Y) => delik.push({ x, y: Y, cap: 35, derin: 13, ad: 'Menteşe yuvası', arka: true });
   const boy = g.mh || y1 - y0; // eğimli kapakta menteşe kenarının boyu
-  if (g.tip === 'kapak' && !g.x0Kat) for (const Y of cok([y0 + pay(boy), y0 + boy - pay(boy)], boy > 1800 ? 4 : boy > 900 ? 3 : 2)) del(g.yon < 0 ? x0 + 22.5 : x1 - 22.5, Y);
+  const bos = Y => raflar.every(r => Math.abs(Y - r) >= 33.9), kaydir = Y => bos(Y) ? Y : [...raflar.flatMap(r => [r - 34, r + 34])].filter(v => v >= y0 + 20 && v <= y1 - 20 && bos(v)).sort((a, b) => Math.abs(a - Y) - Math.abs(b - Y))[0] ?? Y; // menteşe tablası rafa denk gelmesin
+  if (g.tip === 'kapak' && !g.x0Kat) for (const Y of cok([y0 + pay(boy), y0 + boy - pay(boy)], boy > 1800 ? 4 : boy > 900 ? 3 : 2).map(kaydir)) del(g.yon < 0 ? x0 + 22.5 : x1 - 22.5, Y);
   else if (g.tip === 'devrik') for (const X of cok([x0 + pay(y.w), x1 - pay(y.w)], y.w > 900 ? 3 : 2)) del(X, g.yon < 0 ? y1 - 22.5 : y0 + 22.5);
 }
 
@@ -61,7 +62,7 @@ export function cncParcalar(p) {
     else { const [cx, cy, w, h] = e === 2 ? [px, py, s.b[0], s.b[1]] : e === 1 ? [px, -pz, s.b[0], s.b[2]] : [yz === 'sag' ? -pz : pz, py, s.b[2], s.b[1]]; dis = [[cx - w / 2, cy - h / 2], [cx + w / 2, cy - h / 2], [cx + w / 2, cy + h / 2], [cx - w / 2, cy + h / 2]]; }
     const X = dis.map(q => q[0]), Y = dis.map(q => q[1]), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y), yollar = [], yazilar = [], delikler = [], uyari = [];
     const g = s.grup && KAPAK.test(s.ad) ? k.gruplar[s.grup] : null;
-    const islenir = yz === 'on' ? !!g : r ? false : yz === 'ust' ? /tabla/i.test(s.ad) && py + kal / 2 > ust - 2 && k.yuz.some(q => q.yuzey === 'ust') : s.ad === 'Yan panel' && uc.some(q => q.yuzey === yz && Math.abs(Math.abs(px) + kal / 2 - q.n) < 3 && Math.abs(q.y - (y0 + y1) / 2) < 40 && Math.abs(q.x - (x0 + x1) / 2) < 3);
+    const islenir = yz === 'on' ? !!g && !g.ic : r ? false : yz === 'ust' ? /tabla/i.test(s.ad) && py + kal / 2 > ust - 2 && k.yuz.some(q => q.yuzey === 'ust') : s.ad === 'Yan panel' && uc.some(q => q.yuzey === yz && Math.abs(Math.abs(px) + kal / 2 - q.n) < 3 && Math.abs(q.y - (y0 + y1) / 2) < 40 && Math.abs(q.x - (x0 + x1) / 2) < 3);
     if (islenir) for (const it of ds) if (it.yuzey === yz) {
       const [cx, cy] = merkezi(p, it), a = (it.aci || 0) * RAD, C = Math.cos(a), S = Math.sin(a), ad = desenAdi(it);
       for (const [ox, oy] of kopyaYerleri(it)) {
@@ -78,10 +79,12 @@ export function cncParcalar(p) {
         }
       }
     }
-    if (g && s.ad !== 'Kepenk çıtası' && s.ad !== 'Kepenk tutamağı') { kulpIsle(g, yollar, delikler); menteseIsle(g, x0, x1, y0, y1, delikler); }
+    if (g && s.ad !== 'Kepenk çıtası' && s.ad !== 'Kepenk tutamağı') { kulpIsle(g, yollar, delikler); // yeni modelde bir kapak birkaç bölümü örtebilir, arkasındaki rafların ön kenarı menteşeden kaçırılır
+      const raflar = p.kolon ? k.parcalar.filter(q => /^(Raf|Eğimli raf)$/.test(q.ad) && Math.abs(q.p[0] - g.pan.x) < (q.b[0] + g.pan.w) / 2).map(q => q.p[1] - Math.sin(q.r?.[0] || 0) * q.b[2] / 2) : [];
+      menteseIsle(g, x0, x1, y0, y1, delikler, raflar); }
     const yer = q => [y2(q[0] - x0), y2(q[1] - y0)];
     const o = { ad: s.ad, en: y2(x1 - x0), boy: y2(y1 - y0), kal, malzeme: MALZEME[malz(p, s.m)].ad, bant: bantYeri(p, s), dis: dis.map(yer), yollar: yollar.map(q => ({ ...q, yol: q.yol.map(yer) })), yazilar, delikler: delikler.map(q => { const [x, y] = yer([q.x, q.y]); return { ...q, x, y }; }), islem: '', uyari: [...new Set(uyari)] };
-    if (g) { const st = s.ad === 'Çekmece önü' ? cekmeceYuzeyi(p) : g.yuzey || p.kapak; if (st && st !== 'duz') o.islem = `Yüzey: ${KAPAKLAR[st].toLocaleLowerCase('tr')}`; }
+    if (g) { const st = s.ad === 'Çekmece önü' ? g.islem || cekmeceYuzeyi(p) : g.yuzey || p.kapak; if (st && st !== 'duz') o.islem = `Yüzey: ${KAPAKLAR[st].toLocaleLowerCase('tr')}`; }
     const a = JSON.stringify(o); L.has(a) ? L.get(a).adet++ : L.set(a, { id: 'p' + (L.size + 1), ...o, adet: 1 });
   }
   return [...L.values()].sort((a, b) => (b.yollar.length + b.yazilar.length > 0) - (a.yollar.length + a.yazilar.length > 0));

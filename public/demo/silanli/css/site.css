@@ -63,8 +63,8 @@ body[data-gor=tasarla] .alt{display:none}
 .tas-gor{position:relative;overflow:hidden;background:light-dark(#dfe4ee,#1a2340)}
 .tas-gor.cizim{background:#1d3f9e}
 .tas-gor canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}.tas-gor canvas:focus-visible{outline-offset:-4px}
-.olculer span{position:absolute;left:0;top:0;background:var(--red);color:#fff;font-weight:640;font-size:15px;padding:1px 8px;border-radius:3px;pointer-events:none;white-space:nowrap}
-.cizim .olculer span{background:#1d3f9e}
+.olculer{position:absolute;inset:0;pointer-events:none}.olculer button,.olcu-y{position:absolute;left:0;top:0;border:0;background:var(--red);color:#fff;font-weight:640;font-size:15px;line-height:1.5;padding:1px 8px;border-radius:3px;white-space:nowrap;pointer-events:auto;cursor:text}
+.cizim .olculer button{background:#1d3f9e}
 .tas-ust{position:absolute;left:16px;top:16px;right:16px;display:flex;gap:10px;flex-wrap:wrap;pointer-events:none}.tas-ust>*{pointer-events:auto}
 .ikili{display:flex;background:var(--background);border-radius:var(--r);padding:3px}
 .ikili button{min-height:42px;padding:6px 14px;border:0;border-radius:4px;background:none;font-weight:600;cursor:pointer}.ikili [aria-pressed=true]{background:var(--primary);color:var(--primary-on)}
@@ -120,6 +120,7 @@ dialog form,.tamam{padding:24px;display:grid;gap:16px}.dl-bas{display:flex;justi
 .tas-ciz{position:relative;overflow:hidden;background:#1d3f9e;color:#fff}
 .tas-ciz svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;outline:0}
 .tas-ciz .ipucu{color:#dfe7ff;bottom:auto;top:10px}
+.tas.serbest .tas-gor .ipucu{bottom:72px;max-width:calc(100% - 32px)} /* yarım sahnede ipucu, insan boyu düğmesinin üstünde durur */
 .izgara{stroke:#ffffff1f;stroke-width:1px;vector-effect:non-scaling-stroke;fill:none}
 .tabla{fill:#ffffff26;stroke:#fff;stroke-width:2.5px;vector-effect:non-scaling-stroke}
 .kontrol{fill:none;stroke:#ffffff80;stroke-width:1px;stroke-dasharray:5 5;vector-effect:non-scaling-stroke}

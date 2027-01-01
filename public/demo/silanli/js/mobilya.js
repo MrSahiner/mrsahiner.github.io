@@ -4,6 +4,7 @@
 import { FIYAT, MALZEME, PLAKA } from './ayar.js';
 import { serbestMasa, serbestDolap, icNokta, icinde } from './serbest-model.js';
 import { kulpKoy, KULP } from './kulp.js';
+import { dolapKur } from './dolap.js';
 import { dolular, desenFiyat, desenAdi, yeniDesen, yuzeySinir, merkezi, kopyaYerleri, kapladigi, DESEN_SINIR } from './desen.js';
 
 export const T = 18;
@@ -37,7 +38,7 @@ export const EN_AZ_BOLME = 120; // bölmenin en az iç yüksekliği (mm)
 export const siraSiniri = p => { const T = TIPLER[p.tip].sira; let m = T[1]; while (m > T[0] && kasaBolme({ ...p, sira: m }) < EN_AZ_BOLME) m--; return [T[0], kasaBolme({ ...p, sira: m }) < EN_AZ_BOLME && m > 1 ? 1 : m]; };
 const kasaBolme = p => (p.y - (p.ayak === 'baza' ? 70 : 150) - 2 * T - (p.sira - 1) * T) * Math.min(...oranlar(p));
 
-function oranlar(p) {
+export function oranlar(p) {
   const m = p.sira;
   if (p.tip === 'dolap' && m === 2) return [0.8, 0.2];
   if (p.tip === 'dolap' && m === 3) return [0.2, 0.62, 0.18];
@@ -110,7 +111,8 @@ function kasa(p) {
 
 const RAY = [250, 300, 350, 400, 450, 500, 550], rayBoyu = (D, st) => RAY.filter(r => r <= D - 38 - KABARTI[st]).at(-1) || 0; // satılan ray boyları
 // Bir bölmenin kapağı veya çekmeceleri
-export function cephe(s, gruplar, { k, x, y, cw, h, tur, D, id, p, solda }) {
+// adet verilirse çekmece sayısı odur, verilmezse boya göre bulunur
+export function cephe(s, gruplar, { k, x, y, cw, h, tur, D, p, solda, adet: istenen }) {
   const cy = y + h / 2, ac = p.acilim || 'mentese', uygun = acilimUygun(ac, cw, h);
   if (tur === 1 && ac !== 'mentese' && uygun) return ozelKapak(s, gruplar, { k, x, y, cw, h, D, p, solda });
   if (tur === 1) {
@@ -125,7 +127,7 @@ export function cephe(s, gruplar, { k, x, y, cw, h, tur, D, id, p, solda }) {
       kulpKoy(s, gruplar, p, { gr, tur: 'kapak', pan: gruplar[gr].pan, yan: sol ? 1 : -1, hx, hy, z: D / 2, boy: Math.min(180, h * 0.45), yon: 'y' });
     }
   } else if (tur === 2) {
-    const adet = Math.max(1, Math.round(h / 260)), hh = (h - 4 - (adet - 1) * 3) / adet;
+    const adet = istenen || Math.max(1, Math.round(h / 260)), hh = (h - 4 - (adet - 1) * 3) / adet;
     for (let i = 0; i < adet; i++) {
       const gr = `${k}c${i}`, yy = y + 2 + hh / 2 + i * (hh + 3), o = { grup: gr }, kh = hh * 0.65;
       const st = cekmeceYuzeyi(p), kz = D / 2 - 9 - KABARTI[st], ray = rayBoyu(D, st), dd = ray || D - 60; // sığ dolapta metal ray yerine ahşap kızak
@@ -141,7 +143,7 @@ export function cephe(s, gruplar, { k, x, y, cw, h, tur, D, id, p, solda }) {
 
 // --- Kapağın açılış biçimleri ---
 export const ACILIM = { mentese: 'Yana açılan', surgu: 'Sürgülü', katlanir: 'Katlanır', yukari: 'Yukarı kalkan', asagi: 'Aşağı açılan', kepenk: 'Kepenk' };
-const acilimUygun = (a, w, h) => a === 'surgu' ? w >= 600 : a === 'katlanir' ? w >= 280 : a === 'yukari' || a === 'asagi' ? h <= 1000 : true;
+export const acilimUygun = (a, w, h) => a === 'surgu' ? w >= 600 : a === 'katlanir' ? w >= 280 : a === 'yukari' || a === 'asagi' ? h <= 1000 : true;
 const NEDEN = { surgu: 'Sürgülü kapak için en az 60 cm genişlik gerekir', katlanir: 'Katlanır kapak için en az 28 cm genişlik gerekir', yukari: 'Yukarı kalkan kapak en fazla 100 cm yükseklikte olur', asagi: 'Aşağı açılan kapak en fazla 100 cm yükseklikte olur' };
 export function yedekNotu(k, a) { // uymayan bölmeler yana açılan kalır, müşteriye söylenir
   const n = new Set(Object.entries(k.gruplar).filter(q => q[1].yedek).map(q => q[0].replace(/k\d+$/, ''))).size;
@@ -155,8 +157,9 @@ function surguDizi(p, cw) { // yan yana kapaklı sütunlar: { r, a, b }
   }
   return l;
 }
-const KABARTI = { duz: 0, yivli: 9, cerceve: 7, dalga: 7, baklava: 7 }, kabarti = p => KABARTI[p.kapak], yuzN = k => k === 'cerceve' ? 0 : KABARTI[k]; // desen çerçevenin içindeki düz yüze işlenir
-function surguKapak(s, gruplar, { k, x, y, cw, h, D, p }) { // iki ray, üst üste binen kapaklar
+export const kabarti = p => KABARTI[p.kapak];
+const KABARTI = { duz: 0, yivli: 9, cerceve: 7, dalga: 7, baklava: 7 }, yuzN = k => k === 'cerceve' ? 0 : KABARTI[k]; // desen çerçevenin içindeki düz yüze işlenir
+export function surguKapak(s, gruplar, { k, x, y, cw, h, D, p }) { // iki ray, üst üste binen kapaklar
   const n = Math.max(2, Math.ceil(cw / 1100)), B = 30, kw = (cw - 4 + (n - 1) * B) / n, inc = kabarti(p), cy = y + h / 2;
   for (let i = 0; i < n; i++) {
     const gr = `${k}s${i}`, arka = i % 2, kx = x - cw / 2 + 2 + kw / 2 + i * (kw - B), kz = D / 2 - 9 - inc - (arka ? 22 + inc : 0), o = { m: 'kapak', grup: gr };
@@ -260,9 +263,9 @@ function yatak({ g: W, y: H, d: D }) { // Çatılı çocuk yatağı (g: uzunluk,
 }
 
 export function kur(p) {
-  const f = { masa, bank, altigen, yatak, smasa: serbestMasa, sdolap: serbestDolap }[p.tip] || kasa;
+  const f = { masa, bank, altigen, yatak, smasa: serbestMasa, sdolap: serbestDolap }[p.tip] || (p.kolon ? dolapKur : kasa); // kasa: sütun ve sıra sayılı eski tasarımlar
   const k = f(p); // yuz: desen işlenebilen yüzler { yuzey, grup?, x, y, w, h, n: yüzün dış konumu, sekil? }
-  k.yuz = [...Object.entries(k.gruplar).filter(q => q[1].pan).map(([grup, g]) => ({ yuzey: 'on', grup, ...g.pan, n: g.n })), ...(k.yuz || [])];
+  k.yuz = [...Object.entries(k.gruplar).filter(q => q[1].pan && !q[1].ic).map(([grup, g]) => ({ yuzey: 'on', grup, ...g.pan, n: g.n })), ...(k.yuz || [])];
   return k;
 }
 
@@ -324,6 +327,7 @@ export function fiyat(p) {
     if (!g.kulpsuz) kalem['Ayak ve kulp'] += FIYAT.kulp[g.kulp?.model || 'gizli'] * (g.kulp?.adet || 1);
     if (g.acilim) kalem['Kapak mekanizması'] = (kalem['Kapak mekanizması'] || 0) + FIYAT.acilim[g.acilim];
   }
+  for (const [a, b] of Object.entries(k.aksesuar || {})) kalem[a] = b;
   if (k.ek) for (const [a, b] of Object.entries(k.ek)) kalem[a] = (kalem[a] || 0) + b;
   else kalem['Ayak ve kulp'] += p.tip === 'masa' ? FIYAT.masaAyak[p.masaAyak] : FIYAT.ayak[p.ayak] || 0;
   for (const it of dolular(p)) { if (desenTasma(p, it, k) > 0.97) continue; const a = it.tur === 'yazi' ? 'CNC yazı' : 'CNC desen'; kalem[a] = (kalem[a] || 0) + desenFiyat(it); } // parçaya düşmeyen desen işlenmez, ücreti de alınmaz

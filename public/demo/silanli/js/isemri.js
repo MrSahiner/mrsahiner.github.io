@@ -6,7 +6,7 @@ import { ayakModel } from './ayak.js';
 import { KULP, KULP_RENK, kulpAyari } from './kulp.js';
 import { bolmeler, egik, sekilYol, sinirlar } from './serbest-model.js';
 import { cncParcalar } from './cnc.js';
-import { dokumuBirak } from './yazdir.js';
+import { dokumuBirak, kolonOzeti } from './yazdir.js';
 
 export const k = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const tarih = t => new Date(t).toLocaleDateString('tr-TR');
@@ -36,7 +36,7 @@ function kulpYazi(p, tur) {
 }
 export function ozetSatirlari(p) {
   const masa = masaMi(p), ozel = Object.keys(p.kulpOzel || {}).length;
-  const tipler = masa ? [] : Object.values(M.kur(p).gruplar).map(g => g.tip);
+  const tipler = masa ? [] : Object.values(M.kur(p).gruplar).filter(g => !g.ic).map(g => g.tip); // kapak arkasındaki çekmecenin kulbu ve yüzey seçimi yoktur
   return [
     ['Mobilya', `${M.tipAdi(p)}, ${M.olcu(p)}`],
     ['Gövde', MALZEME[p.malzeme]?.ad],
@@ -48,6 +48,7 @@ export function ozetSatirlari(p) {
       ...(tipler.includes('cekmece') ? [['Çekmece yüzeyi', M.KAPAKLAR[M.cekmeceYuzeyi(p)]], ['Çekmece kulpu', kulpYazi(p, 'cekmece')]] : []),
       ...(ozel ? [['Özel kulp', `${ozel} kapakta özel kulp`]] : []),
       ['Ayak', AYAK[p.ayak]]]),
+    ...kolonOzeti(p),
     ...(p.yazi ? [['CNC yazı', p.yazi]] : []),
   ];
 }

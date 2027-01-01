@@ -3,6 +3,7 @@ import { kur, cm } from './mobilya.js';
 import { profil } from './ayak.js';
 import { desenSvg, dolular, yuzeySinir } from './desen.js';
 import { KULP, KULP_RENK } from './kulp.js';
+import { yerler } from './dolap.js';
 
 const don = ([x, y, z], [a, b, c]) => { [x, y] = [x * Math.cos(c) - y * Math.sin(c), x * Math.sin(c) + y * Math.cos(c)]; [x, z] = [x * Math.cos(b) + z * Math.sin(b), -x * Math.sin(b) + z * Math.cos(b)]; [y, z] = [y * Math.cos(a) - z * Math.sin(a), y * Math.sin(a) + z * Math.cos(a)]; return [x, y, z]; };
 const eksenEtrafi = ([x, y, z], [w, e]) => { const k = [Math.sin(w), 0, -Math.cos(w)], c = Math.cos(e), s = Math.sin(e), n = k[0] * x + k[2] * z; return [x * c + (k[1] * z - k[2] * y) * s + k[0] * n * (1 - c), y * c + (k[2] * x - k[0] * z) * s, z * c + (k[0] * y - k[1] * x) * s + k[2] * n * (1 - c)]; };
@@ -34,11 +35,26 @@ export function gorunus(p, yz = 'on', o = {}) {
     h += yat(b.x0, b.x1, -b.y0 + px * 8) + dik(b.y0, b.y1, b.x0 - px * 5);
     if (yz === 'on' && k.hucreler.length) { // bölme genişlikleri ve yükseklikleri
       const tek = (l, f) => [...new Map(l.map(q => [f(q), q])).values()], alt = tek(k.hucreler, q => `${Math.round(q.x - q.w / 2)}`).filter((q, _, l) => !l.some(z => z !== q && Math.abs(z.x - q.x) < (z.w + q.w) / 2 - 2 && z.y < q.y)); if (alt.length > 1) for (const q of alt) h += yat(q.x - q.w / 2, q.x + q.w / 2, -b.y0 + px * 4);
-      const sag = Math.max(...k.hucreler.map(q => q.x)); for (const q of k.hucreler.filter(q => Math.abs(q.x - sag) < 2)) h += dik(q.y - q.h / 2, q.y + q.h / 2, b.x1 + px * 4.5);
+      if (p.kolon) h += bolumOlculeri(p, k, px, o);
+      else { const sag = Math.max(...k.hucreler.map(q => q.x)); for (const q of k.hucreler.filter(q => Math.abs(q.x - sag) < 2)) h += dik(q.y - q.h / 2, q.y + q.h / 2, b.x1 + px * 4.5); }
     }
   }
   const kutu = [b.x0 - ara, -b.y1 - px * 3, en + 2 * ara, boy + px * 3 + (o.olcu ? px * 10 : px * 3)].map(y1);
   return { ic, kutu, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${kutu.join(' ')}" role="img" aria-label="${{ on: 'Önden', ust: 'Üstten', sag: 'Sağdan', sol: 'Soldan' }[yz]} görünüş">${h}</svg>` };
+}
+
+// Bağımsız sütunlarda her bölümün yüksekliği kendi sol üst köşesine, farklı boy ve derinlik sütunun üstüne yazılır
+function bolumOlculeri(p, k, px, o) {
+  const yazi = (x, y, v, fs, orta) => `<text x="${y1(x)}" y="${y1(y)}"${orta ? ' text-anchor="middle"' : ''} style="font-size:${y1(fs)}px;font-weight:600;fill:${o.metin};stroke:none">${v}</text>`; let h = '';
+  for (const q of k.hucreler) { // zemin, raf ve askı çizgilerinin üstünde okunsun diye
+    const v = cm(Math.round(q.h)), fs = Math.min(px * 2.2, q.h * 0.4, q.w * 0.3), x = q.x - q.w / 2 + fs * 0.2, ust = -(q.y + q.h / 2) + fs * 0.15;
+    h += `<rect x="${y1(x)}" y="${y1(ust)}" width="${y1(fs * (v.length * 0.6 + 0.2))}" height="${y1(fs * 1.05)}" style="fill:${o.dolgu};stroke:none"/>` + yazi(x + fs * 0.1, ust + fs * 0.85, v, fs);
+  }
+  for (const s of yerler(p)) {
+    const v = [s.h < p.y && `boy ${cm(s.h)}`, s.d < p.d && `der. ${cm(s.d)}`].filter(Boolean).join(', ');
+    if (v) h += yazi(s.x, -s.h - px * 0.6, v, Math.min(px * 2.2, s.w / (v.length * 0.58)), true);
+  }
+  return h;
 }
 
 export function donanim(p) { // hazır alınacak parçalar: [{ ad, olcu, adet }]
@@ -51,7 +67,7 @@ export function donanim(p) { // hazır alınacak parçalar: [{ ad, olcu, adet }]
     else if (g.tip === 'kepenk') ekle('Kepenk ray takımı', `${Math.round(w)} × ${Math.round(h)} mm`);
     const q = g.kulp; if (q && q.model !== 'gizli' && !g.kulpsuz && q.model !== 'oyuk') ekle(`Kulp, ${KULP[q.model].ad.toLocaleLowerCase('tr')}${KULP_RENK[q.renk] ? ', ' + KULP_RENK[q.renk].toLocaleLowerCase('tr') : ''}`, `${q.boy} mm`, q.adet || 1);
   }
-  for (const s of k.parcalar) if (s.m === 'metal' && s.ad !== 'kulp' && s.ad !== 'yiv') ekle(s.ad.startsWith('Ray') ? `Sürgü rayı (${s.ad.slice(5)})` : s.ad === 'Ayak' ? 'Metal ayak' : s.ad, `${Math.round(Math.max(...s.b))} mm`);
+  for (const s of k.parcalar) if (s.m === 'metal' && !s.parcasi && s.ad !== 'kulp' && s.ad !== 'yiv') ekle(s.ad.startsWith('Ray') ? `Sürgü rayı (${s.ad.slice(5)})` : s.ad === 'Ayak' ? 'Metal ayak' : s.ad, `${Math.round(Math.max(...s.b))} mm`);
   if (p.moduller?.length > 1) ekle('Modül birleştirme vidası, takım', '', p.moduller.length - 1);
   return [...L.values()];
 }
