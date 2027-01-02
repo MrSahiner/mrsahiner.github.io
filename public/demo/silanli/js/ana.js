@@ -1,5 +1,5 @@
 // Ana sayfa: açılıştaki küçük araç, oda rengi, örnek mobilyalar ve iş fotoğrafları
-import { ORNEKLER, TIPLER, fiyat, tl } from './mobilya.js';
+import { ORNEKLER, yeniOrnek, TIPLER, fiyat, tl } from './mobilya.js';
 import { onResim } from './resim.js';
 
 const $ = s => document.querySelector(s);
@@ -41,7 +41,7 @@ export function anaKur(ac) {
 
   const liste = $('#ornek-liste'), urun = t => { const p = ORNEKLER[t]; return `<a class="urun" style="--w:${p.g / 10}" href="#tasarla" data-tip="${t}">${onResim(p)}<b>${TIPLER[t].ad}</b><span></span></a>`; };
   liste.innerHTML = urun('kitaplik') + urun('dolap') + INSAN + urun('konsol') + urun('tv') + urun('masa');
-  liste.onclick = e => { const a = e.target.closest('[data-tip]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); ac(ORNEKLER[a.dataset.tip]); };
+  liste.onclick = e => { const a = e.target.closest('[data-tip]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); ac(yeniOrnek(a.dataset.tip)); };
 
   // Fotoğraflar bir kez netleşerek gelir
   const goz = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { e.target.classList.add('geldi'); goz.unobserve(e.target); } }), { rootMargin: '0px 0px -18% 0px' });

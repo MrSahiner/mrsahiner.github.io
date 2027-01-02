@@ -17,6 +17,12 @@ export function odaModel({ p, acik = 0, isik = true }) {
   return kok;
 }
 
+// Renk değişince model yeniden kurulur; yeri, açısı ve ölçeği aynı kalır, eskisi bırakılır
+export function renkYenile(eski, t) {
+  const yeni = odaModel(t), ana = eski.parent; for (const a of ['position', 'rotation', 'scale']) yeni[a].copy(eski[a]);
+  eski.userData.birak(); ana?.add(yeni); return yeni;
+}
+
 export function ciziciKur(canvas) {
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); r.setClearColor(0, 0); r.localClippingEnabled = true;
   r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; return r;

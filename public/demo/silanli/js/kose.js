@@ -4,6 +4,7 @@
 // Parça ölçüsü ve yeri kolun kendi eksenindedir; kesim, bant ve CNC bu yüzden düz dolaptakiyle aynıdır. Parça ve grup kolunu taşır: kol 1, 2 ya da 0 (köşe birimi).
 // İkinci kolun sütun kimlikleri 50'den başlar: kulp, kablo ve seçim anahtarları iki kolda çakışmaz. Yükseklik, renk, kapak, kulp ve ayak ortaktır.
 import { MALZEME } from './ayar.js';
+import { tekerKoy, ayakBoyu } from './teker.js';
 import { T, TIPLER, kutu, kur, malz, kabarti, arkalikEn, cm } from './mobilya.js';
 import { LIM, yerler, kolBoy, kolDer, duzelt, kolonEn, kolonSil } from './dolap.js';
 
@@ -85,7 +86,7 @@ function lBirim(p) {
   for (let i = 0; i < n2; i++) koy('Köşe arkalık', 8, IH, w2 / n2, X - 6, oy, a + 10 + w2 / n2 * (i + 0.5), { m: 'arka', damar: w2 / n2 > e ? 'z' : 'y' });
   if (p.ayak === 'baza') {
     const f1 = a + d1 - 40, f2 = X - d2 + 40; koy('Köşe bazası', f2 - T / 2 - x0, 70, T, (x0 + f2 - T / 2) / 2, 35, f1, { damar: 'x' }); koy('Köşe bazası', T, 70, on - f1 + T / 2, f2, 35, (f1 - T / 2 + on) / 2, { damar: 'z' }); koy('Köşe bazası', w1, 70, T, (x0 + X) / 2, 35, a + 30, { damar: 'x' });
-  } else for (const [x, z] of [[X - 55, a + 55], [X - d2 + 55, a + d1 - 55]]) koy('Ayak', p.ayak === 'metal' ? 22 : 44, ay, p.ayak === 'metal' ? 22 : 44, x, ay / 2, z, { m: p.ayak === 'metal' ? 'metal' : 'govde', masif: true });
+  } else for (const [x, z] of [[X - 55, a + 55], [X - d2 + 55, a + d1 - 55]]) p.ayak === 'tekerlek' ? tekerKoy(l, s * x, z) : koy('Ayak', p.ayak === 'metal' ? 22 : 44, ay, p.ayak === 'metal' ? 22 : 44, x, ay / 2, z, { m: p.ayak === 'metal' ? 'metal' : 'govde', masif: true });
   return { parcalar: l, gruplar: {}, hucreler: [], yuz: [], led: [], delikler: [], iki, H, ay };
 }
 const rafEnCok = IH => Math.max(0, Math.floor((IH - KOSE.rafAra) / (KOSE.rafAra + T)));
@@ -209,7 +210,7 @@ export function koseDuzelt(p, tut) {
 // Köşe yapar: birinci kol aynen kalır, ikinci kol köşeye en uzak sütunun düzenini alır
 export function koseYap(p, yon) {
   if (!KOSE_TIP.includes(p.tip) || !p.kolon) return 'Köşe yalnız gardırop ve kitaplıkta yapılır.';
-  const ornek = structuredClone(sonKolon(p.kolon, yon === 'sag' ? 'sol' : 'sag')), g = p.tip === 'dolap' ? 1000 : 900, n = 2, ay = p.ayak === 'baza' ? 70 : 150; for (const a of ['sabit', 'kablo', 'd']) delete ornek[a];
+  const ornek = structuredClone(sonKolon(p.kolon, yon === 'sag' ? 'sol' : 'sag')), g = p.tip === 'dolap' ? 1000 : 900, n = 2, ay = ayakBoyu(p.ayak); for (const a of ['sabit', 'kablo', 'd']) delete ornek[a];
   p.kosede = { yon, tur: p.tip === 'kitaplik' ? 'lraf' : 'kor', g, d: p.d, dolgu: KOSE.ilkDolgu, agiz: KOSE.ilkAgiz, raf: Math.max(1, Math.round((p.y - ay - 2 * T) / KOSE.rafHedef) - 1), kolon: [...Array(n).keys()].map(i => ({ ...structuredClone(ornek), id: KOL2 + i, w: (g - (n + 1) * T) / n })) };
   koseDuzelt(p); yeterliYap(p, true); return '';
 }

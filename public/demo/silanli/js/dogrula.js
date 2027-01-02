@@ -9,12 +9,14 @@ import { AYAK_MODEL, AYAK_SINIR, KESIT } from './ayak.js';
 import { KULP, KULP_RENK } from './kulp.js';
 import { MOTIF, FONT, DESEN_RENK, DESEN_SINIR, YUZEY, yeniKimlik } from './desen.js';
 import { temizDuvar, duvarli } from './duvar.js';
+import { kesonOlur, kesonSuz } from './keson.js';
+import { TABLA } from './teker.js';
 import { LIM, SECENEK, bolumler, sayili, uygunSayi, duzelt } from './dolap.js';
 import { KOSE, KOSE_TIP, KOL2 } from './kose.js';
 
 const say = (v, a, b, y) => Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : y, sec = (v, o, y) => typeof v === 'string' && Object.hasOwn(o, v) ? v : y, nesne = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
 const bos = o => Object.fromEntries(Object.entries(o).filter(q => q[1] !== undefined)), hepsi = Number.MAX_SAFE_INTEGER;
-const AYAK = { baza: 1, metal: 1, ahsap: 1 }, MASA_AYAK = { dort: 1, metal: 1, capraz: 1 };
+const AYAK = { baza: 1, metal: 1, ahsap: 1, tekerlek: 1 }, MASA_AYAK = { dort: 1, metal: 1, capraz: 1 };
 const kulp = a => bos({ model: sec(a.model, KULP), renk: sec(a.renk, KULP_RENK), boy: say(a.boy, 10, 1200), yon: a.yon === 'x' || a.yon === 'y' ? a.yon : undefined, kenar: say(a.kenar, 5, 1200), u: say(a.u, 0, 1), v: say(a.v, 0, 1), adet: a.adet === 2 ? 2 : undefined });
 function desen(a) {
   a = nesne(a); if (!['yazi', 'motif', 'cizim'].includes(a.tur)) return null; const S = DESEN_SINIR, t = nesne(a.tekrar); let n = 0;
@@ -63,6 +65,9 @@ export function temizTasarim(ham) {
     if (!masa) { Object.assign(s, bos({ kapakMalzeme: sec(t.kapakMalzeme, MALZEME, t.malzeme), kapak: sec(t.kapak, KAPAKLAR, 'duz'), cekmeceYuzey: sec(t.cekmeceYuzey, CNC_KAPAK), kulp: sec(t.kulp, KULP, 'siyah'), ayak: sec(t.ayak, AYAK, 'baza'), acilim: sec(t.acilim, ACILIM) }));
       const ka = nesne(t.kulpAyar), ko = Object.entries(nesne(t.kulpOzel)).filter(q => /^[\w:-]{2,12}$/.test(q[0]) && q[0] !== '__proto__').slice(0, 200);
       if (Object.keys(ka).length) s.kulpAyar = { kapak: kulp(nesne(ka.kapak)), cekmece: kulp(nesne(ka.cekmece)) }; if (ko.length) s.kulpOzel = Object.fromEntries(ko.map(([k, a]) => [k, kulp(nesne(a))])); }
+    if (s.ayak === 'tekerlek' && (t.tip === 'calisma' || kasa && t.kolon === undefined)) s.ayak = 'baza'; // çalışma masasının yanları zemine basar; sıra sayılı eski modelde tekerlek yoktur
+    if ((t.tip === 'masa' || t.tip === 'calisma') && Number.isInteger(t.tabla) && Object.hasOwn(TABLA, t.tabla) && !(t.tip === 'calisma' && t.tabla === 18)) s.tabla = t.tabla;
+    const ks = kesonOlur(t) && kesonSuz(t.keson); if (ks) s.keson = ks;
     if (kasa) {
       const O = ORNEKLER[t.tip]; for (const a of ['g', 'y', 'd']) s[a] = Math.round(say(t[a], ...kasa[a], O[a]));
       if (masa) Object.assign(s, { masaAyak: sec(t.masaAyak, MASA_AYAK, 'dort'), kose: say(t.kose, 0, 400, 60) });

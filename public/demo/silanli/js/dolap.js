@@ -3,6 +3,7 @@
 // bol alttan üste sıralıdır. Kapak a..b bölümlerini birlikte örter. h ve d yoksa dolabın ölçüsü geçerlidir.
 import { FIYAT, KABLO } from './ayar.js';
 import { T, TIPLER, kutu, rafParca, arkalikEn, cephe, surguKapak, kabarti, oranlar, acilimUygun } from './mobilya.js';
+import { ayakBoyu, tekerKoy, frenle, tablaAciklik } from './teker.js';
 import { KOSE, koseDuzelt, koseNotlari, kolP } from './kose.js';
 
 export const LIM = { w: [200, 1230], bolum: 120, raf: 120, cekmece: 100, kolon: 8, kolonH: 350, kolonD: 200, bol: 10 };
@@ -30,13 +31,14 @@ const TURUN = { vestiyer: ['bos', 'raf', 'cekmece', 'ceket', 'elbise', 'ayakkabi
 export const bolumler = tip => TURUN[tip] || Object.entries(BOLUM).filter(([k, b]) => tip === 'dolap' ? !['raf', 'cekmece'].includes(k) : !b.gar).map(q => q[0]);
 // Diz boşluğu (yalnız çalışma masası): sütunda alt tabla, arkalık, raf, kapak ve bölüm olmaz
 export const DIZ = { en: 580, boy: 620 }; // varsayım: rahat oturmak için en küçük geçiş (mm)
-export const dizNet = p => p.y - T; // zeminden tablanın altına
+export const tablaKal = p => p.tip === 'calisma' && p.tabla || T; // üst tablanın kalınlığı; yalnız çalışma masasında seçilir
+export const dizNet = p => p.y - tablaKal(p); // zeminden tablanın altına
 export const sayili = t => ['raf', 'cekmece', 'ayakkabi'].includes(BOLUM[t].ic); // raf veya çekmece sayısı seçilen bölüm
 const rafli = t => ['raf', 'ayakkabi'].includes(BOLUM[t].ic);
-const ayakBoy = p => p.ayak === 'baza' ? 70 : 150, top = l => l.reduce((a, b) => a + b, 0), sik = (v, a, b) => Math.min(b, Math.max(a, v)), sm = v => (v / 10).toLocaleString('tr-TR', { maximumFractionDigits: 1 });
-export const kolBoy = (p, k) => k.h || p.y, kolDer = (p, k) => k.d || p.d, icBoy = (p, k) => kolBoy(p, k) - ayakBoy(p) - 2 * T;
+const ayakBoy = p => ayakBoyu(p.ayak), top = l => l.reduce((a, b) => a + b, 0), sik = (v, a, b) => Math.min(b, Math.max(a, v)), sm = v => (v / 10).toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+export const kolBoy = (p, k) => k.h || p.y, kolDer = (p, k) => k.d || p.d, icBoy = (p, k) => kolBoy(p, k) - ayakBoy(p) - T - tablaKal(p);
 export const enAz = b => b.t === 'ayakkabi' ? Math.max(LIM.bolum, b.n * 150) : BOLUM[b.t].ic === 'raf' ? (b.n + 1) * LIM.raf + b.n * T : BOLUM[b.t].ic === 'cekmece' ? Math.max(LIM.bolum, b.n * (LIM.cekmece + 3) + 1) : LIM.bolum;
-const kolEnAz = (p, k) => ayakBoy(p) + 2 * T + top(k.bol.map(enAz)) + (k.bol.length - 1) * T;
+const kolEnAz = (p, k) => ayakBoy(p) + T + tablaKal(p) + top(k.bol.map(enAz)) + (k.bol.length - 1) * T;
 export const uygunSayi = (t, h) => { const B = BOLUM[t], n = Math.round(h / B.hedef) - (B.ic === 'raf' ? 1 : 0), m = B.ic === 'raf' ? Math.floor((h - LIM.raf) / (LIM.raf + T)) : Math.floor((h - 1) / (B.ic === 'ayakkabi' ? 150 : LIM.cekmece + 3)); return sik(n, 1, Math.max(1, Math.min(8, m))); };
 const yeniId = l => { const s = new Set(l.map(q => q.id)); let i = 0; while (s.has(i)) i++; return i; };
 
@@ -116,17 +118,17 @@ export function dolapKur(p) {
   const oz = i => `${Y[i].h}|${Y[i].d}`, govde = []; for (let c = 0; c < n; c++) c && oz(c) === oz(c - 1) ? govde.at(-1).b = c : govde.push({ a: c, b: c }); // aynı boy ve derinlikteki sütunlar tek gövdedir
   const yaz = (z, f) => { const l = [], g = {}; f(l, g); for (const q of l) { q.p = [q.p[0], q.p[1], q.p[2] + z]; s.push(q); } for (const [k, v] of Object.entries(g)) { grupKaydir(v, z); gruplar[k] = v; } };
   const panel = (ad, i, h, d, alt = ay) => s.push(kutu(ad, T, h - alt, d, dik(i), alt + (h - alt) / 2, (d - D) / 2));
-  const masaT = p.tip === 'calisma', ust = masaT ? T : 0; // çalışma masasında yanlar tek parça tablanın altında biter
+  const masaT = p.tip === 'calisma', tk = tablaKal(p), ust = masaT ? tk : 0; // çalışma masasında yanlar tek parça tablanın altında biter
   if (masaT) { // diz boşluğunun uçtaki yanı zemine iner
     govde.length = 0; for (let c = 0; c < n; c++) if (!K[c].diz) c && !K[c - 1].diz && oz(c) === oz(c - 1) ? govde.at(-1).b = c : govde.push({ a: c, b: c });
-    s.push(kutu('Üst tabla', W, T, D, 0, p.y - T / 2, 0, { damar: 'x' }));
+    s.push(kutu('Üst tabla', W, tk, D, 0, p.y - tk / 2, 0, { damar: 'x', ...(tk === 36 && { kat: 2 }) }));
   }
   panel('Yan panel', 0, Y[0].h - ust, Y[0].d, K[0].diz ? 0 : ay); panel('Yan panel', n, Y[n - 1].h - ust, Y[n - 1].d, K[n - 1].diz ? 0 : ay);
-  if (masaT) for (let i = 1; i < n; i++) { const q = K[i - 1].diz ? Y[i] : K[i].diz ? Y[i - 1] : null, yeni = govde.some((g, j) => j && g.a === i && govde[j - 1].b === i - 1); if (q || yeni) panel('Ara yan panel', i, p.y - T, q ? q.d : Math.max(Y[i].d, Y[i - 1].d)); }
+  if (masaT) for (let i = 1; i < n; i++) { const q = K[i - 1].diz ? Y[i] : K[i].diz ? Y[i - 1] : null, yeni = govde.some((g, j) => j && g.a === i && govde[j - 1].b === i - 1); if (q || yeni) panel('Ara yan panel', i, p.y - tk, q ? q.d : Math.max(Y[i].d, Y[i - 1].d)); }
   else for (const { a } of govde.slice(1)) panel('Ara yan panel', a, Math.max(Y[a].h, Y[a - 1].h), Math.max(Y[a].d, Y[a - 1].d));
-  K.forEach((k, c) => { if (k.diz) hucreler.push({ k: `${k.id}-${k.bol[0].id}`, c, i: 0, x: Y[c].x, y: (p.y - T) / 2, w: k.w, h: p.y - T, tur: 0, d: D, z: 0, diz: true }); });
+  K.forEach((k, c) => { if (k.diz) hucreler.push({ k: `${k.id}-${k.bol[0].id}`, c, i: 0, x: Y[c].x, y: (p.y - tk) / 2, w: k.w, h: p.y - tk, tur: 0, d: D, z: 0, diz: true }); });
   for (const { a, b } of govde) yaz((Y[a].d - D) / 2, (s, gruplar) => {
-    const d = Y[a].d, H = Y[a].h, x0 = dik(a) + T / 2, x1 = dik(b + 1) - T / 2, iw = x1 - x0, ox = (x0 + x1) / 2, IH = H - ay - 2 * T, oy = ay + (H - ay) / 2;
+    const d = Y[a].d, H = Y[a].h, x0 = dik(a) + T / 2, x1 = dik(b + 1) - T / 2, iw = x1 - x0, ox = (x0 + x1) / 2, IH = H - ay - T - tk, oy = ay + (H - ay + T - tk) / 2;
     if (!masaT) s.push(kutu('Üst tabla', iw, T, d, ox, H - T / 2, 0, { damar: 'x' }));
     s.push(kutu('Alt tabla', iw, T, d, ox, ay + T / 2, 0, { damar: 'x' }));
     for (let u = a; u <= b; u++) { // arkalıksız sütun arkalığı böler; yan yana arkalıklı sütunlar tek arkalıktır
@@ -164,19 +166,20 @@ export function dolapKur(p) {
     }
     for (const z of ray) { const [u, v] = surguYer(z); surguKapak(s, gruplar, { k: `${K[z.a].id}-${K[z.a].bol[z.q.a].id}`, x: (u + v) / 2, y: z.y, cw: v - u, h: z.h, D: d, p: kapakP(p, z.q) }); }
     if (ray.length) for (let c = a + 1; c <= b; c++) { // sürgünün örtmediği yerde dikmenin önü doldurulur
-      const ort = ray.filter(z => z.a < c && c <= z.b).sort((u, v) => u.y - v.y); let y = ay + T; for (const z of [...ort, { y: H - T, h: 0 }]) { if (z.y - y > 20) s.push(kutu('Ön dikme', T, z.y - y, 42, dik(c), (y + z.y) / 2, d / 2 - 41)); y = z.y + z.h; }
+      const ort = ray.filter(z => z.a < c && c <= z.b).sort((u, v) => u.y - v.y); let y = ay + T; for (const z of [...ort, { y: H - tk, h: 0 }]) { if (z.y - y > 20) s.push(kutu('Ön dikme', T, z.y - y, 42, dik(c), (y + z.y) / 2, d / 2 - 41)); y = z.y + z.h; }
     }
     if (kor) { const u = Math.max(x0, sagda ? xb : ks.der - W / 2 - KOSE.bindirme), v = Math.min(x1, sagda ? W / 2 - ks.der + KOSE.bindirme : xb); if (v - u > 5) s.push(kutu('Köşe dolgusu', v - u, IH, T, (u + v) / 2, oy, d / 2 - 9, { m: 'kapak' })); }
     if (p.ayak === 'baza') for (const z of [d / 2 - 40, -d / 2 + 30]) s.push(kutu('Baza', iw + 2 * T - 40, 70, T, ox, 35, z, { damar: 'x' }));
   });
-  if (p.ayak !== 'baza') { // gövde birleşimlerinde tek ayak ortaktır
+  if (p.ayak !== 'baza') { const teker = p.ayak === 'tekerlek'; // gövde birleşimlerinde tek ayak ortaktır
     const metal = p.ayak === 'metal', k = metal ? 22 : 44, xs = new Map(), ekle = (x, d) => xs.set(x, Math.min(d, xs.get(x) ?? 1e9));
     if (masaT) for (const { a, b } of govde) { // ayaklar ve kuşak yalnız dolaplı kısmın altında
       const sol = a ? dik(a) : -W / 2 + 70, sag = b < n - 1 ? dik(b + 1) : W / 2 - 70; ekle(sol, Y[a].d); ekle(sag, Y[a].d);
       if (metal) for (const z of [-D / 2 + 55, -D / 2 + Y[a].d - 55]) s.push(kutu('Kuşak', sag - sol, 20, 20, (sol + sag) / 2, ay - 10, z, { m: 'metal', damar: 'x' }));
     }
     else { ekle(-W / 2 + 70, Y[0].d); for (const { a, b } of govde) { if (a) ekle(dik(a), Math.min(Y[a].d, Y[a - 1].d)); if (dik(b + 1) - dik(a) + T > 1700) ekle((dik(a) + dik(b + 1)) / 2, Y[a].d); } ekle(W / 2 - 70, Y[n - 1].d); }
-    for (const [x, d] of xs) for (const z of [-D / 2 + 55, -D / 2 + d - 55]) s.push(kutu('Ayak', k, ay, k, x, ay / 2, z, { m: metal ? 'metal' : 'govde', masif: true }));
+    for (const [x, d] of xs) for (const z of [-D / 2 + 55, -D / 2 + d - 55]) teker ? tekerKoy(s, x, z) : s.push(kutu('Ayak', k, ay, k, x, ay / 2, z, { m: metal ? 'metal' : 'govde', masif: true }));
+    if (teker) frenle(s);
     if (metal && !masaT) { const d = Math.min(...Y.map(q => q.d)); for (const z of [-D / 2 + 55, -D / 2 + d - 55]) s.push(kutu('Kuşak', W - 140, 20, 20, 0, ay - 10, z, { m: 'metal', damar: 'x' })); }
   }
   if (ks?.cita >= 5) { const c = sagda ? n - 1 : 0, q = Y[c]; s.push(kutu('Köşe dolgusu', ks.cita, q.h - ay, T, (sagda ? 1 : -1) * (W + ks.cita) / 2, ay + (q.h - ay) / 2, q.d - D / 2 - 9, { m: 'kapak' })); } // iki kolun arasını kapatan çıta
@@ -193,7 +196,7 @@ export function bolumUyari(p, k, b) {
   if (k.diz) {
     if (k.w < DIZ.en - 0.5) c.push(`Diz boşluğu ${sm(k.w)} cm; rahat oturmak için en az ${sm(DIZ.en)} cm genişlik önerilir.`);
     if (dizNet(p) < DIZ.boy - 0.5) c.push(`Diz boşluğunun yüksekliği ${sm(dizNet(p))} cm; en az ${sm(DIZ.boy)} cm önerilir.`);
-    if (k.w > 1000) c.push(`Diz boşluğu ${sm(k.w)} cm; bu açıklıkta tabla ağır yükte ortadan sarkabilir.`); // varsayım: 18 mm tabla
+    if (k.w > tablaAciklik(tablaKal(p))) c.push(`Diz boşluğu ${sm(k.w)} cm; bu açıklıkta tabla ağır yükte ortadan sarkabilir.${tablaKal(p) < 30 ? ' Tablayı 30 ya da 36 mm seçebilirsiniz.' : ''}`);
     return c;
   }
   const en = gerekli(b), ne = b.t === 'pantolon' && secenek(b) === 'boy' ? 'Boydan asılan pantolon' : B.ad;
@@ -336,6 +339,12 @@ function ekleriTasi(ham, p, kapakli, geldi, not) {
 // --- Hazır iç düzenler: [ad, sütunlar]. Sütun: [en payı, [[bölüm, boy, sayı]...] alttan üste, kapaklar [[a, b]...], boy ve derinlik oranı] ---
 const C = (w, bol, kapak = [], o = {}) => ({ w, bol, kapak, ...o }), Z = w => C(w, [['bos', 600]], [], { diz: 1 }); // Z: diz boşluğu
 export const DUZEN = {
+  keson: {
+    uc: ['Üç çekmeceli', [C(1, [['cekmece', 440, 3]])]],
+    iki: ['İki çekmeceli', [C(1, [['cekmece', 440, 2]])]],
+    goz: ['Çekmece ve açık göz', [C(1, [['cekmece', 260, 2], ['bos', 160]])]],
+    kapak: ['Kapaklı', [C(1, [['bos', 280], ['cekmece', 140, 1]], [[0, 0]])]],
+  },
   dolap: {
     tek: ['Tek kişilik', [C(1, [['camasir', 560, 3], ['ceket', 1180], ['valiz', 420]], [[0, 1], [2, 2]]), C(1, [['elbise', 1760], ['valiz', 420]], [[0, 0], [1, 1]])]],
     cift: ['Çift kişilik', [C(1, [['elbise', 1760], ['valiz', 420]], [[0, 0], [1, 1]]), C(1, [['camasir', 560, 3], ['ceket', 1180], ['valiz', 420]], [[0, 1], [2, 2]]), C(1, [['camasir', 560, 3], ['ceket', 1180], ['valiz', 420]], [[0, 1], [2, 2]]), C(1, [['elbise', 1760], ['valiz', 420]], [[0, 0], [1, 1]])]],

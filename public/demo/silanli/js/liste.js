@@ -42,7 +42,7 @@ export function birlestir(eski, gelen) {
 }
 
 // --- İki tasarımın karşılaştırması: [{ ad, a, b, fark }] ---
-const AYAKLAR = { baza: 'Baza', metal: 'Metal ayak', ahsap: 'Ahşap ayak' }, MASA_AYAKLARI = { dort: 'Dört ayak', metal: 'Metal çerçeve', capraz: 'Çapraz ayak' };
+const AYAKLAR = { baza: 'Baza', metal: 'Metal ayak', ahsap: 'Ahşap ayak', tekerlek: 'Tekerlekli' }, MASA_AYAKLARI = { dort: 'Dört ayak', metal: 'Metal çerçeve', capraz: 'Çapraz ayak' };
 const tekil = l => [...new Set(l)].join(', ');
 export function ozellikler(p) {
   const g = Object.values(kur(p).gruplar), masa = p.tip === 'masa' || p.tip === 'smasa', cekmece = g.filter(q => q.tip === 'cekmece').length, kapak = g.length - cekmece;
@@ -58,7 +58,7 @@ export function ozellikler(p) {
     ['Kapak', kapak ? KAPAKLAR[p.kapak] || KAPAKLAR.duz : '—'],
     ['Kulp', masa ? '—' : kulplar()],
     ['Ayak / baza', p.tip === 'masa' ? MASA_AYAKLARI[p.masaAyak] : p.tip === 'smasa' ? `${p.ayaklar.length} ayak, ${AYAK_MODEL[p.ayakBicim]?.ad.toLocaleLowerCase('tr') || 'özel biçim'}` : AYAKLAR[p.ayak] || AYAKLAR.baza],
-    ['Sütun / modül', bolme],
+    ...(p.keson ? [['Keson', 'Tekerlekli']] : []), ['Sütun / modül', bolme],
     ['Çekmece sayısı', String(cekmece)],
     ['Kapak sayısı', String(kapak)],
     ['Fiyat', tl(fiyat(p).toplam)],

@@ -18,6 +18,7 @@ export function sinirla(q, serbest) { // ölçüleri kurallara uydurur, değişt
 const yaz = (q, alan, v) => { if ((alan === 'mentese' || alan === 'ray') && v === 'standart' || alan === 'isik' && v === 'sicak') delete q[alan]; else q[alan] = v; };
 export function hazirSecim(q, alan, v) {
   if (alan === 'ayak' && q.kolon) return ayakKoy(q, v);
+  if (alan === 'tabla') { if (q.tip === 'calisma' && +v === 18) delete q.tabla; else q.tabla = +v; return; } // 18 mm çalışma masasının varsayılanıdır, saklanmaz
   if (alan === 'kulp') kulpSec(q, v); else if (alan === 'kenarBicim') kenarSec(q, v); else yaz(q, alan, v);
 }
 // boyYenile: serbest dolapta ayak değişince yere basan modülün boyunu kurallara uydurur

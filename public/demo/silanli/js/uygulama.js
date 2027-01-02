@@ -1,11 +1,14 @@
 // Sayfa geçişleri, karşılaştırma sürgüsü, galeri, sipariş ve takip
-import { FIRMA, MALZEME, DURUMLAR, tarifeUygula } from './ayar.js';
+import { FIRMA, MALZEME, MALZEME_GRUP, DURUMLAR, tarifeUygula } from './ayar.js';
+import { NUMUNE_SINIR, TESLIM, tasarimRenkleri } from './guven.js';
+import { anaYorumlar, yorumBolumu } from './yorum.js';
 import * as M from './mobilya.js';
 import { SAYFALAR } from './sayfalar.js';
 import { kur, tipAdi, fiyat, tl, olcu, sureHafta, ekSecim } from './mobilya.js';
 import { kenarVar, kenarYazi } from './tabla-kenar.js';
 import { ISLER } from './isler.js';
-import { ekIsler, siparisEkle, siparisBul, kesinCevap, taslakOku, sepet, sepetYaz, sepeteEkle, teklifler, teklifEkle } from './depo.js';
+import { sigarMi, sigarSatirlari } from './sigar.js';
+import { sigarOku, ekIsler, siparisEkle, siparisBul, kesinCevap, taslakOku, sepet, sepetYaz, sepeteEkle, teklifler, teklifEkle } from './depo.js';
 import { kodla, kodCoz, temizTasarim } from './dogrula.js';
 import { gorunus } from './cizim.js';
 import { onResim } from './resim.js';
@@ -129,7 +132,7 @@ export function siparisAc(girdi, kaydedilince) {
   const ozet = () => `<ul class="ozet-liste">${liste.map(q => `<li><b>${kalemBaslik(q.tasarim)}</b><span>${malzemeAdi(q.tasarim)}, ${q.adet} adet, ${tl(fiyat(q.tasarim).toplam * q.adet)}</span>${ekSecim(q.tasarim) ? `<span class="soluk kucuk">${ekSecim(q.tasarim)}</span>` : ''}${uyariHtml(q.tasarim)}</li>`).join('')}</ul>
   <span>Toplam</span><strong>${tl(toplamHesapla())}</strong><span class="soluk kucuk">Tahmini fiyat. Yerinde ölçüden sonra kesinleşir, onayınız olmadan üretim başlamaz. Tahmini teslim ${Math.max(...liste.map(q => sureHafta(q.tasarim)))} hafta.</span>`;
   let toplam = toplamHesapla();
-  const sinir = gunSinirlari();
+  const sinir = gunSinirlari(), ev = sigarOku();
   pencere(`<form novalidate>${plBas('Siparişi gönder')}
   <div class="ozet">${ozet()}</div>
   ${alanHtml('s-ad', 'Ad soyad', 'text', 'name')}${alanHtml('s-telefon', 'Cep telefonu', 'tel', 'tel')}
@@ -140,6 +143,7 @@ export function siparisAc(girdi, kaydedilince) {
   <div class="alan"><label for="s-saat">Saat aralığı</label><select id="s-saat" aria-describedby="s-saat-hata"><option value="">Saat seçin</option>${FIRMA.olcuSaat.map(s => `<option>${kac(s)}</option>`).join('')}</select><span class="hata" id="s-saat-hata"></span></div>
   <p class="soluk kucuk" id="s-randevu-not">Pazar günü ölçüye gelmiyoruz. Seçtiğiniz gün ve saat telefonla kesinleşir.</p></fieldset>
   <div class="alan"><label for="s-not">Ustaya not (isteğe bağlı)</label><textarea id="s-not" rows="2" maxlength="400"></textarea></div>
+  ${Object.keys(ev).length ? '<label class="onay"><input type="checkbox" id="s-sigar"><span>“Evime girer mi?” için yazdığım kapı, asansör ve merdiven ölçülerini de ekle (isteğe bağlı)</span></label>' : ''}
   ${onayHtml('s-onay', 'Aydınlatma metnini okudum.')}
   ${onayHtml('s-kosul', 'Ön bilgilendirme ve iptal koşullarını okudum, kabul ediyorum.', '#kosullar', 'Koşulları okuyun')}
   <button class="btn">Siparişi gönder</button><p class="hata" id="s-genel" role="alert"></p><p class="soluk kucuk">Demo: bilgiler hiçbir yere gönderilmez, yalnızca bu tarayıcıda durur.</p></form>`);
@@ -157,7 +161,7 @@ export function siparisAc(girdi, kaydedilince) {
       $('#s-genel').textContent = `Fiyat listesi güncellendi, yeni toplam ${tl(toplam)}. Kontrol edip yeniden gönderin.`; return;
     }
     const ilce = diger ? v('ilce-diger') : v('ilce');
-    const s = siparisEkle({ ad: v('ad'), telefon: v('telefon'), ilce, not: v('not') }, liste, { randevu: { gun: v('gun'), saat: v('saat') } });
+    const s = siparisEkle({ ad: v('ad'), telefon: v('telefon'), ilce, not: v('not') }, liste, { randevu: { gun: v('gun'), saat: v('saat') }, ...($('#s-sigar')?.checked && { sigar: sigarSatirlari(ev, liste.map(q => [`${tipAdi(q.tasarim)}, ${olcu(q.tasarim)}`, sigarMi(q.tasarim, ev)])) }) });
     if (!s) { $('#s-genel').textContent = `Sipariş kaydedilemedi. ${KAYIT_HATASI} Normal bir pencere açın veya tarayıcı ayarlarından bu sitenin veri saklamasına izin verip yeniden gönderin. Olmazsa siparişinizi telefonla verin.`; return; }
     const son4 = v('telefon').replace(/\D/g, '').slice(-4);
     kaydedilince?.();
@@ -222,7 +226,8 @@ addEventListener('storage', e => { // başka sekmede değişirse
   if (gor === 'sepet') sepetCiz(); else sepetSayisi();
   if (gor === 'isler' && e.key === 'sln-isler') islerCiz();
   // Müşteri mesaj yazarken görünüm yenilenmez
-  if (gor === 'takip' && e.key === 'sln-siparis' && $('#takip-sonuc h2') && !$('#kesin-mesaj-alan:not([hidden])')) takipAra();
+  if (gor === 'takip' && e.key === 'sln-siparis' && $('#takip-sonuc h2') && !$('#kesin-mesaj-alan:not([hidden])') && !$('#yorum-form')) takipAra();
+  if (gor === 'ana' && (e.key === null || e.key === 'sln-siparis')) anaYorumlar($('#yorumlar'));
 });
 
 // --- Paylaşım ---
@@ -274,6 +279,42 @@ function uzman(p) {
     $('h2', dl).focus(); $('.kapat-uzman', dl).onclick = () => dl.close();
   };
 }
+// --- Renk numunesi: seçilen levha renkleri, teklif isteği kaydıyla panele düşer ---
+function numune(p) {
+  let secili = [];
+  try { if (p) secili = tasarimRenkleri(p).slice(0, NUMUNE_SINIR); } catch (e) { console.error(e); }
+  const stil = m => m.doku ? `background-color:${m.doku.carpan || '#fff'};background-image:url(img/doku-${m.doku.ad}.webp)` : `background-color:${m.renk}`;
+  pencere(`<form novalidate>${plBas('Renk numunesi isteyin')}
+  <fieldset class="numune-renk" id="n-renk" tabindex="-1" aria-describedby="n-renk-hata"><legend>Renkler (en çok ${NUMUNE_SINIR})</legend><p class="kucuk soluk" id="n-adet" role="status"></p>
+  ${MALZEME_GRUP.map(([g, l]) => `<div role="group" aria-label="${g}"><b aria-hidden="true">${g}</b><div class="numune-liste">${l.map(([k, m]) => `<label><input type="checkbox" value="${k}" ${secili.includes(k) ? 'checked' : ''}><i style="${stil(m)}" aria-hidden="true"></i><span>${m.ad}</span></label>`).join('')}</div></div>`).join('')}
+  <span class="hata" id="n-renk-hata"></span></fieldset>
+  ${alanHtml('n-ad', 'Ad soyad', 'text', 'name')}${alanHtml('n-telefon', 'Cep telefonu', 'tel', 'tel')}
+  <div class="alan"><label for="n-ilce">İlçe</label><select id="n-ilce" aria-describedby="n-ilce-hata"><option value="">İlçe seçin</option>${FIRMA.bolge.map(i => `<option>${kac(i)}</option>`).join('')}<option value="diger">Başka ilçe</option></select><span class="hata" id="n-ilce-hata"></span></div>
+  <div class="alan" id="n-diger-alan" hidden><label for="n-ilce-diger">İlçenizin adı</label><input id="n-ilce-diger" autocomplete="address-level2" maxlength="60" aria-describedby="n-diger-not n-ilce-diger-hata"><span class="soluk kucuk" id="n-diger-not">${BASKA_ILCE}</span><span class="hata" id="n-ilce-diger-hata"></span></div>
+  <fieldset class="numune-teslim" id="n-teslim" tabindex="-1" aria-describedby="n-teslim-hata"><legend>Numuneyi nasıl alırsınız?</legend>${Object.entries(TESLIM).map(([k, a]) => `<label class="onay"><input type="radio" name="n-teslim" value="${k}"><span>${a}</span></label>`).join('')}<span class="hata" id="n-teslim-hata"></span></fieldset>
+  ${onayHtml('n-onay', 'Aydınlatma metnini okudum.')}
+  <button class="btn">Numune isteyin</button><p class="hata" id="n-genel" role="alert"></p><p class="soluk kucuk">Ekrandaki renk gerçeğinden farklı görünebilir. Demo: bilgiler hiçbir yere gönderilmez, yalnızca bu tarayıcıda durur.</p></form>`);
+  const kutular = $$('#n-renk input', dl), say = () => {
+    const n = kutular.filter(k => k.checked).length;
+    kutular.forEach(k => k.disabled = !k.checked && n >= NUMUNE_SINIR);
+    $('#n-adet').textContent = `${n} / ${NUMUNE_SINIR} renk seçildi.`;
+  };
+  $('#n-renk').onchange = say; say();
+  $('#n-ilce').onchange = e => { $('#n-diger-alan').hidden = e.target.value !== 'diger'; };
+  $('.kapat', dl).focus(); dl.scrollTop = 0;
+  $('form', dl).onsubmit = e => {
+    e.preventDefault();
+    const v = k => $('#n-' + k).value.trim(), diger = v('ilce') === 'diger', renkler = kutular.filter(k => k.checked).map(k => k.value), teslim = $('[name=n-teslim]:checked', dl)?.value;
+    if (!hataYaz({
+      'n-renk': !renkler.length && 'En az bir renk seçin.', 'n-ad': v('ad').length < 3 && 'Adınızı ve soyadınızı yazın.', 'n-telefon': !TELEFON.test(v('telefon').replace(/\D/g, '')) && 'Cep numaranızı 05XX XXX XX XX biçiminde yazın.',
+      'n-ilce': !v('ilce') && 'İlçenizi seçin.', 'n-ilce-diger': diger && !v('ilce-diger') && 'İlçenizin adını yazın.',
+      'n-teslim': !teslim && 'Numuneyi nasıl alacağınızı seçin.', 'n-onay': !$('#n-onay').checked && 'Aydınlatma metnini okuduğunuzu işaretleyin.' })) return;
+    if (!teklifEkle({ ad: v('ad'), telefon: v('telefon'), not: '', numune: { renkler, ilce: diger ? v('ilce-diger') : v('ilce'), teslim } })) { $('#n-genel').textContent = `Gönderilemedi. ${KAYIT_HATASI}`; return; }
+    pencere(`<div class="tamam"><h2 id="siparis-bas" tabindex="-1">Numune isteğiniz alındı</h2><p>${renkler.map(m => kac(MALZEME[m].ad)).join(', ')}</p><p>${teslim === 'olcu' ? 'Ölçüye gelmeden önce sizi arayacağız.' : 'Numuneler hazır olunca sizi arayacağız.'}</p><p class="soluk kucuk">Demo: bilgiler yalnızca bu tarayıcıda durur, atölye panelinde görebilirsiniz.</p><button type="button" class="btn kapat-numune">Kapat</button></div>`);
+    $('h2', dl).focus(); $('.kapat-numune', dl).onclick = () => dl.close();
+  };
+}
+document.addEventListener('click', e => { const a = e.target.closest?.('a[data-numune]'); if (a) { e.preventDefault(); numune(); } });
 // Paneldeki "Tasarımı aç": tasarım araçta geçmişe eklenerek açılır, eldeki taslak geri alınabilir
 addEventListener('sln-tasarim-ac', e => {
   const p = temizTasarim(e.detail); if (!p) return;
@@ -287,6 +328,7 @@ const ISLEMLER = {
   sepet: p => { const oldu = sepeteEkle(p); sepetSayisi(); return oldu; },
   paylas,
   uzman,
+  numune,
   kaydet: tasarimlarim.kaydet,
   liste: tasarimlarim.liste,
   yazdir: async p => { if (!await yazdir(p)) mesajAc('Yazdırma açılamadı', 'Bu ortamda yazdırma penceresi açılmadı. Sayfayı tarayıcınızda açıp yeniden deneyin ya da tarayıcı menüsündeki Yazdır seçeneğini kullanın.'); },
@@ -393,6 +435,7 @@ function takipCiz(s, son4) {
   ${r?.gun ? `<p>Seçtiğiniz ölçü randevusu: <b>${gunMetni(r.gun)}, ${kac(r.saat)}</b>.${s.durum < 1 ? ' Gün ve saat telefonla kesinleşir.' : ''}</p>` : ''}
   ${kesinHtml(s)}
   <ol class="durum">${DURUMLAR.map((d, i) => `<li class="${i < s.durum ? 'bitti' : i === s.durum ? 'simdi' : ''}"${i === s.durum ? ' aria-current="step"' : ''}>${d}</li>`).join('')}</ol>`;
+  yorumBolumu(kok, s, { alanHtml, onayHtml, hataYaz, kucult, kayitHatasi: KAYIT_HATASI });
   const onay = $('#kesin-onay'); if (!$('#kesin-degisiklik')) return;
   const alan = $('#kesin-mesaj-alan'), mesaj = $('#kesin-mesaj'), ac = $('#kesin-degisiklik');
   const gonder = (cevap, metin) => {
@@ -436,6 +479,7 @@ async function yonlendir() {
   const ilk = document.body.dataset.ilk || 'ana';
   let h = location.hash.slice(1) || ilk;
   if (h === 'icerik') { if (document.body.dataset.gor) return; h = ilk; }
+  const basla = { olcu: 'olcu', yaz: 'yaz' }[h]; if (basla) { h = 'tasarla'; history.replaceState(null, '', '#tasarla'); } // ana sayfadan ölçüyle ya da yazarak başlama
   const no = ++sira;
   $$('dialog[open]').forEach(d => d.close()); document.body.classList.remove('baski-var'); menu(false);
   if (h.startsWith('t=')) { // paylaşılan tasarım
@@ -456,7 +500,7 @@ async function yonlendir() {
     $$('[data-sayfa]').forEach(e => e.hidden = e.dataset.sayfa !== s);
     document.body.dataset.gor = s;
     if (BOLUM.includes(h)) $('#' + h).scrollIntoView(); else scrollTo(0, 0);
-    if (s === 'ana') anaFiyat();
+    if (s === 'ana') { anaFiyat(); anaYorumlar($('#yorumlar')); }
     if (s === 'isler') islerCiz();
     if (s === 'sepet') sepetCiz();
     if (s === 'panel') { const k = document.createElement('div'); $('#panel').replaceChildren(k); yonetimCiz(k); }
@@ -469,6 +513,7 @@ async function yonlendir() {
       if (no !== sira) return;
       const p = bekleyen; bekleyen = null;
       arac.goster($('#tasarim'), p, ISLEMLER, p ? (serbestTip(p) ? 'serbest' : 'hazir') : h === 'serbest' ? 'serbest' : undefined);
+      if (basla) arac.basla(basla);
       if (p && bekleyenNot) arac.bildir(bekleyenNot); bekleyenNot = null;
     } catch (e) { console.error(e); $('#tasarim').innerHTML = '<p class="kap yukleniyor">Tasarım aracı açılamadı. Bağlantınızı kontrol edip sayfayı yenileyin. Yine açılmazsa tarayıcınızda donanım hızlandırmayı açın ya da bizi arayın.</p>'; }
   }

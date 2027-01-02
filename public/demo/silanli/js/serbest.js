@@ -6,6 +6,7 @@ import { kur, fiyat, tl, cm, ACILIM, KAPAK_TEK, CAM_RAF_KURAL, donanimAdedi, cek
 import { serbestSecim, modulSecim, ayakYerlestir, ayakBicimSec } from './fark.js';
 import { yuzDugme, gecmisHtml } from './tasarim.js';
 import { kulpAyari } from './kulp.js';
+import { kesonHtml, kesonDegisti, kesonTikla } from './keson.js';
 import * as S from './serbest-model.js';
 import * as B from './birlesik.js';
 import * as K from './kenar.js';
@@ -24,6 +25,7 @@ const rafDugme = (k, ad, v) => `<button type="button" data-${k}="${v}"${k === 'c
 import { kabloHtml, kabloDegisti, kabloTikla, delikTutamak, delikSec } from './ekform.js';
 import { delikTasi, delikSayisi } from './ekler.js';
 import { ISIK } from './ayar.js';
+import { SASIRT_HTML } from './renk.js';
 
 export function serbestKur(svg, form, d) {
   let sec = null, bak = null, surukle = null, uyari = '', not = '', engel = '', detay = false, olcekIlk = null;
@@ -689,16 +691,17 @@ export function serbestKur(svg, form, d) {
       ${surgu('kv', 'Kavis derinliği', Math.round(Math.abs(q.h)), 0, yukari(K.kavisEnCok(p.kose, ks)))}${q.h ? `<p class="soluk kucuk">Yay boyu ${cm(Math.round(q.boy))} cm, yarıçapı ${cm(Math.round(q.R))} cm.</p>` : ''}` : k ? aciForm(sec.i) + surgu('r', 'Yuvarlaklık', koseR(sec.i), 0, yukari(Math.min(1000, K.koseEnCok(p.kose, sec.i)))) + '<div class="ikili2"><button class="btn bos" data-is="sil">Köşeyi sil</button><button class="btn bos" data-is="hepsine">Hepsine uygula</button></div>' : '<p class="soluk kucuk">Çizimde köşeleri sürükleyin ya da kenarın ölçüsüne dokunup değer yazın. Kavis vermek için kenara, yuvarlatmak veya silmek için köşeye dokunun. Kenardaki artı yeni köşe ekler.</p>'}
     <label class="onay"><input type="checkbox" id="f-simetri" ${p.simetri ? 'checked' : ''}><span>Sağ ve sol simetrik olsun</span></label></fieldset>
     <fieldset><legend>Ölçü</legend>${surgu('tg', 'Genişlik', p.g, S.SINIR.masaMin, S.SINIR.masaG)}${surgu('td', 'Derinlik', p.d, S.SINIR.masaMin, S.SINIR.masaD)}
-    <label class="onay"><input type="checkbox" id="f-oran" ${p.oran ? 'checked' : ''}><span>Genişlik ve derinlik birlikte, aynı oranda değişsin</span></label>${surgu('y', 'Yükseklik', p.y, 350, 1100)}${surgu('kalinlik', 'Tabla kalınlığı', p.kalinlik, 18, 60, 2)}<button type="button" class="metin olc-ac" data-rehber aria-haspopup="dialog">Nasıl ölçerim?</button></fieldset>
+    <label class="onay"><input type="checkbox" id="f-oran" ${p.oran ? 'checked' : ''}><span>Genişlik ve derinlik birlikte, aynı oranda değişsin</span></label>${surgu('y', 'Yükseklik', p.y, 350, 1100)}${surgu('kalinlik', 'Tabla kalınlığı', p.kalinlik, 18, 60, 2)}<div class="uclu" role="group" aria-label="Sık kullanılan tabla kalınlıkları">${dugme('kalinlik', [[18, '18 mm'], [30, '30 mm'], [36, '36 mm']], p.kalinlik)}</div><button type="button" class="metin olc-ac" data-rehber aria-haspopup="dialog">Nasıl ölçerim?</button> <button type="button" class="metin olc-ac" data-sigar aria-haspopup="dialog">Evime girer mi?</button></fieldset>
     ${tablaKenari(p)}</section>
     <section data-asama="2">
     ${a ? `<fieldset class="secim-kutu"><legend>Seçili ayak (${sec.i + 1}.)</legend><div class="ikili2"><button class="btn bos" data-is="sil">Ayağı sil</button></div></fieldset>` : ''}
     ${ayakC.galeri()}
     ${p.ayakOzel ? `<button class="btn bos kendi-ayak" data-ayak="ozel" aria-pressed="${p.ayakBicim === 'ozel'}">${p.ayakBicim === 'ozel' ? 'Kendi çizdiğiniz ayak seçili' : 'Kendi çizdiğim ayağa dön'}</button>` : ''}
     ${p.ayakBicim === 'ozel' ? ayakC.html() : p.ayakBicim === 'firkete' ? '' : '<button class="btn" data-is="ayaktasarla">Bu ayağı kendim tasarlayayım</button>'}
-    <div class="ikili2"><button class="btn bos" data-is="ayakekle">Ayak ekle</button><button class="btn bos" data-is="ayakoto">Ayakları yerleştir</button></div></section>
-    <section data-asama="3">${d.renk('Ahşap', 'malzeme')}
-    ${p.ayakBicim === 'firkete' ? '' : `<label class="onay"><input type="checkbox" id="f-ayakMetal" ${p.ayakMetal ? 'checked' : ''}><span>Ayaklar siyah metal olsun</span></label>`}</section>
+    <div class="ikili2"><button class="btn bos" data-is="ayakekle">Ayak ekle</button><button class="btn bos" data-is="ayakoto">Ayakları yerleştir</button></div>
+    ${kesonHtml(p, kur(p), 'skes')}</section>
+    <section data-asama="3">${SASIRT_HTML}${d.renk('Ahşap', 'malzeme')}
+    ${p.ayakBicim === 'firkete' ? '' : `<label class="onay"><input type="checkbox" id="f-ayakMetal" ${p.ayakMetal ? 'checked' : ''}><span>Ayaklar siyah metal olsun</span></label>`}<button type="button" class="btn bos" data-numune-sec aria-haspopup="dialog">Renk numunesi isteyin</button></section>
     <section data-asama="4">
     <div class="alan"><label for="f-yazi">CNC ile kazınacak yazı (isteğe bağlı)</label><input id="f-yazi" maxlength="60" value="${kac(d.yaziAl())}" placeholder="Örneğin bir isim veya tarih" autocomplete="off"></div>
     ${yuzDugme(false)}`;
@@ -710,7 +713,7 @@ export function serbestKur(svg, form, d) {
     const ic = `<div class="ic-doldur" role="group" aria-label="İçini doldur">${Object.entries(S.PARCA).map(([k, q]) => `<button type="button" class="btn bos" data-ic="${k}">${q.ad}</button>`).join('')}${m?.birlik ? '<button type="button" class="btn bos" data-ic="bos">Boş (rafsız, açık)</button>' : ''}</div>`, baslik = c ? `${c.length} modül seçili` : `Seçili ${m?.birlik ? 'kısım' : 'modül'} (${sec?.i + 1}.)`;
     const ortak = S.ortakYan({ ...p, tekPanel: true }).reduce((a, q) => a + (q.sol !== undefined) + (q.sag !== undefined), 0), fark = ortak && fiyat({ ...p, tekPanel: undefined }).toplam - fiyat({ ...p, tekPanel: true }).toplam;
     const yok = '<p class="soluk kucuk">Rafları ve bölmeleri değiştirmek için çizimde bir modüle dokunun.</p>';
-    return `<section data-asama="1"><button type="button" class="metin olc-ac" data-rehber aria-haspopup="dialog">Nasıl ölçerim?</button><fieldset><legend>Başlangıç düzeni</legend><div class="sekiller">${Object.entries(S.DOLAP_SEKIL).map(q => kucukResim(...q)).join('')}</div></fieldset>
+    return `<section data-asama="1"><button type="button" class="metin olc-ac" data-rehber aria-haspopup="dialog">Nasıl ölçerim?</button> <button type="button" class="metin olc-ac" data-sigar aria-haspopup="dialog">Evime girer mi?</button><fieldset><legend>Başlangıç düzeni</legend><div class="sekiller">${Object.entries(S.DOLAP_SEKIL).map(q => kucukResim(...q)).join('')}</div></fieldset>
     
     ${c ? `<fieldset class="secim-kutu"><legend>${baslik}</legend><p class="soluk kucuk">Birini sürükleyince hepsi birlikte taşınır. Tek modüle dönmek için birine dokunun.</p>${surgu('cd', 'Derinlik', c.at(-1).d, ...L.md)}<button class="btn bos" data-is="panelkaldir">Aradaki paneli kaldır</button><p class="soluk kucuk">Birbirine değen modüller tek gövde olur; L, T ve U biçimleri kurulur.</p></fieldset>` : ''}
     ${m ? `<fieldset class="secim-kutu"><legend>${m.birlik ? `Birleşik gövde, seçili kısım (${sec.i + 1}.)` : `Seçili modül (${sec.i + 1}.)`}</legend>
@@ -734,7 +737,7 @@ export function serbestKur(svg, form, d) {
       ${m.hucre.includes(1) ? `<div class="alan"><label for="f-acilim">Bu ${m.birlik ? 'kısmın' : 'modülün'} kapak açılışı</label><select id="f-acilim"><option value="">Genel açılışla aynı</option>${Object.entries(ACILIM).map(([k, a]) => `<option value="${k}" ${m.acilim === k ? 'selected' : ''}>${a}</option>`).join('')}</select></div>` : ''}${m.aski || S.bolmeler(p, m).some(b => b.h > 900) ? `<label class="onay"><input type="checkbox" id="f-aski" ${m.aski ? 'checked' : ''}><span>Boy bölmeye askı borusu konsun</span></label>` : ''}</fieldset>` : yok}
     ${p.moduller.some(m => m.hucre.includes(1)) ? d.secim('Kapak açılışı', 'acilim', ACILIM) : ''}${d.secim('Yere basan modüllerin ayağı', 'ayak', d.SEC.ayak)}</section>
     <section data-asama="3">${m || c ? `<fieldset class="secim-kutu"><legend>${m?.birlik ? 'Birleşik gövde, bütün kısımları' : baslik}</legend>${modulRenk(c ? 'Seçili modüllerin gövdesi' : m.birlik ? 'Gövdenin rengi' : 'Bu modülün gövdesi', 'malzeme', c ? ayni('malzeme') : m.malzeme)}${modulRenk(c ? 'Seçili modüllerin kapakları' : m.birlik ? 'Kapaklarının rengi' : 'Bu modülün kapakları', 'kapakMalzeme', c ? ayni('kapakMalzeme') : m.kapakMalzeme)}</fieldset>` : ''}
-    ${d.renk('Gövde', 'malzeme')}${d.renk('Kapak ve çekmece', 'kapakMalzeme')}</section>
+    ${SASIRT_HTML}${d.renk('Gövde', 'malzeme')}${d.renk('Kapak ve çekmece', 'kapakMalzeme')}<button type="button" class="btn bos" data-numune-sec aria-haspopup="dialog">Renk numunesi isteyin</button></section>
     <section data-asama="4">${d.secim('Kapak yüzeyi', 'kapak', d.SEC.kapak)}${m && m.hucre.includes(1) && (m.acilim || p.acilim) !== 'kepenk' ? modulRadyo(`Bu ${m.birlik ? 'kısmın' : 'modülün'} kapak yüzeyi`, 'kapakYuz', [['', 'Genel seçimle aynı'], ...Object.entries(KAPAK_TEK)], m.kapakYuz || '') : ''}${p.moduller.some(m => S.egik(m) && m.hucre.at(-1) === 1) ? '<p class="soluk kucuk">Eğimli kapaklar düz yapılır.</p>' : ''}${p.moduller.some(m => m.hucre.includes(2)) ? d.secim('Çekmece yüzeyi (CNC)', 'cekmeceYuzey', d.SEC.cnc, cekmeceYuzeyi(p)) : ''}${d.secim('Kulp', 'kulp', d.SEC.kulp, kulpAyari(p, 'kapak').model)}${donanimAdedi(kur(p)).mentese ? d.secim('Menteşe', 'mentese', d.SEC.mentese) : ''}${donanimAdedi(kur(p)).ray ? d.secim('Çekmece rayı', 'ray', d.SEC.ray) : ''}${yuzDugme(p.moduller.some(m => m.hucre.some(Boolean)), d.kulpOzet())}`;
   }
   const durumHtml = n => `${[uyari, ...n.hata].filter(Boolean).map(t => `<p class="not kotu">${t}</p>${t.includes('ayak tablanın dışına') ? '<button type="button" class="btn bos" data-is="ayakoto">Ayakları yerleştir</button>' : ''}`).join('')}${[not, ...n.bilgi].filter(Boolean).map(t => `<p class="not">${t}</p>`).join('')}`;
@@ -779,7 +782,7 @@ export function serbestKur(svg, form, d) {
     else if (id === 'yazi') { kayit('yazi'); d.yaziKisa(t.value); }
   });
   form.addEventListener('change', e => {
-    const t = e.target, id = t.id.slice(2), p = d.p; if (kabloDegisti(t, kur(p), islem)) return;
+    const t = e.target, id = t.id.slice(2), p = d.p; if (kesonDegisti(t, kur(p), islem) || kabloDegisti(t, kur(p), islem)) return;
     if (id === 'dik') { dik = t.checked; ciz(); return formCiz(); }
     if (t.name === 'f-tur') { kayit(); sec = null; gorus = null; aracSec(''); d.p = d.turOku(t.value) || (t.value === 'smasa' ? S.masaBasla('dik', { malzeme: p.malzeme }) : S.dolapBasla('daginik', { malzeme: p.malzeme })); d.duvarTasi(p, d.p); return d.hepsi(true); } // öbür türde son çizilen geri gelir
     if (t.type === 'range') { olcekIlk = null; if (id in ayakC.birim) S.ayaklariSigdir(p); d.yeniAdim(); return d.hepsi(); }
@@ -802,11 +805,11 @@ export function serbestKur(svg, form, d) {
   });
   form.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const p = d.p, is = b.dataset.is;
-    if (kabloTikla(b, kur(p), islem)) return;
+    if (kesonTikla(b, kur(p), islem) || kabloTikla(b, kur(p), islem)) return; if (b.dataset.kalinlik) return void islem(q => { q.kalinlik = +b.dataset.kalinlik; });
     if (b.dataset.yuzac) return d.yuzAc(b.dataset.yuzac);
     if (b.dataset.sigdir) return d.sigdir();
     if (b.id === 'f-geri' || b.id === 'f-ileri') { sec = null; uyari = not = ''; taslak = null; ayakC.birak(); b.id === 'f-geri' ? d.geri() : d.ileriAl(); }
-    else if (b.dataset.sekil) { kayit(); sec = null; gorus = null; aracSec(''); const o = masaMi() ? { malzeme: p.malzeme, y: p.y, kalinlik: p.kalinlik, ayakMetal: p.ayakMetal, yazi: '', oran: p.oran, ayakBicim: p.ayakBicim, ayakOzel: p.ayakOzel, desen: p.desen, ...(p.kenarBicim && { kenarBicim: p.kenarBicim, kenarOlcu: p.kenarOlcu, kenarDerin: p.kenarDerin }) } : { malzeme: p.malzeme, kapakMalzeme: p.kapakMalzeme, kapak: p.kapak, kulp: p.kulp, ayak: p.ayak, acilim: p.acilim, cekmeceYuzey: p.cekmeceYuzey, kulpAyar: p.kulpAyar, desen: p.desen, ...(p.tekPanel && { tekPanel: true }) }; d.p = (masaMi() ? S.masaBasla : S.dolapBasla)(b.dataset.sekil, o); d.duvarTasi(p, d.p); if (d.p.desen?.length) desenSigdir(d.p); d.hepsi(true); }
+    else if (b.dataset.sekil) { kayit(); sec = null; gorus = null; aracSec(''); const o = masaMi() ? { malzeme: p.malzeme, y: p.y, kalinlik: p.kalinlik, ayakMetal: p.ayakMetal, yazi: '', oran: p.oran, ayakBicim: p.ayakBicim, ayakOzel: p.ayakOzel, desen: p.desen, ...(p.keson && { keson: { ...p.keson } }), ...(p.kenarBicim && { kenarBicim: p.kenarBicim, kenarOlcu: p.kenarOlcu, kenarDerin: p.kenarDerin }) } : { malzeme: p.malzeme, kapakMalzeme: p.kapakMalzeme, kapak: p.kapak, kulp: p.kulp, ayak: p.ayak, acilim: p.acilim, cekmeceYuzey: p.cekmeceYuzey, kulpAyar: p.kulpAyar, desen: p.desen, ...(p.tekPanel && { tekPanel: true }) }; d.p = (masaMi() ? S.masaBasla : S.dolapBasla)(b.dataset.sekil, o); d.duvarTasi(p, d.p); if (d.p.desen?.length) desenSigdir(d.p); d.hepsi(true); }
     else if (b.dataset.ayak || is === 'ayaktasarla') { // ayak modeli değişince gövde/dört ayak düzeni gerekiyorsa yenilenir
       kayit(); const eski = govdeMi(p); ayakC.birak(); if (is) { p.ayakOzel = kopyaAyak(p); p.ayakBicim = 'ozel'; } else if (b.dataset.ayak === p.ayakBicim) return; else p.ayakBicim = b.dataset.ayak;
       if (ayakYerlestir(p, eski)) sec = null; d.hepsi(); d.ucGoster(); if (is) form.querySelector('.ayak-tasarim').scrollIntoView({ block: 'start' });

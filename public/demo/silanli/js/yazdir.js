@@ -2,7 +2,7 @@
 import { kavisListe } from './kenar.js';
 import { FIRMA, MALZEME } from './ayar.js';
 import { kur, TIPLER, KAPAKLAR, ACILIM, tipAdi, fiyat, tl, olcu, cm, cekmeceYuzeyi, sureHafta, kapakDokumu, donanimAdedi, MENTESE, RAY_TURU } from './mobilya.js';
-import { BOLUM, SECENEK, secenek } from './dolap.js';
+import { BOLUM, SECENEK, secenek, dizNet } from './dolap.js';
 import { gorunus } from './cizim.js';
 import { duvarKisa } from './duvar-cizim.js';
 import { ekSatirlari } from './ekler.js';
@@ -12,14 +12,14 @@ import { kolP, kollu, koseSatirlari } from './kose.js';
 import { dolular, desenAdi } from './desen.js';
 
 const kac = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const AYAK = { baza: 'Baza', metal: 'Metal ayak', ahsap: 'Ahşap ayak' }, MASA_AYAK = { dort: 'Dört ayak', metal: 'Metal çerçeve', capraz: 'Çapraz ayak' };
+const AYAK = { baza: 'Baza', metal: 'Metal ayak', ahsap: 'Ahşap ayak', tekerlek: 'Tekerlekli, ikisi frenli' }, MASA_AYAK = { dort: 'Dört ayak', metal: 'Metal çerçeve', capraz: 'Çapraz ayak' };
 
 // Yeni dolap modelinde sütun sütun iç düzen: [başlık, metin] çiftleri, bölümler alttan üste
 export function kolonOzeti(p) {
   const kucuk = s => s.toLocaleLowerCase('tr');
   if (p.kosede) return [...koseSatirlari(p), ...[1, 2].flatMap(n => kolonOzeti(kolP(p, n)).map(([a, b]) => [`${n}. kol, ${a}`, b]))];
   return (p.kolon || []).map((q, c) => {
-    if (q.diz) return [`${c + 1}. sütun`, `${cm(q.w)} cm genişliğinde diz boşluğu, zeminden tabla altına ${cm(p.y - 18)} cm`];
+    if (q.diz) return [`${c + 1}. sütun`, `${cm(q.w)} cm genişliğinde diz boşluğu, zeminden tabla altına ${cm(dizNet(p))} cm`];
     const olculer = [`${cm(q.w)} cm`, q.h && `boy ${cm(q.h)} cm`, q.d && `derinlik ${cm(q.d)} cm`].filter(Boolean).join(', ');
     const bolumler = q.bol.map(b => {
       const s = secenek(b), adet = b.n && `${b.n} ${BOLUM[b.t].ic === 'cekmece' ? 'çekmece' : s === 'duz' ? 'kat' : 'raf'}`;
@@ -31,7 +31,7 @@ export function kolonOzeti(p) {
 }
 function secenekler(p) { // [ad, değer] çiftleri
   const l = [], ekle = (a, d) => d !== undefined && d !== '' && l.push([a, d]);
-  if (p.tip === 'masa') { ekle('Ayak', MASA_AYAK[p.masaAyak]); ekle('Köşe yuvarlaklığı', `${cm(p.kose)} cm`); }
+  if (p.tip === 'masa') { ekle('Tabla kalınlığı', `${cm(p.tabla || 36)} cm`); ekle('Ayak', MASA_AYAK[p.masaAyak]); ekle('Köşe yuvarlaklığı', `${cm(p.kose)} cm`); }
   else if (p.tip === 'smasa') { ekle('Tabla kalınlığı', `${cm(p.kalinlik)} cm`); ekle('Ayak', p.ayakBicim === 'ozel' ? 'Özel çizim' : AYAK_MODEL[p.ayakBicim]?.ad); ekle('Ayak sayısı', p.ayaklar?.length); for (const q of kavisListe(p.kose)) ekle(`${q.no}. kenar`, `${cm(Math.round(q.c))} cm, ${cm(Math.round(Math.abs(q.h)))} cm ${q.h > 0 ? 'dışa' : 'içe'} kavisli`); }
   else {
     if (p.moduller) ekle('Modül sayısı', p.moduller.length);

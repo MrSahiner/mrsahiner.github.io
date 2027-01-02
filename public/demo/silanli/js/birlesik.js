@@ -2,6 +2,7 @@
 // Aynı m.birlik numarasını taşıyan modüller tek gövdedir; her biri gövdenin dikey bir dilimidir. Dilimlerden biri öbürünü boydan karşılar (sahip),
 // panel yalnız sahibin açıkta kalan boyunda durur. Çekmece ray istediği için onun yanında ara dikme kalır.
 import { MALZEME } from './ayar.js';
+import { tekerKoy } from './teker.js';
 import { T, kutu, cephe, modulP, CAM_RAF } from './mobilya.js';
 import { SINIR, ayakPay, ust, egik, bolmeler, enazBoy, yerNeden, olculeriYaz, ortakYan, icDoldur } from './serbest-model.js';
 
@@ -83,7 +84,7 @@ export function dilimKur(p, i, ozet, solda) {
   });
   if (!m.y) {
     if (p.ayak === 'baza') for (const z of [d / 2 - 40, -d / 2 + 30]) s.push(kutu('Baza', g - 4, 70, T, 0, 35, z, { damar: 'x' }));
-    else { const mt = p.ayak === 'metal', k = mt ? 22 : 44; for (const a of [-1, 1]) for (const b of [-1, 1]) s.push(kutu('Ayak', k, ay, k, a * (g / 2 - 45), ay / 2, b * (d / 2 - 50), { m: mt ? 'metal' : 'govde', masif: true })); }
+    else { const mt = p.ayak === 'metal', k = mt ? 22 : 44; for (const a of [-1, 1]) for (const b of [-1, 1]) p.ayak === 'tekerlek' ? tekerKoy(s, a * (g / 2 - 45), b * (d / 2 - 50)) : s.push(kutu('Ayak', k, ay, k, a * (g / 2 - 45), ay / 2, b * (d / 2 - 50), { m: mt ? 'metal' : 'govde', masif: true })); }
   }
   return { s, gruplar, hucreler };
 }

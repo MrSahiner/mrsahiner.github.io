@@ -1,7 +1,8 @@
 // "Kamerayla gerçek boyutta gör": Android'de tarayıcının artırılmış gerçekliği (WebXR), iPhone ve iPad'de AR Hızlı Bakış.
 // Kamera görüntüsüne bu sayfa erişmez; model cihazda kurulur, hiçbir yere gönderilmez.
 import * as THREE from 'three';
-import { odaModel, ciziciKur, isikKur, temasGolge, golgeYuzeyi } from './model3.js';
+import { odaModel, renkYenile, ciziciKur, isikKur, temasGolge, golgeYuzeyi } from './model3.js';
+import { renkUygula, renkAyni, renkSerit, renkIsaretle, renkGoster, boyaOku } from './renk.js';
 
 const HAZIR = 'Mobilya odanızda gerçek ölçüsünde durur, çevresinde yürüyebilirsiniz.';
 const AR_HIZMETI = 'https://play.google.com/store/apps/details?id=com.google.ar.core'; // AR için Google Play Hizmetleri
@@ -12,7 +13,7 @@ export async function arDestek() {
   const ua = navigator.userAgent, ios = /iPad|iPhone|iPod/.test(ua) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1, android = /Android/i.test(ua);
   if (!isSecureContext) return { yazi: 'Kamera yalnız güvenli (https) adreste açılır.' };
   if (ios) { // Safari özelliği bildirir; Chrome, Edge ve Firefox bildirmese de açar
-    const a = document.createElement('a'); return a.relList?.supports?.('ar') || /CriOS\/|EdgiOS\/|FxiOS\//.test(ua) ? { tur: 'ios', yazi: HAZIR } : { yazi: 'Bu uygulamanın içinde kamera açılamıyor. Sayfayı Safari’de açın.' };
+    const a = document.createElement('a'); return a.relList?.supports?.('ar') || /CriOS\/|EdgiOS\/|FxiOS\//.test(ua) ? { tur: 'ios', yazi: HAZIR + ' iPhone’da kamera açıkken renk değiştirilemez; rengi önce oda fotoğrafında ya da tasarımda seçin.' } : { yazi: 'Bu uygulamanın içinde kamera açılamıyor. Sayfayı Safari’de açın.' };
   }
   const samsung = /SamsungBrowser/.test(ua), baska = android && (samsung || /; wv\)|FBA[NV]|Instagram|OPR\/|EdgA\/|Firefox|YaBrowser|DuckDuckGo|Ddg\//.test(ua) || !/Chrome\//.test(ua)); let var_ = false;
   try { var_ = !!await navigator.xr?.isSessionSupported('immersive-ar'); } catch { /* izin verilmediyse yok sayılır */ }
@@ -34,10 +35,10 @@ export function hizliBakis(kok, adres) {
 }
 
 const HTML = `<div class="ar-ust-sira"><p role="status"></p><button type="button" class="btn bos" data-ar="kapat">Kapat</button></div>
-<div class="ar-alt-sira" hidden><button type="button" class="btn bos" data-ar="sol" aria-label="Sola döndür">↺</button><button type="button" class="btn bos" data-ar="yeni">Yeniden yerleştir</button><button type="button" class="btn bos" data-ar="sag" aria-label="Sağa döndür">↻</button></div>`;
+<div class="ar-alt"><div class="ar-renk" hidden></div><div class="ar-alt-sira" hidden><button type="button" class="btn bos" data-ar="sol" aria-label="Sola döndür">↺</button><button type="button" class="btn bos" data-ar="yeni">Yeniden yerleştir</button><button type="button" class="btn bos" data-ar="sag" aria-label="Sağa döndür">↻</button><button type="button" class="btn bos" data-ar="renk" aria-expanded="false">Renk</button></div></div>`;
 
-// Dokunuşla çağrılır. Oturum bitince sonuçlanır; açılamazsa hata atar
-export async function arAc(kok, tasarim) {
+// Dokunuşla çağrılır. Oturum bitince sonuçlanır; açılamazsa hata atar. renkBildir(secim): kamerada renk seçilince
+export async function arAc(kok, tasarim, renkBildir) {
   const ust = document.createElement('div'); ust.className = 'ar-katman'; ust.innerHTML = HTML; kok.append(ust);
   const yazi = ust.querySelector('p'), alt = ust.querySelector('.ar-alt-sira'), yaz = t => { if (yazi.textContent !== t) yazi.textContent = t; }; yaz('Model hazırlanıyor…');
   let oturum, r, model, temas, zemin, halka, isik, vurus, sonda, capa; const V = THREE.Vector3;
@@ -55,14 +56,18 @@ export async function arAc(kok, tasarim) {
     const yerlestir = () => { if (kondu) return; if (!halka.visible) return void (istendi = false); // halka görünene kadar dokunuş sayılmaz
       yer.position.copy(halka.position); const d = new V().setFromMatrixPosition(cam.matrixWorld).sub(yer.position); model.rotation.y = 0; dondur(Math.atan2(d.x, d.z)); kondu = true; yer.visible = true; halka.visible = false; alt.hidden = false; capaYeri.copy(yer.position); yaz('Sürükleyerek taşıyın, iki parmakla döndürün.');
       sonVurus?.createAnchor?.().then(c => { if (!acik || !kondu) return c.delete(); capa = c; capaYeri.copy(yer.position); ilkCapa = null; }).catch(() => {}); };
-    let ilkCapa = null; const yeniden = () => { capa?.delete?.(); capa = null; kondu = false; yer.visible = false; alt.hidden = true; };
+    let ilkCapa = null; const yeniden = () => { capa?.delete?.(); capa = null; kondu = false; yer.visible = false; alt.hidden = true; renkAc(false); };
+    const renkler = ust.querySelector('.ar-renk'); renkler.innerHTML = renkSerit(tasarim.p); renkIsaretle(renkler, tasarim.p);
+    function renkAc(a) { renkler.hidden = !a; ust.querySelector('[data-ar=renk]').setAttribute('aria-expanded', a); if (a) renkGoster(renkler); }
+    function boya(c) { // yalnız model değişir: zemindeki yer, açı, çapa, ışık ve gölge aynı kalır
+      const p = renkUygula(tasarim.p, c); if (renkAyni(p, tasarim.p)) return; tasarim = { ...tasarim, p }; model = renkYenile(model, tasarim); renkIsaretle(renkler, p); renkBildir?.(c); }
     oturum.addEventListener('select', () => istendi = !kondu);
-    ust.addEventListener('beforexrselect', e => { if (e.target.closest('button')) e.preventDefault(); }); // düğmeye dokununca mobilya yerleşmez
-    ust.addEventListener('click', e => { const d = e.target.closest('[data-ar]')?.dataset.ar; if (d === 'kapat') oturum.end(); else if (d === 'yeni') yeniden(); else if (d) dondur(d === 'sol' ? -Math.PI / 12 : Math.PI / 12); });
+    ust.addEventListener('beforexrselect', e => { if (e.target.closest('button, .ar-renk')) e.preventDefault(); }); // düğmeye ve renklere dokununca mobilya yerleşmez
+    ust.addEventListener('click', e => { const q = e.target.closest('[data-boya]'); if (q) return boya(boyaOku(q)); const d = e.target.closest('[data-ar]')?.dataset.ar; if (d === 'renk') renkAc(renkler.hidden); else if (d === 'kapat') oturum.end(); else if (d === 'yeni') yeniden(); else if (d) dondur(d === 'sol' ? -Math.PI / 12 : Math.PI / 12); });
     // Parmak hareketi tabanın ekrandaki yerine eklenir, sonra zemine düşürülür
     const ekran = () => { const q = yer.position.clone().project(cam); return [(q.x + 1) / 2 * ust.clientWidth, (1 - q.y) / 2 * ust.clientHeight]; }, isin = new THREE.Raycaster(), duz = new THREE.Plane(), par = new Map(); let taban;
     const zemine = (x, y) => { const c = new V(x / ust.clientWidth * 2 - 1, 1 - y / ust.clientHeight * 2, 0.5).unproject(cam), o = new V().setFromMatrixPosition(cam.matrixWorld); isin.set(o, c.sub(o).normalize()); duz.setFromNormalAndCoplanarPoint(new V(0, 1, 0), yer.position); const s = isin.ray.intersectPlane(duz, new V()); return s && s.distanceTo(o) < 12 ? s : null; };
-    ust.addEventListener('pointerdown', e => { if (!kondu || e.target.closest('button')) return; par.set(e.pointerId, [e.clientX, e.clientY]); taban = par.size === 1 ? ekran() : null; });
+    ust.addEventListener('pointerdown', e => { if (!kondu || e.target.closest('button, .ar-renk')) return; par.set(e.pointerId, [e.clientX, e.clientY]); taban = par.size === 1 ? ekran() : null; });
     ust.addEventListener('pointermove', e => { const q = par.get(e.pointerId); if (!q || !kondu) return; const y = [e.clientX, e.clientY];
       if (par.size === 1 && taban) { taban = [taban[0] + y[0] - q[0], taban[1] + y[1] - q[1]]; const s = zemine(...taban); if (s) koy(s.x, s.z); }
       else if (par.size === 2) { const o = [...par].find(([i]) => i !== e.pointerId)[1], a = Math.atan2(y[1] - o[1], y[0] - o[0]) - Math.atan2(q[1] - o[1], q[0] - o[0]); dondur(-Math.atan2(Math.sin(a), Math.cos(a))); }
@@ -78,7 +83,7 @@ export async function arAc(kok, tasarim) {
       const t = sonda && kare.getLightEstimate?.(sonda); if (t) { const i = t.primaryLightIntensity, d = t.primaryLightDirection, g = Math.max(i.x, i.y, i.z), b = { parlak: Math.min(1.3, Math.max(0.45, 0.5 + g * 0.25)) }; if (d.y > 0.25) { b.yon = Math.atan2(d.x, d.z) * 180 / Math.PI; b.yuk = Math.max(35, Math.asin(Math.min(1, d.y)) * 180 / Math.PI); } isik.yaz(b); }
       r.render(sc, cam);
     });
-    ust.ar = { durum: () => ({ kondu, yer: yer.position.toArray(), aci: model.rotation.y, halka: halka.visible, olcek: model.scale.toArray() }), r };
+    ust.ar = { durum: () => ({ kondu, yer: yer.position.toArray(), aci: model.rotation.y, halka: halka.visible, olcek: model.scale.toArray(), renk: [tasarim.p.malzeme, tasarim.p.kapakMalzeme] }), r };
     await bitti;
   } catch (e) { try { await oturum?.end(); } catch { /* zaten kapandı */ } throw e; } finally { birak(); }
 }

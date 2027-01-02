@@ -3,6 +3,7 @@
 import { FIYAT, MALZEME } from './ayar.js';
 import { T, kutu, cephe, yedekNotu, modulP, camAyna, rafParca } from './mobilya.js';
 import { kulpKoy } from './kulp.js';
+import { ayakBoyu, tekerKoy, tekerMi, frenle } from './teker.js';
 import { BOLUM, kapakBul } from './dolap.js';
 import { degmeler, dilimKur, birlesikOzet, birlesikDenet, kolUzat, kolKapat, bagli, enazG } from './birlesik.js';
 import { ayakR, tabanR, govdeMi, ayakFiyat, ayakParca } from './ayak.js';
@@ -73,7 +74,7 @@ export function icNokta(p) {
 
 // --- Dolap ---
 // Modül: { x, y, g, h, h2, d, raf: [0..1], hucre: [tür], malzeme?, kapakMalzeme? }  h: sol boy, h2: sağ boy
-export const ayakPay = (p, m) => m.y > 0 ? 0 : p.ayak === 'baza' ? 70 : 150;
+export const ayakPay = (p, m) => m.y > 0 ? 0 : ayakBoyu(p.ayak);
 export const ust = m => m.y + Math.max(m.h, m.h2);
 export const egik = m => Math.abs(m.h - m.h2) > 5;
 export function rafBoyu(p, m) { return Math.min(m.h, m.h2) - ayakPay(p, m) - 2 * T; } // rafların yayıldığı iç yükseklik
@@ -145,7 +146,7 @@ function modulKur(p, m, mi, solda, yan = {}) {
   });
   if (!m.y) {
     if (p.ayak === 'baza') for (const z of [d / 2 - 40, -d / 2 + 30]) s.push(kutu('Baza', g - 4, 70, T, 0, 35, z, { damar: 'x' }));
-    else { const mt = p.ayak === 'metal', k = mt ? 22 : 44; for (const i of [-1, 1]) for (const j of [-1, 1]) s.push(kutu('Ayak', k, ay, k, i * (g / 2 - 45), ay / 2, j * (d / 2 - 50), { m: mt ? 'metal' : 'govde', masif: true })); }
+    else { const mt = p.ayak === 'metal', k = mt ? 22 : 44; for (const i of [-1, 1]) for (const j of [-1, 1]) p.ayak === 'tekerlek' ? tekerKoy(s, i * (g / 2 - 45), j * (d / 2 - 50)) : s.push(kutu('Ayak', k, ay, k, i * (g / 2 - 45), ay / 2, j * (d / 2 - 50), { m: mt ? 'metal' : 'govde', masif: true })); }
   }
   return { s, gruplar, hucreler };
 }
@@ -160,7 +161,8 @@ export function serbestDolap(p) {
     for (const [yuzey, i, kenar, h] of [['sag', 1, m.x + m.g - x1, m.h2], ['sol', -1, m.x - x0, m.h]]) if (Math.abs(kenar) < 2) { const ay = ayakPay(p, m); yuz.push({ yuzey, x: -i * dz, y: m.y + (ay + h) / 2, w: m.d, h: h - ay, n: (x1 - x0) / 2 }); }
     if (!m.y) yerde++; if (asili(p, m)) duvar++;
   });
-  const ek = { 'Ayak ve kulp': yerde * FIYAT.ayak[p.ayak] * 0.6, 'Modül birleştirme': govdeSay(p, yan) * FIYAT.modul };
+  frenle(parcalar);
+  const ek = { 'Ayak ve kulp': p.ayak === 'tekerlek' ? Math.round(FIYAT.ayak.tekerlek / 4 * parcalar.filter(tekerMi).length) : yerde * FIYAT.ayak[p.ayak] * 0.6, 'Modül birleştirme': govdeSay(p, yan) * FIYAT.modul };
   if (sekilli) ek['Şekilli CNC kesim'] = sekilli * FIYAT.sekilliKesim;
   if (duvar) ek['Duvar bağlantısı'] = duvar * FIYAT.duvar;
   return { parcalar, gruplar, hucreler, yuz, ek };
@@ -315,7 +317,7 @@ export function toplamOlcekle(p, a, v) {
   let k = v / eski, q = yeni(k), neden = '';
   if (!olur(q)) { // geçerli en yakın orana ikiye bölerek iner
     let iyi = 1, kotu = k; if (!olur(yeni(1))) return yerNeden(p) || 'Önce modüllerin ölçüsünü düzeltin.'; for (let t = 0; t < 24; t++) { const o = (iyi + kotu) / 2; if (olur(yeni(o))) iyi = o; else kotu = o; }
-    q = yeni(iyi); const son = Math.round(eski * iyi); neden = `Bu düzende toplam ${ad} en ${v > eski ? 'çok' : 'az'} ${(son / 10).toLocaleString('tr-TR')} cm olabilir.`;
+    q = yeni(iyi); const son = Math.round(eski * iyi); if (Math.abs(son - v) > 0.5) neden = `Bu düzende toplam ${ad} en ${v > eski ? 'çok' : 'az'} ${(son / 10).toLocaleString('tr-TR')} cm olabilir.`;
   }
   for (const m of q) raflariAyir(p, m); p.moduller = q; olculeriYaz(p); return neden;
 }
@@ -376,7 +378,7 @@ function sutunModulleri(p) {
 export function serbesteCevir(p) {
   if (p.tip === 'masa') {
     const x = p.g / 2, y = p.d / 2, r = p.kose;
-    return olculeriYaz({ tip: 'smasa', y: p.y, kalinlik: 36, malzeme: p.malzeme, ayakBicim: 'kare', ayakMetal: p.masaAyak === 'metal', yazi: '', ...(p.desen && { desen: structuredClone(p.desen) }), ...(p.kablo && { kablo: structuredClone(p.kablo) }), ...(p.kenarBicim && { kenarBicim: p.kenarBicim }), ...(p.kenarOlcu && { kenarOlcu: p.kenarOlcu }), ...(p.kenarDerin && { kenarDerin: p.kenarDerin }), simetri: true, kose: [K(-x, -y, r), K(x, -y, r), K(x, y, r), K(-x, y, r)], ayaklar: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => ({ x: i * (x - 110), y: j * (y - 100) })) });
+    return olculeriYaz({ tip: 'smasa', y: p.y, kalinlik: p.tabla || 36, ...(p.keson && { keson: { ...p.keson } }), malzeme: p.malzeme, ayakBicim: 'kare', ayakMetal: p.masaAyak === 'metal', yazi: '', ...(p.desen && { desen: structuredClone(p.desen) }), ...(p.kablo && { kablo: structuredClone(p.kablo) }), ...(p.kenarBicim && { kenarBicim: p.kenarBicim }), ...(p.kenarOlcu && { kenarOlcu: p.kenarOlcu }), ...(p.kenarDerin && { kenarDerin: p.kenarDerin }), simetri: true, kose: [K(-x, -y, r), K(x, -y, r), K(x, y, r), K(-x, y, r)], ayaklar: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => ({ x: i * (x - 110), y: j * (y - 100) })) });
   }
   const { moduller, kulpOzel } = p.kolon ? kolonModulleri(p) : sutunModulleri(p);
   return olculeriYaz({ tip: 'sdolap', tekPanel: true, malzeme: p.malzeme, kapakMalzeme: p.kapakMalzeme, kapak: p.kapak, kulp: p.kulp, ayak: p.ayak, ...(p.duvar && { duvar: structuredClone(p.duvar) }), ...(p.acilim && { acilim: p.acilim }), ...(p.cekmeceYuzey && { cekmeceYuzey: p.cekmeceYuzey }), ...(p.kulpAyar && { kulpAyar: structuredClone(p.kulpAyar) }), ...(p.mentese && { mentese: p.mentese }), ...(p.ray && { ray: p.ray }), ...(p.isik && { isik: p.isik }), ...(kulpOzel && { kulpOzel }), ...(p.desen && { desen: p.desen.map(it => it.yuzey === 'ust' ? { ...structuredClone(it), yuzey: 'sag' } : structuredClone(it)) }), yazi: '', moduller });

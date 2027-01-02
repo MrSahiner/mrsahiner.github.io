@@ -29,7 +29,7 @@ export const tablo = (etiket, basliklar, satirlar) => `<div class="yon-tablo" ta
 export const tanim = a => `<dl>${a.map(([b, c]) => `<dt>${b}</dt><dd>${k(c || 'Yok')}</dd>`).join('')}</dl>`;
 
 // --- Tasarım özeti ---
-const AYAK = { baza: 'Baza', metal: 'Metal', ahsap: 'Ahşap' };
+const AYAK = { baza: 'Baza', metal: 'Metal', ahsap: 'Ahşap', tekerlek: 'Tekerlekli, ikisi frenli' };
 const KESIT = { yuvarlak: 'yuvarlak kesit', kare: 'kare kesit', sekizgen: 'sekizgen kesit', yivli: 'yivli kesit' };
 const MASA_AYAK = { dort: 'Dört ayak', metal: 'Metal', capraz: 'Çapraz' };
 // Tornacının işleyeceği profil: yerden yükseklik ve çap
@@ -183,6 +183,7 @@ export function isEmriHtml(s) {
   ${tanim([['Müşteri', m.ad], ['İlçe', m.ilce], ['Yerinde ölçü', randevu || 'Randevu yok'], ['Sipariş tarihi', tarih(s.tarih)]])}
   ${s.tasarimDegisti ? `<p><b>${YENIDEN_ONAY}.</b></p>` : onayYazi(s) ? `<p><b>${onayYazi(s)}.</b></p>` : ''}
   <h3>Notlar</h3>${notlar.length ? notlar.map(([a, n]) => `<p><b>${a}:</b> ${k(n)}</p>`).join('') : '<p>Not yok.</p>'}
+  ${Array.isArray(s.sigar) && s.sigar.length ? `<h3>Taşıma yolu (müşterinin yazdığı ölçüler, ön hesap)</h3><ul>${s.sigar.slice(0, 20).map(t => `<li>${k(String(t).slice(0, 300))}</li>`).join('')}</ul>` : ''}
   <h3>Plaka özeti (bütün sipariş)</h3>${plakaTablosu(plakaOzeti(liste))}
   ${bantToplam(liste)}
   ${camTablosu(birlesikCam(s.kalemler), 'Cam ve ayna siparişi (bütün sipariş)')}
