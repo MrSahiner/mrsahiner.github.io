@@ -7,6 +7,7 @@ import { KABLO, LED, ISIK } from './ayar.js';
 import { TABLA_NOT } from './teker.js';
 import { kesonUyari, kesonYazi, kesonOlur } from './keson.js';
 import { icinde } from './serbest-model.js';
+import { kavisSatirlari } from './yan-kavis.js';
 import { dolular, kapladigi } from './desen.js';
 import { kolP, kollu, KOL2 } from './kose.js';
 
@@ -52,6 +53,7 @@ function yuzey(p, k, key, q) {
     return { yuz: 'ust', parca: s, alan, panel: alan, n: s.p[1] + s.b[1] / 2, yol: s.sekil };
   }
   const b = bolge(p, k, key); if (!b) return null;
+  const kyol = s => s?.kavisli && { yol: s.sekil ? s.sekil.map(([a, b]) => [a + s.p[0], b - s.p[2]]) : [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [s.p[0] + i * s.b[0] / 2, j * s.b[2] / 2 - s.p[2]]) }; // kavis yüzünden kısalan parçada delik parçanın dışına düşmesin
   const panel = s => { const z = zarf(s); return { x0: z.x0, x1: z.x1, y0: -z.z1, y1: -z.z0 }; };
   if (q.s === 'arka') {
     const n = b.z - b.d / 2 + 10, alan = { x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y1 };
@@ -60,11 +62,11 @@ function yuzey(p, k, key, q) {
   if (q.s === 'ust') {
     const alan = { x0: b.x0, x1: b.x1, y0: -(b.z + b.d / 2), y1: -(b.z - b.d / 2) }, l = k.parcalar.filter(s => /^(Üst|Alt) tabla$/.test(s.ad) && Math.abs(s.p[1] - s.b[1] / 2 - b.y1) < 3);
     const s = x => l.find(s => x >= zarf(s).x0 - 0.5 && x <= zarf(s).x1 + 0.5) || l[0];
-    return { yuz: 'ust', alan, n: b.y1 + T, sec: x => { const t = s(x); return t && { parca: t, panel: panel(t), n: t.p[1] + t.b[1] / 2 }; } };
+    return { yuz: 'ust', alan, n: b.y1 + T, sec: x => { const t = s(x); return t && { parca: t, panel: panel(t), n: t.p[1] + t.b[1] / 2, ...kyol(t) }; } };
   }
   const s = raflar(k, b)[q.r];
   if (!s) return { yuz: 'ust', alan: { x0: b.x0, x1: b.x1, y0: -(b.z + b.d / 2), y1: -(b.z - b.d / 2) }, n: (b.y0 + b.y1) / 2, yok: 'Bu raf artık yok' };
-  const alan = panel(s); return { yuz: 'ust', alan, panel: alan, parca: s, n: s.p[1] + s.b[1] / 2 };
+  const alan = panel(s); return { yuz: 'ust', alan, panel: alan, parca: s, n: s.p[1] + s.b[1] / 2, ...kyol(s) };
 }
 
 const ENGEL = [[/Raf|raf/, 'rafa'], [/dikme|Yan panel/i, 'dikmeye'], [/ayak|Profil|Tambur|Çubuk/i, 'ayağa'], [/Kayıt|kayıt|kiriş|Kuşak/, 'kayda'], [/Arkalık/, 'arkalığa'], [/tabla/i, 'tablaya']];
@@ -85,7 +87,7 @@ function delik(p, k, key, sahip, sAd, q, i) {
   }
   if (!d.parca) return dur('Bu yüzeyde delinecek parça yok: delik üretime geçmez.');
   if (d.parca.ad === 'Cam raf') return dur('Cam rafa delik açılmaz: camcıdan ölçüyle gelir, kırılabilir. Delik üretime geçmez.');
-  if (y.yol && !icinde(y.yol, x, Y)) return dur('Delik tablanın dışında kalıyor: üretime geçmez.');
+  if (y.yol && !icinde(y.yol, x, Y)) return dur(d.parca.kavisli ? 'Delik kavisin dışında kalıyor: üretime geçmez. Deliği geriye alın.' : 'Delik tablanın dışında kalıyor: üretime geçmez.');
   d.uretim = true; d.panel = y.panel;
   const P = y.panel, kenar = (y.yol ? uzaklik(x, Y, y.yol) : Math.min(x - P.x0, P.x1 - x, Y - P.y0, P.y1 - Y)) - r;
   if (kenar < KABLO.kenar - 0.5) d.neden.push(`Panel kenarına ${cm(Math.max(0, kenar))} cm kalıyor; en az ${cm(KABLO.kenar)} cm önerilir.`);
@@ -108,7 +110,7 @@ function ledYerleri(p, k, key) {
   return k.parcalar.filter(s => /^(Raf|Üst tabla|Alt tabla)$/.test(s.ad) && !s.r && !s.grup).flatMap(s => {
     const z = zarf(s), alt = z.y0; if (z.x0 > cx || z.x1 < cx || alt <= b.y0 + 1 || alt > b.y1 + 1) return [];
     const h = b.hucre.find(h => alt - 1 > h.y - h.h / 2 && alt - 1 <= h.y + h.h / 2); if (!h || h.tur === 2) return [];
-    const L = Math.round(Math.min(h.w, z.x1 - z.x0) - LED.pay); return L > 0 ? [{ sahip: key, x: h.x, y: alt - 5, z: z.z1 - 35, boy: L }] : [];
+    const L = Math.round(Math.min(h.w, z.x1 - z.x0) - LED.pay); return L > 0 ? [{ sahip: key, x: h.x, y: alt - 5, z: (s.dar ? z.z0 + s.dar : z.z1) - 35, boy: L }] : [];
   });
 }
 export const ledVar = p => sahipler(p).some(q => q[1].led);
@@ -171,5 +173,5 @@ export function ekSatirlari(p, k) {
   const t = ledToplam(k), ll = sahipler(p).filter(q => q[1].led);
   const kh = k.parcalar.find(s => s.kenar)?.kenar;
   return [...(tablaYazi(p) ? [['Tabla levhası', tablaYazi(p)]] : []), ...(p.keson && kesonOlur(p) ? [['Tekerlekli keson', kesonYazi(p)]] : []), ...(kh ? [['Tabla kenarı', kenarYazi(kh)]] : []), ...(k.led.length ? [['Raf altı LED', `${ll.map(q => q[2]).join(', ')}; ${ISIK[p.isik || 'sicak'].toLocaleLowerCase('tr')}; ${metre(t.metre)} m profil, ${t.trafo} trafo`]] : []), ...(a.length ? [['Arkalık', a.length === sahipler(p).length ? 'Yok' : `Yok: ${a.map(q => q[2]).join(', ')}`]] : []),
-    ...k.delikler.map((d, i) => [`Kablo deliği ${i + 1}`, delikYazi(d) + (d.uretim ? '' : ' (üretime geçmiyor)')])];
+    ...kavisSatirlari(k), ...k.delikler.map((d, i) => [`Kablo deliği ${i + 1}`, delikYazi(d) + (d.uretim ? '' : ' (üretime geçmiyor)')])];
 }

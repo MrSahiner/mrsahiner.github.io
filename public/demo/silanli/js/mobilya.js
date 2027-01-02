@@ -10,6 +10,7 @@ import { koseKur, kollu, koseOzet, KOL_AD } from './kose.js';
 import { ekKur, ekUyari, ekKisa, ledToplam } from './ekler.js';
 import { katla, tablaAciklik, devrilme, tekerMi } from './teker.js';
 import { kesonEkle } from './keson.js';
+import { kavisUyari } from './yan-kavis.js';
 import { dolular, desenFiyat, desenAdi, yeniDesen, yuzeySinir, merkezi, kopyaYerleri, kapladigi, DESEN_SINIR } from './desen.js';
 
 export const T = 18;
@@ -336,23 +337,28 @@ export function bantYeri(p, s) {
 
 // Köşe dolapta parçanın adı kolunu da söyler; düz dolapta ad değişmez
 export const kolAdi = s => s.kol ? `${s.ad} (${KOL_AD[s.kol]})` : s.keson ? `${s.ad} (keson)` : s.ad;
-// Aynı ölçülü parçaları birleştirilmiş kesim listesi. boy: damar yönü.
-export function kesimListesi(p) {
-  const L = new Map();
-  for (const x of kur(p).parcalar) {
+// Kesilecek her parça tek tek: [{ s (kur'un parçası), kat (0, 1, 2), r (kesim listesindeki satırı, adetsiz) }]. boy: damar yönü.
+// Kesim listesi, parça numarası, etiket ve plaka dosyası buradan çıkar.
+export function kesimParcalari(p, k = kur(p)) {
+  const hep = [];
+  for (const x of k.parcalar) {
     if (x.sus || x.m === 'metal') continue;
     const e = { x: 0, y: 1, z: 2 }[x.damar], kal = Math.min(...x.b), ki = x.b.indexOf(kal);
     const mal = malz(p, x.m), M = MALZEME[mal]; if (M.levha === false) continue; let boy = x.b[e], en = x.b[[0, 1, 2].find(i => i !== e && i !== ki) ?? 0];
     const o = { ad: kolAdi(x), boy: Math.round(boy), en: Math.round(en), kal: Math.round(kal), malzeme: x.masif && !M.masif ? `Kayın, ${M.ad.toLocaleLowerCase('tr').replace('mdf', 'MDF')} renginde` : M.ad, mal, masif: !!x.masif, bant: bantYeri(p, x) };
     if (x.sekilli) { // CNC'nin izleyeceği dış hat: [boy, en] ekseninde, sol üst köşeye göre, yüzü yukarı (aynalanmaz)
-      const q = x.sekil.map(([a, b]) => x.eksen === 'z' ? [b, a] : [a, -b]), m0 = Math.min(...q.map(c => c[0])), m1 = Math.min(...q.map(c => c[1]));
+      const q = x.sekil.map(([a, b]) => x.eksen === 'z' ? [b, a] : x.eksen === 'x' ? [b, x.p[0] < 0 ? -a : a] : [a, -b]), m0 = Math.min(...q.map(c => c[0])), m1 = Math.min(...q.map(c => c[1]));
       o.yol = q.map(([a, b]) => [Math.round(a - m0), Math.round(b - m1)]);
+      if (x.on) { o.on = x.on; o.bantBoy = Math.round(q.slice(1, x.on).reduce((t, c, i) => t + Math.hypot(c[0] - q[i][0], c[1] - q[i][1]), 0)); } // kavisli ön kenar: noktaların ilk on tanesi, bant boyu eğrinin boyudur
     }
-    for (const q of (katla(x) || [[o.ad, 0]]).map(([ad, kat]) => kat ? { ...o, ad, kal: o.kal / 2, bant: kat === 1 ? o.bant : '' } : o)) { // iki kat tablanın bandı yapıştırmadan sonra bir kez çekilir
-      const k = Object.values(q).join('|');
-      L.has(k) ? L.get(k).adet++ : L.set(k, { ...q, adet: 1 });
-    }
+    for (const [ad, kat] of katla(x) || [[o.ad, 0]]) hep.push({ s: x, kat, r: kat ? { ...o, ad, kal: o.kal / 2, bant: kat === 1 ? o.bant : '' } : o }); // iki kat tablanın bandı yapıştırmadan sonra bir kez çekilir
   }
+  return hep;
+}
+// Aynı ölçülü parçaları birleştirilmiş kesim listesi
+export function kesimListesi(p) {
+  const L = new Map();
+  for (const { r } of kesimParcalari(p)) { const k = Object.values(r).join('|'); L.has(k) ? L.get(k).adet++ : L.set(k, { ...r, adet: 1 }); }
   return [...L.values()].sort((a, b) => a.malzeme.localeCompare(b.malzeme, 'tr') || b.kal - a.kal || b.boy - a.boy);
 }
 
@@ -382,26 +388,32 @@ export function ekSecim(p) {
 }
 // Aynı levhadan çıkan parçaları malzemenin kendi plakasına dizer: raf (first-fit decreasing height) yöntemi.
 // Damarlı malzemede parça döndürülmez. Damarsızda yalnız plaka azalıyorsa ya da parça başka türlü sığmıyorsa çeyrek tur döner (don).
-function plakala(ps) {
-  const { plaka, damar } = MALZEME[ps[0].mal], cevir = q => ({ ...q, boy: q.en, en: q.boy, don: true, ...(q.yol && { yol: q.yol.map(([a, b]) => [q.en - b, a]) }) });
+// tek: yalnız bir levha (stoktaki kalan parça) doldurulur, sığmayanlar 'artan' olarak döner.
+function plakala(ps, tek) {
+  const { damar } = MALZEME[ps[0].mal], plaka = tek || MALZEME[ps[0].mal].plaka, cevir = q => ({ ...q, boy: q.en, en: q.boy, don: true, ...(q.yol && { yol: q.yol.map(([a, b]) => [q.en - b, a]) }) });
   const diz = l => {
-    const plakalar = [];
+    const plakalar = [], artan = [];
     for (const q of [...l].sort((a, b) => b.en - a.en || b.boy - a.boy)) {
       const w = q.boy + BICAK, h = q.en + BICAK; let ok = false;
+      if (tek && (q.boy > plaka.boy || q.en > plaka.en)) { artan.push(q); continue; }
       for (const pl of plakalar) {
         const r = pl.raflar.find(r => r.h >= h && r.x + w <= plaka.boy + BICAK);
         if (r) { pl.parcalar.push({ ...q, x: r.x, y: r.y }); r.x += w; ok = true; break; }
         if (pl.alt + h <= plaka.en + BICAK) { pl.raflar.push({ y: pl.alt, h, x: w }); pl.parcalar.push({ ...q, x: 0, y: pl.alt }); pl.alt += h; ok = true; break; }
       }
-      if (!ok) plakalar.push({ alt: h, raflar: [{ y: 0, h, x: w }], parcalar: [{ ...q, x: 0, y: 0 }] });
+      if (!ok && tek && plakalar.length) artan.push(q);
+      else if (!ok) plakalar.push({ alt: h, raflar: [{ y: 0, h, x: w }], parcalar: [{ ...q, x: 0, y: 0 }] });
     }
-    return plakalar;
+    return tek ? [plakalar[0] || { raflar: [], parcalar: [] }, artan] : plakalar;
   };
+  const yerlesik = q => q[0].parcalar.reduce((t, a) => t + a.boy * a.en, 0);
+  if (tek) { const [pl, artan] = [diz(ps), ...(damar ? [] : [diz(ps.map(q => q.en > q.boy ? cevir(q) : q)), diz(ps.map(q => q.boy > q.en && q.boy <= plaka.en ? cevir(q) : q))])].reduce((a, b) => yerlesik(b) > yerlesik(a) ? b : a); return { ...pl, doluluk: yerlesik([pl]) / (plaka.boy * plaka.en), artan }; }
   const puan = l => l.length + 1000 * l.flatMap(pl => pl.parcalar).filter(q => q.boy > plaka.boy || q.en > plaka.en).length;
   const sonuc = [diz(ps), ...(damar ? [] : [diz(ps.map(q => q.en > q.boy ? cevir(q) : q)), diz(ps.map(q => q.boy > q.en && q.boy <= plaka.en ? cevir(q) : q))])].reduce((a, b) => puan(b) < puan(a) ? b : a);
   for (const pl of sonuc) pl.doluluk = pl.parcalar.reduce((t, q) => t + q.boy * q.en, 0) / (plaka.boy * plaka.en);
   return sonuc;
 }
+export const kalanaDiz = (ps, levha) => plakala(ps, levha);
 // Kesim listesini levhaya göre ayırıp plakalara dizer. Masif parça plakadan kesilmez.
 export function yerlestir(liste) {
   const gr = {};
@@ -474,7 +486,7 @@ export function malzemeUyari(p, k = kur(p)) {
   if (p.kosede) return [...new Set(kollu(p, k).flatMap(q => malzemeUyari(...q)))];
   const ince = m => !MALZEME[malz(p, m)].oyma, on = gr => k.parcalar.some(s => s.grup === gr && /kapak$|önü$|^Cam çerçeve/i.test(s.ad) && ince(s.m)), d = dolular(p).filter(it => desenTasma(p, it, k) <= 0.97);
   const oyuk = Object.entries(k.gruplar).some(([gr, g]) => grupYuzu(p, g) !== 'duz' && !camAyna(grupYuzu(p, g)) && on(gr)) || d.some(it => it.yuzey === 'on' ? k.yuz.some(y => y.grup && !y.yasak && on(y.grup)) : ince('govde'));
-  return [...(oyuk ? ['Suntalam ve MDF lamın yüzeyi ince kaplamadır, oyulan yerde levhanın içi görünür; oymalı yüzeyde ahşap ya da lake daha iyi sonuç verir.'] : []), ...camUyari(p, k), ...arkaUyari(p), ...tekerUyari(p, k), ...tablaUyari(p), ...ekUyari(p, k)];
+  return [...(oyuk ? ['Suntalam ve MDF lamın yüzeyi ince kaplamadır, oyulan yerde levhanın içi görünür; oymalı yüzeyde ahşap ya da lake daha iyi sonuç verir.'] : []), ...camUyari(p, k), ...kavisUyari(k), ...arkaUyari(p), ...tekerUyari(p, k), ...tablaUyari(p), ...ekUyari(p, k)];
 }
 // Tekerlekli mobilyada devrilme; serbest dolapta yalnız yere basan gövde tabandır, duvara asılan modül sayılmaz
 function tekerUyari(p, k) {

@@ -5,6 +5,7 @@ import { FIYAT, KABLO } from './ayar.js';
 import { T, TIPLER, kutu, rafParca, arkalikEn, cephe, surguKapak, kabarti, oranlar, acilimUygun } from './mobilya.js';
 import { ayakBoyu, tekerKoy, frenle, tablaAciklik } from './teker.js';
 import { KOSE, koseDuzelt, koseNotlari, kolP } from './kose.js';
+import { kavisKur, kavisAdi, yuzUydur } from './yan-kavis.js';
 
 export const LIM = { w: [200, 1230], bolum: 120, raf: 120, cekmece: 100, kolon: 8, kolonH: 350, kolonD: 200, bol: 10 };
 // enaz: kullanışlı en küçük iç boy, altı uyarı verir. ara: raf arası ya da çekmece başına en küçük boy
@@ -186,8 +187,15 @@ export function dolapKur(p) {
   if (ks) for (const g of Object.values(gruplar)) { const yn = sagda ? 1 : -1; if (g.tip === 'kapak' && g.acilim !== 'katlanir' && g.yon === yn && Math.abs(g.x - acikYer(ucKolon)[0] - yn * (acikYer(ucKolon)[1] / 2 - 2)) < 1) { g.aci = Math.PI / 2; g.sinirli = true; } } // köşe yanında menteşeli kapak öbür kola dayanmadan durur
   const us = masaT ? { h: p.y, d: D, x: 0, w: W } : govde.map(({ a, b }) => ({ h: Y[a].h, d: Y[a].d, x: (dik(a) + dik(b + 1)) / 2, w: dik(b + 1) - dik(a) - T })).filter(q => q.h === p.y).sort((a, b) => b.w - a.w)[0];
   const yuz = [...(us ? [{ yuzey: 'ust', x: us.x, y: -(us.d - D) / 2, w: us.w, h: us.d, n: us.h }] : []), ...[['sag', n - 1, 1], ['sol', 0, -1]].map(([yuzey, c, i]) => { const alt = K[c].diz ? 0 : ay, h = Y[c].h - ust - alt; return { yuzey, x: -i * (Y[c].d - D) / 2, y: alt + h / 2, w: Y[c].d, h, n: W / 2 }; })];
+  // Kavisli yan panel: dolap düz kurulduktan sonra parçaların önü eğriye uyar. Köşe dolapta ve çalışma masasında uygulanmaz
+  let kavis; if (p.yanKavis) {
+    const der = x => (Y.find(q => Math.abs(x - q.x) <= q.w / 2 + T) || Y[0]).d;
+    kavis = { bicim: kavisAdi(p.yanKavis), ...(ks || masaT ? { engel: [{ ne: ks ? 'kose' : 'masa' }] } : kavisKur(p.yanKavis, { parcalar: s, gruplar, hucreler }, { alt: ay, ust: p.y, x0: -W / 2 + T, x1: W / 2 - T, d: D, der, z0: -D / 2, ayakIc: 55 })) };
+    if (!kavis.engel.length) { const l = s.filter(q => q.ad === 'Yan panel').sort((a, b) => a.p[0] - b.p[0]); yuz.forEach((y, i) => { yuz[i] = yuzUydur(y, y.yuzey === 'ust' ? s.find(q => q.ad === 'Üst tabla' && Math.abs(q.p[0] - y.x) < 1) : y.yuzey === 'sol' ? l[0] : l.at(-1)); }); }
+  }
+  const aksesuar = { ...(pantolon && { 'Pantolon askılığı': pantolon * FIYAT.ic.pantolon }), ...(kavis?.sekilli && { 'Şekilli CNC kesim': kavis.sekilli * FIYAT.sekilliKesim }) };
   const sirali = Object.fromEntries(Object.entries(gruplar).sort((a, b) => (a[1].tip === 'cekmece') - (b[1].tip === 'cekmece'))); // kulp ayarı önce kapağı seçer
-  return { parcalar: s, gruplar: sirali, hucreler, yuz, ...(pantolon && { aksesuar: { 'Pantolon askılığı': pantolon * FIYAT.ic.pantolon } }) };
+  return { parcalar: s, gruplar: sirali, hucreler, yuz, ...(Object.keys(aksesuar).length && { aksesuar }), ...(kavis && { kavis: [kavis] }) };
 }
 
 // --- Kullanışlılık uyarıları ---

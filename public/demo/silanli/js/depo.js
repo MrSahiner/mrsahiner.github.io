@@ -1,5 +1,6 @@
 // Demo verisi tarayıcıda (localStorage) tutulur. Gerçek sürümde bu dosyanın yerini sunucu API'si alır.
 import { ORNEKLER, fiyat } from './mobilya.js';
+import { MALZEME, KALAN_ENAZ } from './ayar.js';
 import { temizTasarim } from './dogrula.js';
 import { sigarTemiz } from './sigar.js';
 import { numuneTemiz, yorumTemiz } from './guven.js';
@@ -93,3 +94,29 @@ export const ekIsler = () => dizi('sln-isler');
 export const isEkle = i => fotoYeri(i) && yaz('sln-isler', [{ id: 'ek' + Date.now(), ...i }, ...ekIsler()]);
 export const isGuncelle = (id, o) => fotoYeri(o) && yaz('sln-isler', ekIsler().map(i => i.id === id ? { ...i, ...o } : i));
 export const isSil = id => yaz('sln-isler', ekIsler().filter(x => x.id !== id));
+
+// Kalan levha stoğu: { enaz: { kisa, uzun }, eklenen: { [sipariş no]: dizilim imzası }, liste: [{ id, mal, kal, boy (damar yönü), en, siparis, tarih, kullanim: null | { no, tarih } }] }
+// Stok yalnız atölyenin onayıyla değişir; fiyatı etkilemez. Bir kalan parça tek siparişte kullanılır, bir siparişin kalanı bir kez eklenir
+const BOS_STOK = { enaz: KALAN_ENAZ, eklenen: {}, liste: [] };
+const sayiMi = (v, a, b) => Number.isFinite(v) && v >= a && v <= b, metinMi = (v, n = 40) => typeof v === 'string' && v.length > 0 && v.length <= n, noMu = v => typeof v === 'string' && /^SL-\d+$/.test(v), duzMu = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const kalanGecerli = t => duzMu(t) && metinMi(t.id) && MALZEME[t.mal]?.levha !== false && !!MALZEME[t.mal] && sayiMi(t.kal, 1, 100) && sayiMi(t.boy, 50, 6000) && sayiMi(t.en, 50, 6000) && noMu(t.siparis) && metinMi(t.tarih) && (t.kullanim === null || duzMu(t.kullanim) && noMu(t.kullanim.no) && metinMi(t.kullanim.tarih));
+export const enazGecerli = e => duzMu(e) && sayiMi(e.kisa, 100, 2000) && sayiMi(e.uzun, 100, 3000) && e.kisa <= e.uzun;
+export const stokGecerli = v => duzMu(v) && enazGecerli(v.enaz) && duzMu(v.eklenen) && Object.entries(v.eklenen).every(([a, b]) => noMu(a) && metinMi(b)) && Array.isArray(v.liste) && v.liste.every(kalanGecerli) && new Set(v.liste.map(t => t.id)).size === v.liste.length;
+export function stok() { const v = oku('sln-stok', null); if (stokGecerli(v)) return v; if (!duzMu(v)) return structuredClone(BOS_STOK); return { enaz: enazGecerli(v.enaz) ? v.enaz : BOS_STOK.enaz, eklenen: duzMu(v.eklenen) ? v.eklenen : {}, liste: (Array.isArray(v.liste) ? v.liste : []).filter((t, i, l) => kalanGecerli(t) && l.findIndex(q => q?.id === t.id) === i) }; }
+const stokIs = f => { const s = stok(), h = f(s); return h || (yaz('sln-stok', s) ? '' : 'Kaydedilemedi: tarayıcı veri saklamaya izin vermiyor.'); }; // işlemler hata metni döndürür, boşsa oldu
+export const stokEnaz = enaz => stokIs(s => { if (!enazGecerli(enaz)) return 'Kısa kenar 10 ile 200 cm, uzun kenar 10 ile 300 cm arasında ve kısa kenardan küçük olmayacak biçimde yazılmalı.'; s.enaz = enaz; });
+export const stokEkle = (no, parcalar, imza) => stokIs(s => {
+  if (Object.hasOwn(s.eklenen, no)) return 'Bu siparişin kalanı stoğa zaten eklenmiş.'; if (!parcalar.length) return 'Stoğa eklenecek kadar büyük kalan yok.';
+  const tarih = new Date().toISOString(), bas = Math.max(0, ...s.liste.map(t => +t.id.slice(1) || 0)); s.eklenen[no] = imza; s.liste.push(...parcalar.map(({ mal, kal, boy, en }, i) => ({ id: 'k' + (bas + i + 1), mal, kal, boy, en, siparis: no, tarih, kullanim: null })));
+});
+export const stokEkleGeri = no => stokIs(s => {
+  const k = s.liste.find(t => t.siparis === no && t.kullanim); if (k) return `Bu siparişten kalan bir parça ${k.kullanim.no} siparişinde kullanılıyor. Önce oradaki kullanımı geri alın.`;
+  delete s.eklenen[no]; s.liste = s.liste.filter(t => t.siparis !== no);
+});
+const KILIT = 'Bu siparişin kalanı stoğa eklenmiş; dizilim değişirse oradaki ölçüler yanlış kalır. Önce o eklemeyi geri alın.';
+export const stokKullan = (id, no) => stokIs(s => {
+  const t = s.liste.find(t => t.id === id); if (!t) return 'Bu parça stokta artık yok.'; if (t.kullanim) return `Bu parça ${t.kullanim.no} siparişinde kullanılıyor.`; if (t.siparis === no) return 'Parça bu siparişin kendi kalanıdır.'; if (Object.hasOwn(s.eklenen, no)) return KILIT;
+  t.kullanim = { no, tarih: new Date().toISOString() };
+});
+export const stokGeriAl = id => stokIs(s => { const t = s.liste.find(t => t.id === id); if (!t?.kullanim) return 'Bu parça kullanımda değil.'; if (Object.hasOwn(s.eklenen, t.kullanim.no)) return KILIT; t.kullanim = null; });
+export const stokSil = id => stokIs(s => { const t = s.liste.find(t => t.id === id); if (!t) return 'Bu parça stokta artık yok.'; if (t.kullanim) return `Bu parça ${t.kullanim.no} siparişinde kullanılıyor. Önce kullanımı geri alın.`; s.liste = s.liste.filter(q => q !== t); });

@@ -31,7 +31,8 @@ import { kolP, kolYap, kolCanli, konum, plana } from './kose.js';
 import { koseFormKur } from './kose-form.js';
 import { kabloHtml, kabloDegisti, kabloTikla, kabloSil, delikSec, seciliDelik } from './ekform.js';
 import { kesonHtml, kesonDegisti, kesonTikla } from './keson.js';
-import { TABLA } from './teker.js';
+import { kavisCizer } from './kavis-cizer.js';
+import { TABLA, ayakBoyu } from './teker.js';
 import { olcuKur } from './olcu.js';
 import { giysiKur, giysiSil } from './giysi.js';
 import { hazirSecim, kulpSec, sinirla as sinirKurali, secimFarki, farkYazi } from './fark.js';
@@ -48,7 +49,7 @@ const SEC = {
 };
 const { tekerlek: _t, ...SEC_SABIT } = SEC.ayak; // çalışma masasının yan panelleri zemine bastığı için tekerlek takılmaz
 let isikAcik = true, asama = 1, insan = false, giysili = true, giysi = null, yakin = 1;
-let koseForm, kol = 1, kolTaban = [null, null]; // köşe dolapta düzenlenen kol
+let koseForm, yanKavis, kol = 1, kolTaban = [null, null]; // köşe dolapta düzenlenen kol
 const kolNo = () => p.kosede ? kol : 1, kolGor = () => p.kosede ? kolP(p, kol) : p, kolK = () => k.kollar ? k.kollar[kol - 1].k : k; // düz dolapta tasarımın kendisi
 let icg; // “İçinde ne var?” görünümü
 let duvarim, surum = 'hazir', serbest, yuzey, duzen, olcu, yuzde = false, yuva = {};
@@ -134,7 +135,7 @@ function iskelet() {
   <div class="tas-ciz"><svg tabindex="-1" aria-label="Çizim alanı"></svg><p class="ipucu" id="t-cizip"></p><div class="neden" id="c-neden" aria-hidden="true"></div></div><div class="tas-ciz tas-yuz" hidden><svg tabindex="-1" aria-label="Desen ve kulp çizim alanı"></svg></div></div>
   <div class="tas-pan"><div class="tas-kayit"><div role="group" aria-label="Tasarımı sakla"><button type="button" class="btn bos" id="t-kaydet">Kaydet</button><button type="button" class="btn bos" id="t-liste">Tasarımlarım</button><button type="button" class="btn bos" id="t-uzman">Uzman incelesin</button></div><button type="button" class="btn bos foto-ac" id="t-foto" aria-haspopup="dialog">Odanızda görün</button><a class="btn bos wa-sor" id="t-wa" target="_blank" rel="noopener">${waNumara() ? 'WhatsApp’tan sor' : 'WhatsApp’tan gönder'}</a><p class="soluk kucuk" id="t-wa-not"></p><p class="kucuk" id="t-kayit-bilgi" role="status"></p></div><nav class="adimlik" aria-label="Tasarım adımları"></nav><div class="tas-form"></div><div class="tas-form ser-form" hidden></div><div class="tas-form yuz-form" hidden></div><div class="tas-form icg-form" hidden></div>
   <div class="tas-sonraki"><button type="button" class="btn bos"></button></div>
-  <div class="tas-son" data-asama="4"><h2>Tasarımı sakla veya paylaş</h2><div class="ikili2"><button class="btn bos" id="t-sepet">Sepete ekle</button><button class="btn bos" id="t-paylas">Bağlantıyı paylaş</button><button class="btn bos" id="t-yazdir">Yazdır veya PDF al</button></div><p class="kucuk" id="t-son-bilgi" role="status"></p></div></div>
+  <div class="tas-son" data-asama="4"><h2>Tasarımı sakla veya paylaş</h2><div class="ikili2"><button class="btn bos" id="t-sepet">Sepete ekle</button><button class="btn bos" id="t-paylas">Bağlantıyı paylaş</button><button class="btn bos" id="t-yazdir">Yazdır veya PDF al</button></div><button type="button" class="metin" id="t-glb" aria-describedby="t-glb-not">Mimarınız için 3B dosya indirin (GLB)</button><p class="soluk kucuk" id="t-glb-not">Gerçek ölçüdedir. Renkler düzdür; CNC yazı, desen ve kablo deliği bu dosyada görünmez.</p><p class="kucuk" id="t-son-bilgi" role="status"></p></div></div>
   <div class="tas-alt"><div><span class="soluk kucuk" id="t-sure"></span><span class="fiyat-satir"><strong id="t-fiyat"></strong><small id="t-fark" aria-hidden="true"></small></span><button type="button" class="metin dahil-ac" id="t-dahil" aria-expanded="false" aria-controls="t-dahil-kutu">Neler dahil?</button><span class="gizli" id="t-duyur" role="status"></span></div><button type="button" class="metin" id="t-nasil">Nasıl oluştu?</button><button class="btn" id="t-sip">Sipariş ver</button><div class="dahil-kutu" id="t-dahil-kutu" role="region" aria-labelledby="dahil-bas" hidden></div></div></div>`;
   tuval = $('canvas');
   kok.querySelectorAll('[data-mod]').forEach(b => b.onclick = () => { mod = b.dataset.mod; kok.querySelectorAll('[data-mod]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('.tas-gor').classList.toggle('cizim', mod === 'cizim'); acDugme(); model(); });
@@ -160,6 +161,7 @@ function iskelet() {
   kok.addEventListener('click', e => e.target.closest?.('[data-sasirt]') && sasirtBas());
   $('#t-sepet').onclick = () => { $('#t-son-bilgi').innerHTML = gonder.sepet(structuredClone(p)) ? 'Sepete eklendi. <a href="#sepet">Sepete gidin</a>' : 'Sepete eklenemedi: tarayıcı veri saklamaya izin vermiyor.'; };
   $('#t-kaydet').onclick = () => gonder.kaydet(kayitBag()); $('#t-liste').onclick = () => gonder.liste(kayitBag()); $('#t-uzman').onclick = () => gonder.uzman(structuredClone(p));
+  $('#t-glb').onclick = async () => { const b = $('#t-son-bilgi'); try { (await import('./glb.js')).glbIndir(structuredClone(p)); b.textContent = '3B dosya hazırlandı, indirilenlere kaydedilir.'; } catch (e) { console.error(e); b.textContent = '3B dosya hazırlanamadı. Sayfayı yenileyip yeniden deneyin.'; } };
   $('#t-paylas').onclick = () => gonder.paylas(structuredClone(p)); $('#t-yazdir').onclick = () => gonder.yazdir(structuredClone(p));
   kok.querySelectorAll('[data-surum]').forEach(b => b.onclick = () => b.dataset.surum !== surum && surumSec(b.dataset.surum));
   kok.querySelectorAll('[data-goz-sec]').forEach(b => b.onclick = () => { $('.tas').dataset.goz = b.dataset.gozSec; gozYaz(); boyut(); yuzde ? yuzey.ciz() : serbest.ciz(); });
@@ -167,6 +169,7 @@ function iskelet() {
   duzen = duzenKur({ get p() { return kolGor(); }, get k() { return kolK(); }, uygula: (f, alan) => p.kosede ? uygula(q => kolYap(q, kol, f), alan && alan + kol) : uygula(f, alan),
     oynat: (f, alan, t) => { if (!p.kosede) return cek(f, alan, t); if (kolTaban[0] !== t) kolTaban = [t, structuredClone(p)]; cek(q => kolYap(q, kol, f), alan, kolTaban[1]); }, // sürükleme başındaki bütün tasarım saklanır
     bitir: () => { yeniAdim(); hepsi(); }, yenile: () => { form(); gorun(); }, iz: q => olcu?.iz(q) });
+  yanKavis = kavisCizer($('.tas-form'), { al: () => p.kolon ? { hedef: p, bilgi: k.kavis?.[0], derin: Math.max(...yerler(p).map(q => q.d)), alt: ayakBoyu(p.ayak), ust: p.y, olmaz: p.kosede ? 'Köşe dolapta yan panel kavisli yapılmıyor.' : p.tip === 'calisma' ? 'Çalışma masasında yan panel kavisli yapılmıyor.' : '' } : null, kaydet, hafif, hepsi });
   koseForm = koseFormKur({ get p() { return p; }, get k() { return k; }, get kol() { return kol; }, set kol(v) { kol = v; duzen.sec.c = duzen.sec.i = 0; yuzey.birak(); }, uygula, yenile: () => { form(); gorun(); }, sakla, bitir: () => { sonAlan = ''; hepsi(); },
     sur: (f, alan) => { kaydet(alan); if (alan && sonAlan === alan) p = structuredClone(gecmis.at(-1)); f(p); neden(sinirla()); hafif(); k = kur(p); } });
   serbest = serbestKur($('.tas-ciz svg'), $('.ser-form'), { cizNeden: t => { const n = $('#c-neden'); if (n.textContent !== t) n.textContent = t; }, get p() { return p; }, set p(v) { p = v; }, kaydet, hafif, hepsi, geri, ileriAl, vazgec, duvar: () => duvarim.html(), duvarTasi, gecmisVar: () => gecmis.length > 0, ileriVar: () => ileri.length > 0, sakla, secim, renk, SEC, acGoster, ucGoster, asamaSec, asama: () => asama, yeniAdim, turOku, yuzAc, yaziKisa, yaziAl, kulpOzet, kulpSec: kulpDegis, sigdir: desenlerSigdir });
@@ -293,6 +296,7 @@ function form() {
   <section data-asama="3">${SASIRT_HTML}${renk(m ? 'Ahşap' : 'Gövde', 'malzeme')}
   ${cepheVar ? renk('Kapak ve çekmece', 'kapakMalzeme') : ''}<button type="button" class="btn bos" data-numune-sec aria-haspopup="dialog">Renk numunesi isteyin</button></section>
   <section data-asama="4">${cepheVar ? (kapakVar ? p.acilim === 'kepenk' ? '<p class="soluk kucuk">Kepenk çıtalı ve düzdür, kapak yüzeyi seçilmez.</p>' : secim('Kapak yüzeyi', 'kapak', SEC.kapak) : '') + (k.hucreler.some(h => h.tur === 2) || p.keson ? secim('Çekmece yüzeyi (CNC)', 'cekmeceYuzey', SEC.cnc, cekmeceYuzeyi(p)) : '') + secim('Kulp', 'kulp', SEC.kulp, kulpAyari(p, kapakVar ? 'kapak' : 'cekmece').model) + (donanimAdedi(k).mentese ? secim('Menteşe', 'mentese', SEC.mentese) : '') + (donanimAdedi(k).ray ? secim('Çekmece rayı', 'ray', SEC.ray) : '') : ''}
+  ${yanKavis.html()}
   <div class="alan"><label for="t-yazi">CNC ile kazınacak yazı (isteğe bağlı)</label><input id="t-yazi" maxlength="60" value="${yaziAl().replace(/[&"<]/g, c => ({ '&': '&amp;', '"': '&quot;', '<': '&lt;' })[c])}" placeholder="Örneğin bir isim veya tarih" autocomplete="off"></div>
   ${koseForm.kolSec('Desen ve kulp çizimi bu kolun kapaklarını açar.')}${yuzDugme(cepheVar, kulpOzet())}
   ${kabloHtml(p, k)}

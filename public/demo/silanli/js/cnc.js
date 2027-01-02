@@ -52,8 +52,9 @@ function menteseIsle(g, x0, x1, y0, y1, delik, raflar = []) { // 35 mm menteşe 
   else if (g.tip === 'devrik') for (const X of cok([x0 + pay(y.w), x1 - pay(y.w)], y.w > 900 ? 3 : 2)) del(X, g.yon < 0 ? y1 - 22.5 : y0 + 22.5);
 }
 
-export function cncParcalar(p) {
-  const k = kur(p), L = new Map(), ds = dolular(p), ust = Math.max(...k.parcalar.map(s => s.p[1] + s.b[1] / 2));
+// Parça parça dış hat ve işlem: [{ s, kat, o }]; aynı parçalar birleştirilmez (parça numarası ve plaka dosyası kullanır)
+export function cncHam(p, k = kur(p)) {
+  const hep = [], ds = dolular(p), ust = Math.max(...k.parcalar.map(s => s.p[1] + s.b[1] / 2));
   const uc = k.yuz.filter(q => q.yuzey === 'sag' || q.yuzey === 'sol');
   for (const s of k.parcalar) {
     if (s.sus || s.m === 'metal' || s.masif || MALZEME[malz(p, s.m)].levha === false) continue; // cam ve ayna CNC'ye girmez
@@ -92,40 +93,53 @@ export function cncParcalar(p) {
     const o = { ad: s.keson ? kolAdi(s) : s.ad, en: y2(x1 - x0), boy: y2(y1 - y0), kal, malzeme: MALZEME[malz(p, s.m)].ad, bant: bantYeri(p, s), dis: dis.map(yer), yollar: yollar.map(q => ({ ...q, yol: q.yol.map(yer) })), yazilar, delikler: delikler.map(q => { const [x, y] = yer([q.x, q.y]); return { ...q, x, y }; }), islem: '', uyari: [...new Set(uyari)] };
     if (g) { const st = s.ad === 'Çekmece önü' ? g.islem || cekmeceYuzeyi(p) : g.yuzey || p.kapak; if (st && st !== 'duz') o.islem = `Yüzey: ${KAPAKLAR[st].toLocaleLowerCase('tr')}`; }
     if (s.kenar?.w) { o.kenar = `Kenar işlemi: ${kenarYazi(s.kenar)}, ${Math.round(s.kenar.boy)} mm çevre, ${bicak(s.kenar)}; atölye bıçağına göre doğrulanır`; o.islem = [o.islem, `Kenar: ${kenarYazi(s.kenar)}`].filter(Boolean).join(', '); } // dış hat değişmez
-    for (const [ad, kat] of katla(s) || [[o.ad, 0]]) { const q = !kat ? o : { ...o, ad, kal: kal / 2, ...(kat === 2 && { bant: '', yollar: [], yazilar: [], uyari: [] }) }; ekle(q); } // alt kata yalnız boydan boya delik açılır; kenar profili yapıştırmadan sonra işlenir
+    for (const [ad, kat] of katla(s) || [[o.ad, 0]]) { const q = !kat ? o : { ...o, ad, kal: kal / 2, ...(kat === 2 && { bant: '', yollar: [], yazilar: [], uyari: [] }) }; hep.push({ s, kat, o: q }); } // alt kata yalnız boydan boya delik açılır; kenar profili yapıştırmadan sonra işlenir
   }
-  function ekle(o) { const a = JSON.stringify(o); L.has(a) ? L.get(a).adet++ : L.set(a, { id: 'p' + (L.size + 1), ...o, adet: 1 });
-  }
+  return hep;
+}
+export function cncParcalar(p, k) {
+  const L = new Map();
+  for (const { o } of cncHam(p, k)) { const a = JSON.stringify(o); L.has(a) ? L.get(a).adet++ : L.set(a, { id: 'p' + (L.size + 1), ...o, adet: 1 }); }
   return [...L.values()].sort((a, b) => (b.yollar.length + b.yazilar.length > 0) - (a.yollar.length + a.yazilar.length > 0));
 }
 
 const grupla = l => { const m = {}; for (const y of l) (m[y.ad + y.cap] ??= []).push(y); return Object.values(m); }; // iç içe alanlarda içteki ada olarak kalır
-const kac = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const yolD = (l, h) => l.map(([x, y], i) => `${i ? 'L' : 'M'}${y2(x)} ${y2(h - y)}`).join('');
+export const kac = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+export const yolD = (l, h) => l.map(([x, y], i) => `${i ? 'L' : 'M'}${y2(x)} ${y2(h - y)}`).join('');
+// Kesilen katmanlar: bir parçanın ya da bütün bir levhanın (ortak koordinatta) dış hatları, yolları, yazıları ve delikleri
+export const parcaSvg = (ps, h) => `<g id="DIS_HAT" fill="none" stroke="#1d3f9e" stroke-width="2">${ps.map(q => `<path d="${yolD(q.dis, h)}Z"/>`).join('')}</g>
+<g id="YOLLAR" stroke="#c42a18" stroke-linecap="round" stroke-linejoin="round">${ps.map(q => grupla(q.yollar.filter(y => y.tip === 'cep')).map(l => `<path d="${l.map(y => yolD(y.yol, h) + 'Z').join('')}" fill="#c42a18" fill-opacity=".35" fill-rule="evenodd" stroke-width="1"/>`).join('') + q.yollar.filter(y => y.tip !== 'cep').map(y => `<path d="${yolD(y.yol, h)}" fill="none" stroke-width="${y.cap}"/>`).join('')).join('')}</g>
+<g id="YAZI" fill="#c42a18" text-anchor="middle">${ps.flatMap(q => q.yazilar).map(t => `<text transform="translate(${y2(t.x)} ${y2(h - t.y)}) rotate(${-t.aci})${t.ayna ? ' scale(-1 1)' : ''}" y="${y2(t.h * 0.34)}" textLength="${y2(t.g)}" lengthAdjust="spacingAndGlyphs" font-family="Archivo, Arial, sans-serif" font-weight="600" font-size="${y2(t.h)}">${kac(t.metin)}</text>`).join('')}</g>
+<g id="DELIK" fill="none" stroke="#121a33" stroke-width="1">${ps.flatMap(q => q.delikler).map(d => `<circle cx="${d.x}" cy="${y2(h - d.y)}" r="${d.cap / 2}"${d.arka ? ' stroke-dasharray="5 3"' : ''}/>`).join('')}</g>`;
 export function cncSvg(q) {
   const pay = 10, W = y2(q.en + 2 * pay), H = y2(q.boy + 2 * pay), h = q.boy;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="${-pay} ${-pay} ${W} ${H}" role="img" aria-label="${kac(q.ad)}, ${q.en} × ${q.boy} mm">
-${q.kenar ? `<desc id="KENAR_NOTU">${kac(q.kenar)}</desc>\n` : ''}<g id="DIS_HAT" fill="none" stroke="#1d3f9e" stroke-width="2"><path d="${yolD(q.dis, h)}Z"/></g>
-<g id="YOLLAR" stroke="#c42a18" stroke-linecap="round" stroke-linejoin="round">${grupla(q.yollar.filter(y => y.tip === 'cep')).map(l => `<path d="${l.map(y => yolD(y.yol, h) + 'Z').join('')}" fill="#c42a18" fill-opacity=".35" fill-rule="evenodd" stroke-width="1"/>`).join('')}${q.yollar.filter(y => y.tip !== 'cep').map(y => `<path d="${yolD(y.yol, h)}" fill="none" stroke-width="${y.cap}"/>`).join('')}</g>
-<g id="YAZI" fill="#c42a18" text-anchor="middle">${q.yazilar.map(t => `<text transform="translate(${y2(t.x)} ${y2(h - t.y)}) rotate(${-t.aci})${t.ayna ? ' scale(-1 1)' : ''}" y="${y2(t.h * 0.34)}" textLength="${y2(t.g)}" lengthAdjust="spacingAndGlyphs" font-family="Archivo, Arial, sans-serif" font-weight="600" font-size="${y2(t.h)}">${kac(t.metin)}</text>`).join('')}</g>
-<g id="DELIK" fill="none" stroke="#121a33" stroke-width="1">${q.delikler.map(d => `<circle cx="${d.x}" cy="${y2(h - d.y)}" r="${d.cap / 2}"${d.arka ? ' stroke-dasharray="5 3"' : ''}/>`).join('')}</g>
+${q.kenar ? `<desc id="KENAR_NOTU">${kac(q.kenar)}</desc>\n` : ''}${parcaSvg([q], h)}
 </svg>`;
 }
 // R12 ASCII DXF, birim mm. Katmanlar: DIS_HAT, KESICI_x, CEP_x, YAZI, DELIK_x, DELIK_ARKA_x, BILGI (kesilmez)
-export function cncDxf(liste) {
+// Ortak yazıcı: katman tanımlar, çizgi, parça ve açıklama yazar
+export function dxfYazici() {
   const v = [], kat = new Map([['DIS_HAT', 5]]), yaz = (...c) => v.push(...c), n = x => (Math.round(x * 1000) / 1000 + 0).toString(), ek = (ad, renk) => { if (!kat.has(ad)) kat.set(ad, renk); return ad; }, cap = c => String(c).replace(/\D/g, '_');
-  const metin = s => String(s).replace(/[\r\n]+/g, ' ').replace(/[^\x20-\x7e]/g, c => '\\U+' + c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0'));
+  const kacis = s => String(s).replace(/[\r\n]+/g, ' ').replace(/[^\x20-\x7e]/g, c => '\\U+' + c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0'));
   const cizgi = (l, ad, kapat) => { const a = l[0], z = l.at(-1), es = l.length > 2 && Math.hypot(a[0] - z[0], a[1] - z[1]) < 0.02; yaz(0, 'POLYLINE', 8, ad, 66, 1, 10, 0, 20, 0, 30, 0, 70, es || kapat ? 1 : 0); for (const [x, y] of es ? l.slice(0, -1) : l) yaz(0, 'VERTEX', 8, ad, 10, n(x), 20, n(y), 30, 0); yaz(0, 'SEQEND', 8, ad); };
-  let dx = 0, dy = 0, satir = 0;
+  return { cizgi, kat: ek, metin: (x, y, boy, t, ad) => yaz(0, 'TEXT', 8, ad, 10, n(x), 20, n(y), 30, 0, 40, n(boy), 1, kacis(t)),
+    parca(q, dx = 0, dy = 0) {
+      const T = ([x, y]) => [x + dx, y + dy]; cizgi(q.dis.map(T), 'DIS_HAT', true);
+      for (const y of q.yollar) if (y.yol.length > 1) cizgi(y.yol.map(T), ek((y.tip === 'cep' ? 'CEP_' : 'KESICI_') + cap(y.cap), y.tip === 'cep' ? 6 : 1), y.tip === 'cep');
+      for (const d of q.delikler) yaz(0, 'CIRCLE', 8, ek((d.arka ? 'DELIK_ARKA_' : 'DELIK_') + cap(d.cap), 3), 10, n(d.x + dx), 20, n(d.y + dy), 30, 0, 40, n(d.cap / 2));
+      for (const t of q.yazilar) { const a = t.aci * RAD, u = (i, j) => T([t.x + i * Math.cos(a) - j * Math.sin(a), t.y + i * Math.sin(a) + j * Math.cos(a)]), [x1, y1] = u(-t.g / 2, -t.h * 0.35), [x2, yy] = u(t.g / 2, -t.h * 0.35); yaz(0, 'TEXT', 8, ek('YAZI', 2), 10, n(x1), 20, n(y1), 30, 0, 40, n(t.h * 0.7), 1, kacis(t.metin), 50, n(t.aci), 71, t.ayna ? 2 : 0, 72, 5, 11, n(x2), 21, n(yy), 31, 0); }
+    },
+    bitir: () => [0, 'SECTION', 2, 'HEADER', 9, '$ACADVER', 1, 'AC1009', 0, 'ENDSEC', 0, 'SECTION', 2, 'TABLES', 0, 'TABLE', 2, 'LAYER', 70, kat.size, ...[...kat].flatMap(([ad, r]) => [0, 'LAYER', 2, ad, 70, 0, 62, r, 6, 'CONTINUOUS']), 0, 'ENDTAB', 0, 'ENDSEC', 0, 'SECTION', 2, 'ENTITIES', ...v, 0, 'ENDSEC', 0, 'EOF', ''].join('\r\n') };
+}
+export function cncDxf(liste) { // parçalar yan yana, levhaya dizilmeden
+  const d = dxfYazici(); let dx = 0, dy = 0, satir = 0;
   for (const q of liste) {
-    if (dx && dx + q.en > 6000) { dx = 0; dy += satir + 160; satir = 0; } const T = ([x, y]) => [x + dx, y + dy];
-    cizgi(q.dis.map(T), 'DIS_HAT', true);
-    for (const y of q.yollar) if (y.yol.length > 1) cizgi(y.yol.map(T), ek((y.tip === 'cep' ? 'CEP_' : 'KESICI_') + cap(y.cap), y.tip === 'cep' ? 6 : 1), y.tip === 'cep');
-    for (const d of q.delikler) yaz(0, 'CIRCLE', 8, ek((d.arka ? 'DELIK_ARKA_' : 'DELIK_') + cap(d.cap), 3), 10, n(d.x + dx), 20, n(d.y + dy), 30, 0, 40, n(d.cap / 2));
-    for (const t of q.yazilar) { const a = t.aci * RAD, u = (i, j) => T([t.x + i * Math.cos(a) - j * Math.sin(a), t.y + i * Math.sin(a) + j * Math.cos(a)]), [x1, y1] = u(-t.g / 2, -t.h * 0.35), [x2, yy] = u(t.g / 2, -t.h * 0.35); yaz(0, 'TEXT', 8, ek('YAZI', 2), 10, n(x1), 20, n(y1), 30, 0, 40, n(t.h * 0.7), 1, metin(t.metin), 50, n(t.aci), 71, t.ayna ? 2 : 0, 72, 5, 11, n(x2), 21, n(yy), 31, 0); }
-    yaz(0, 'TEXT', 8, ek('BILGI', 8), 10, n(dx), 20, n(dy + q.boy + 25), 30, 0, 40, 30, 1, metin(`${q.ad}, ${q.en} x ${q.boy} x ${q.kal} mm, ${q.adet} adet, ${q.malzeme}`));
-    if (q.kenar) yaz(0, 'TEXT', 8, ek('KENAR_NOTU', 4), 10, n(dx), 20, n(dy + q.boy + 75), 30, 0, 40, 30, 1, metin(q.kenar));
+    if (dx && dx + q.en > 6000) { dx = 0; dy += satir + 160; satir = 0; }
+    d.parca(q, dx, dy);
+    d.metin(dx, dy + q.boy + 25, 30, `${q.ad}, ${q.en} x ${q.boy} x ${q.kal} mm, ${q.adet} adet, ${q.malzeme}`, d.kat('BILGI', 8));
+    if (q.kenar) d.metin(dx, dy + q.boy + 75, 30, q.kenar, d.kat('KENAR_NOTU', 4));
     dx += q.en + 120; satir = Math.max(satir, q.boy);
   }
-  return [0, 'SECTION', 2, 'HEADER', 9, '$ACADVER', 1, 'AC1009', 0, 'ENDSEC', 0, 'SECTION', 2, 'TABLES', 0, 'TABLE', 2, 'LAYER', 70, kat.size, ...[...kat].flatMap(([ad, r]) => [0, 'LAYER', 2, ad, 70, 0, 62, r, 6, 'CONTINUOUS']), 0, 'ENDTAB', 0, 'ENDSEC', 0, 'SECTION', 2, 'ENTITIES', ...v, 0, 'ENDSEC', 0, 'EOF', ''].join('\r\n');
+  return d.bitir();
 }

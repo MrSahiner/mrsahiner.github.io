@@ -9,6 +9,8 @@ import { KULP, KULP_RENK, kulpAyari } from './kulp.js';
 import { bolmeler, egik, ortakYan, sekilYol, sinirlar } from './serbest-model.js';
 import { kavisListe, koseListe, aciYazi } from './kenar.js';
 import { cncParcalar } from './cnc.js';
+import { numarala, birlesikKesim } from './parca-no.js';
+import { levhalar } from './levha.js';
 import { duvarBolumu } from './duvar-cizim.js';
 import { dokumuBirak, kolonOzeti } from './yazdir.js';
 import { koseNotlari, birlesmeSirasi } from './kose.js';
@@ -98,7 +100,7 @@ function icKose(l) {
 }
 // Bir parçanın bantlanacak kenar boyu (mm). Değerler mobilya.js'teki bantYeri ile aynıdır.
 export function bantMm(r) {
-  if (r.bant === 'Ön kenar') return r.boy; // ön kenar damar yönündedir
+  if (r.bant === 'Ön kenar') return r.bantBoy || r.boy; // ön kenar damar yönündedir
   if (r.bant === 'İç köşe, iki kenar' && r.yol) return icKose(r.yol);
   if (r.bant === 'Bütün çevre' && r.yol) return r.yol.reduce((t, a, i) => { const b = r.yol[(i + 1) % r.yol.length]; return t + Math.hypot(b[0] - a[0], b[1] - a[1]); }, 0);
   return r.bant ? 2 * (r.boy + r.en) : 0; // Dört kenar
@@ -106,15 +108,7 @@ export function bantMm(r) {
 export const bantMetre = l => l.reduce((t, r) => t + bantMm(r) * r.adet, 0) / 1000;
 export const bantToplam = l => `<p class="kucuk">Toplam kenar bandı yaklaşık ${sayi(bantMetre(l), 1)} m. Fire payı eklenmemiştir.</p>`;
 
-// Siparişin bütün kalemleri: adetle çarpılır, aynı parçalar birleştirilir
-export function birlesikKesim(kalemler) {
-  const L = new Map();
-  for (const q of kalemler) for (const r of M.kesimListesi(q.tasarim)) {
-    const { adet, ...o } = r, a = JSON.stringify(o), n = adet * (Number(q.adet) || 1);
-    L.has(a) ? L.get(a).adet += n : L.set(a, { ...o, adet: n });
-  }
-  return [...L.values()].sort((a, b) => a.malzeme.localeCompare(b.malzeme, 'tr') || b.kal - a.kal || b.boy - a.boy);
-}
+export { birlesikKesim };
 export function birlesikCam(kalemler) { // siparişin cam ve ayna ölçüleri, adetle çarpılır
   const L = new Map();
   for (const q of kalemler) for (const r of M.camListesi(q.tasarim)) { const { adet, ...o } = r, a = JSON.stringify(o), n = adet * (Number(q.adet) || 1); L.has(a) ? L.get(a).adet += n : L.set(a, { ...o, adet: n }); }
@@ -125,6 +119,11 @@ export const camSatir = r => [r.ad, r.boy, r.en, r.kal, r.adet, r.tur, r.not];
 export const camTablosu = (l, baslik, h = 'h3') => l.length ? `<${h}>${baslik}</${h}>${tablo('Cam ve ayna siparişi tablosu', CAM_BASLIK, l.map(r => camSatir(r).map(v => typeof v === 'string' ? k(v) : v)))}` : ''; // cam ve ayna yoksa hiç görünmez
 // Plaka sayısı: birleşik parçalar, mobilya.js'teki yerleşimle
 export const plakaOzeti = liste => M.yerlestir(liste).map(({ ad, plaka, plakalar: l }) => ({ ad, olcu: `${plaka.boy} × ${plaka.en}`, plaka: l.length, parca: l.reduce((t, q) => t + q.parcalar.length, 0), doluluk: l.reduce((t, q) => t + q.doluluk, 0) / l.length }));
+// Stoktan kalan levha kullanılıyorsa: önce onlar, sonra yeni levhalar
+export function stokluPlaka(l) {
+  const g = new Map(); for (const L of l) { const a = `${L.ad}|${L.olcu.boy} × ${L.olcu.en}|${L.stok ? 1 : ''}`, e = g.get(a) || g.set(a, { ad: L.ad + (L.stok ? ', stoktan kalan' : ''), olcu: `${L.olcu.boy} × ${L.olcu.en}`, plaka: 0, parca: 0, doluluk: 0 }).get(a); e.plaka++; e.parca += L.dolu.length; e.doluluk += L.doluluk; }
+  return plakaTablosu([...g.values()].map(e => ({ ...e, doluluk: e.doluluk / e.plaka })));
+}
 export const plakaTablosu = l => l.length ? tablo('Plaka sayısı tablosu', ['Levha', 'Ölçüsü (mm)', 'Plaka', 'Parça', 'Ortalama doluluk'],
   l.map(g => [k(g.ad), g.olcu, g.plaka, g.parca, `%${Math.round(g.doluluk * 100)}`])) : '<p class="soluk">Plakadan kesilecek parça yok.</p>';
 
@@ -148,7 +147,7 @@ function kenarBolumu(p) {
   return l.length ? `<h3>Tabla kenar işlemi</h3>${tanim(l)}` : '';
 }
 const bos = '<span class="ie-bos"></span>';
-function kalemBolumu(q, i) {
+function kalemBolumu(q, i, N) {
   const p = q.tasarim, adet = Number(q.adet) || 1;
   const kesim = M.kesimListesi(p), donan = donanim(p), parcalar = cncParcalar(p).filter(islemli);
   const notlar = [...desenUyarilari(p), M.yedekNotu(M.kur(p), p.acilim), ...(p.kosede ? koseNotlari(p).map(q => q.t) : [])].filter(Boolean);
@@ -161,12 +160,12 @@ function kalemBolumu(q, i) {
     ${duvarBolumu(p, { tablo, tanim })}
     ${p.kosede ? `<h3>Köşede birleştirme sırası</h3><ol>${birlesmeSirasi(p).map(t => `<li>${k(t)}</li>`).join('')}</ol>` : ''}
     <h3>Kesim listesi (bir mobilya için, ${adet} adet üretilecek)</h3>
-    ${tablo('Kesim listesi', ['Parça', 'Boy', 'En', 'Kalınlık', 'Adet', 'Malzeme', 'Kenar bandı'], kesim.map(r => [k(parcaAdi(r)), r.boy, r.en, r.kal, r.adet, k(r.malzeme), k(bantYazi(r))]))}
+    ${tablo('Kesim listesi', ['No', 'Parça', 'Boy', 'En', 'Kalınlık', 'Adet', 'Malzeme', 'Kenar bandı'], kesim.map(r => [N.no(r), k(parcaAdi(r)), r.boy, r.en, r.kal, r.adet, k(r.malzeme), k(bantYazi(r))]))}
     ${bantToplam(kesim)}
     ${camTablosu(M.camListesi(p), 'Cam ve ayna siparişi (bir mobilya için)')}
     ${kenarBolumu(p)}<h3>Delikli ve desenli parçalar</h3>
-    ${parcalar.length ? tablo('Delikli ve desenli parçalar', ['Parça', 'En × boy (mm)', 'Kalınlık', 'Adet', 'İşlem', 'Uyarı'],
-      parcalar.map(pa => [k(pa.ad), `${sayi(pa.en, 1)} × ${sayi(pa.boy, 1)}`, sayi(pa.kal, 1), pa.adet, k(parcaOzeti(pa)), k((pa.uyari || []).join(' '))])) : '<p>Delik veya desen işlenecek parça yok.</p>'}
+    ${parcalar.length ? tablo('Delikli ve desenli parçalar', ['No', 'Parça', 'En × boy (mm)', 'Kalınlık', 'Adet', 'İşlem', 'Uyarı'],
+      parcalar.map(pa => [N.cncEtiket(pa, i), k(pa.ad), `${sayi(pa.en, 1)} × ${sayi(pa.boy, 1)}`, sayi(pa.kal, 1), pa.adet, k(parcaOzeti(pa)), k((pa.uyari || []).join(' '))])) : '<p>Delik veya desen işlenecek parça yok.</p>'}
     <h3>Donanım (bir mobilya için)</h3>
     ${donan.length ? tablo('Donanım listesi', ['Parça', 'Ölçü', 'Adet'], donan.map(d => [k(d.ad), k(d.olcu || 'Standart'), d.adet])) : '<p>Hazır alınacak donanım yok.</p>'}
     ${notlar.length ? `<h3>Dikkat edilecekler</h3>${notlar.map(n => `<p>${k(n)}</p>`).join('')}` : ''}
@@ -174,28 +173,29 @@ function kalemBolumu(q, i) {
     ${tablo('Kontrol satırları', ['Aşama', 'Yapan', 'İmza', 'Tarih'], ['Kesim', 'Montaj', 'Yüzey', 'Kalite'].map(a => [a, bos, bos, bos]))}
   </section>`;
 }
-export function isEmriHtml(s) {
+// stokta: bu siparişte kullanılması onaylanmış kalan levhalar
+export function isEmriHtml(s, stokta = []) {
   const m = s.musteri, randevu = randevuYazi(s.randevu);
   const notlar = [['Müşteri notu', m.not], ['Atölye notu', s.kesin?.not], ['Müşteri cevabı', s.kesin?.mesaj]].filter(q => q[1]);
-  const liste = birlesikKesim(s.kalemler);
+  const N = numarala(s.kalemler), liste = N.satirlar;
   return `<header><b>${k(FIRMA.tam)}</b><span>${tarih(Date.now())}</span></header>
   <h1>İş emri ${k(s.no)}</h1>
   ${tanim([['Müşteri', m.ad], ['İlçe', m.ilce], ['Yerinde ölçü', randevu || 'Randevu yok'], ['Sipariş tarihi', tarih(s.tarih)]])}
   ${s.tasarimDegisti ? `<p><b>${YENIDEN_ONAY}.</b></p>` : onayYazi(s) ? `<p><b>${onayYazi(s)}.</b></p>` : ''}
   <h3>Notlar</h3>${notlar.length ? notlar.map(([a, n]) => `<p><b>${a}:</b> ${k(n)}</p>`).join('') : '<p>Not yok.</p>'}
   ${Array.isArray(s.sigar) && s.sigar.length ? `<h3>Taşıma yolu (müşterinin yazdığı ölçüler, ön hesap)</h3><ul>${s.sigar.slice(0, 20).map(t => `<li>${k(String(t).slice(0, 300))}</li>`).join('')}</ul>` : ''}
-  <h3>Plaka özeti (bütün sipariş)</h3>${plakaTablosu(plakaOzeti(liste))}
+  <h3>Plaka özeti (bütün sipariş)</h3>${stokta.length ? stokluPlaka(levhalar(N, stokta)) : plakaTablosu(plakaOzeti(liste))}
   ${bantToplam(liste)}
   ${camTablosu(birlesikCam(s.kalemler), 'Cam ve ayna siparişi (bütün sipariş)')}
-  ${s.kalemler.map(kalemBolumu).join('')}`;
+  ${s.kalemler.map((q, i) => kalemBolumu(q, i, N)).join('')}`;
 }
-// Yazdırma penceresi açılamazsa false döner
-export function isEmriYazdir(siparis) {
+export const isEmriYazdir = (siparis, stokta) => { let html; try { html = isEmriHtml(siparis, stokta); } catch (e) { console.error(e); return Promise.resolve(false); } return yazdirHtml(html); };
+// Verilen içeriği #baski alanında yazdırır. Yazdırma penceresi açılamazsa false döner
+export function yazdirHtml(html) {
   return new Promise(bitti => {
     let acildi = false;
     const once = () => { acildi = true; };
     try {
-      const html = isEmriHtml(siparis);
       let alan = document.getElementById('baski');
       if (!alan) { alan = document.createElement('div'); alan.id = 'baski'; document.body.append(alan); }
       alan.innerHTML = html;

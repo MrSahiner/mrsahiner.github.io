@@ -68,6 +68,7 @@ export function ozellikler(p) {
 export function karsilastir(a, b) {
   const y = ozellikler(b), l = ozellikler(a).map(([ad, v], i) => ({ ad, a: v, b: y[i][1], fark: v !== y[i][1] }));
   const [u, v] = [a, b].map(p => { const h = kur(p).parcalar.find(s => s.kenar)?.kenar; return h ? kenarYazi(h) : p.tip === 'masa' || p.tip === 'smasa' ? KENAR_BICIM.duz : '—'; }); // yalnız biri seçiliyse de satır çıkar
+  const kv = p => (kur(p).kavis || []).map(q => `${q.ad ? q.ad + ' ' : ''}${q.bicim}${q.engel.length ? ' (uygulanmıyor)' : ''}`).join('; ') || 'düz', [ka, kb] = [kv(a), kv(b)]; if (ka !== kb || ka !== 'düz') l.push({ ad: 'Yan panel', a: ka, b: kb, fark: ka !== kb });
   return a.kenarBicim || b.kenarBicim ? [...l, { ad: 'Tabla kenarı', a: u, b: v, fark: u !== v }] : l;
 }
 export function fiyatFarki(a, b) { const f = fiyat(b).toplam - fiyat(a).toplam; return f ? `İkinci tasarım ${tl(Math.abs(f))} daha ${f > 0 ? 'pahalı' : 'ucuz'}.` : 'İki tasarımın fiyatı aynı.'; }

@@ -1,19 +1,23 @@
 // Atölye paneli: siparişler, yapılan işler, teklif istekleri ve fiyatlar
-import { siparisler, siparisGecerli, onayGecerli, durumYaz, siparisSil, siparisGuncelle, kesinGonder, kalemTasarim, ekIsler, isEkle, isGuncelle, isSil, teklifler, teklifYaz, teklifSil, yorumOnay, yorumSil } from './depo.js';
+import { siparisler, siparisGecerli, onayGecerli, durumYaz, siparisSil, siparisGuncelle, kesinGonder, kalemTasarim, ekIsler, isEkle, isGuncelle, isSil, teklifler, teklifYaz, teklifSil, yorumOnay, yorumSil, stok, stokGecerli } from './depo.js';
 import { numuneTemiz, yorumTemiz, yildiz, TESLIM } from './guven.js';
 import * as KAYIT from './liste.js';
 import { onResim } from './resim.js';
 import { temizKayit, temizTasarim } from './dogrula.js';
 import { duvarBolumu, duvarKisa } from './duvar-cizim.js';
-import { ACILIM, KAPAKLAR, TIPLER, tipAdi, kur, kesimListesi, yerlesim, fiyat, kalemHtml, camListesi, siraSiniri, tl, olcu, cm } from './mobilya.js';
+import { ACILIM, KAPAKLAR, TIPLER, tipAdi, kur, kesimListesi, yerlestir, fiyat, kalemHtml, camListesi, siraSiniri, tl, olcu, cm } from './mobilya.js';
 import { duzelt } from './dolap.js';
 import { DURUMLAR, MALZEME, tarifeListe, tarifeYaz, tarifeUygula } from './ayar.js';
 import { gorunus, donanim } from './cizim.js';
 import { KULP } from './kulp.js';
 import { YUZEY, DESEN_RENK, desenAdi, desenUzunluk, dolular, merkezi, kopyaYerleri } from './desen.js';
 import { cncParcalar, cncDxf, cncSvg } from './cnc.js';
+import { numarala } from './parca-no.js';
+import { levhalar } from './levha.js';
+import { atolyeCiz } from './atolye.js';
+import { indir } from './indir.js';
 import { k, tarih, sayi, kucukHarf, masaMi, randevuYazi, desenUyarilari, tablo, tanim, ozetSatirlari, yerlesimTablosu, birlesikCam, camTablosu, camSatir, CAM_BASLIK,
-  parcaAdi, bantYazi, bantToplam, birlesikKesim, plakaOzeti, plakaTablosu, parcaOzeti, isEmriYazdir, YENIDEN_ONAY, onayYazi } from './isemri.js';
+  parcaAdi, bantYazi, bantToplam, plakaOzeti, stokluPlaka, plakaTablosu, parcaOzeti, isEmriYazdir, YENIDEN_ONAY, onayYazi } from './isemri.js';
 
 // Başka sekmede yapılan değişiklikleri açık panele taşır; dinleyici bir kez bağlanır
 let acikPanel = null, dinliyor = false;
@@ -24,7 +28,7 @@ const yaziliyor = kok => {
   return [...kok.querySelectorAll('input, textarea')].some(g => !g.readOnly && g.id !== 'yon-ara' && (g.type === 'file' ? g.files?.length : g.value !== g.defaultValue));
 };
 function depoDegisti(e) {
-  if (e.key !== null && !['sln-siparis', 'sln-teklif', 'sln-tarife'].includes(e.key)) return;
+  if (e.key !== null && !['sln-siparis', 'sln-teklif', 'sln-tarife', 'sln-stok'].includes(e.key)) return;
   if (e.key === null || e.key === 'sln-tarife') tarifeUygula(); // panel sonra açılınca eski fiyat kalmasın
   const d = acikPanel;
   if (!d || !d.kok.isConnected || document.body.dataset.gor !== 'panel') return;
@@ -62,7 +66,7 @@ export function yonetimCiz(kok) {
   const yenileDugme = kok.querySelector('.yon-yenile button');
   const yenile = anahtar => {
     const hepsi = !anahtar;
-    if (hepsi || anahtar === 'sln-siparis' || anahtar === 'sln-tarife') siparisYenile();
+    if (hepsi || anahtar === 'sln-siparis' || anahtar === 'sln-tarife' || anahtar === 'sln-stok') siparisYenile();
     if (hepsi || anahtar === 'sln-teklif') teklifYenile();
     if (hepsi || anahtar === 'sln-tarife') fiyatYenile();
     if (hepsi) { isYenile(); yenileDugme.hidden = true; }
@@ -147,7 +151,7 @@ function siparisBolumu(el) {
 
   function ayrintiCiz() {
     const x = siparisler().find(y => y.no === secili);
-    if (!x) { ayr.innerHTML = '<p class="soluk">Ayrıntı için listeden bir sipariş seçin.</p>'; return; }
+    if (!x) { ayr.innerHTML = '<p class="soluk">Ayrıntı için listeden bir sipariş seçin.</p><section class="yon-kalem yon-atolye" aria-label="Atölye dosyaları"></section>'; atolyeCiz(ayr.querySelector('.yon-atolye'), null, { ikiAsamali }); return; }
     const m = x.musteri, silinmis = m.ad === 'Silindi';
     ayr.innerHTML = `<h2>${k(x.no)}</h2>
       <p>Sipariş tarihi ${tarih(x.tarih)}, toplam <b>${k(tl(x.toplam))}</b></p>
@@ -180,6 +184,7 @@ function siparisBolumu(el) {
       <h3>İş emri</h3>
       <button type="button" class="btn bos" id="yon-isemri">İş emrini yazdır</button>
       <p class="hata" role="alert" id="yon-isemri-bilgi"></p>
+      <section class="yon-kalem yon-atolye" aria-label="Atölye dosyaları"></section>
       ${x.kalemler.map((_, i) => `<section class="yon-kalem" data-kalem="${i}"></section>`).join('')}
       <section class="yon-kalem yon-butun" aria-label="Bütün sipariş"></section>
       <button type="button" class="btn bos yon-sil">Siparişi sil</button>
@@ -191,16 +196,18 @@ function siparisBolumu(el) {
     if (yGizle) yGizle.onclick = () => yorumIs(yorumOnay(x.no, false), 'Yorum gizlendi.', 'Yorum gizlenemedi.');
     if (yKaldir) ikiAsamali(yKaldir, () => yorumIs(yorumSil(x.no), 'Yorum silindi.', 'Yorum silinemedi.'));
 
+    let N; try { N = numarala(x.kalemler); } catch (hata) { console.error(hata); }
+    const butun = () => { try { butunCiz(ayr.querySelector('.yon-butun'), x, N); } catch (hata) { console.error(hata); ayr.querySelector('.yon-butun').innerHTML = '<p class="hata">Birleşik kesim listesi hazırlanamadı.</p>'; } };
+    const atolye = ayr.querySelector('.yon-atolye'); try { atolyeCiz(atolye, x, { ikiAsamali, yenile: butun }); } catch (hata) { console.error(hata); atolye.innerHTML = '<h3>Atölye dosyaları</h3><p class="hata">Atölye dosyaları hazırlanamadı.</p>'; }
     x.kalemler.forEach((q, i) => {
       const bolum = ayr.querySelector(`[data-kalem="${i}"]`);
-      try { kalemCiz(bolum, x, q, i, yeniden); }
+      try { kalemCiz(bolum, x, q, i, yeniden, N); }
       catch (hata) {
         console.error(hata);
         bolum.innerHTML = `<h3>${i + 1}. kalem</h3><p class="hata">Bu kalemin ayrıntısı okunamadı.</p>`;
       }
     });
-    try { butunCiz(ayr.querySelector('.yon-butun'), x); }
-    catch (hata) { console.error(hata); ayr.querySelector('.yon-butun').innerHTML = '<p class="hata">Birleşik kesim listesi hazırlanamadı.</p>'; }
+    butun();
 
     const secim = ayr.querySelector('#yon-durum'), bilgi = ayr.querySelector('#yon-durum-bilgi'), onaysiz = ayr.querySelector('#yon-onaysiz');
     const durumKaydet = d => {
@@ -232,7 +239,7 @@ function siparisBolumu(el) {
     ayr.querySelector('#yon-isemri').onclick = async () => {
       const uyari = ayr.querySelector('#yon-isemri-bilgi');
       uyari.textContent = '';
-      if (!await isEmriYazdir(siparisler().find(y => y.no === x.no) || x)) uyari.textContent = 'Yazdırma penceresi açılamadı. Tarayıcı menüsündeki Yazdır seçeneğini kullanın.';
+      if (!await isEmriYazdir(siparisler().find(y => y.no === x.no) || x, stok().liste.filter(t => t.kullanim?.no === x.no))) uyari.textContent = 'Yazdırma penceresi açılamadı. Tarayıcı menüsündeki Yazdır seçeneğini kullanın.';
     };
     const kisisel = ayr.querySelector('.yon-kisisel');
     if (kisisel) ikiAsamali(kisisel, () => {
@@ -288,15 +295,15 @@ const KATMANLAR = [['DIS_HAT', 'Dış kesim'], ['KESICI_x', 'Çizgi yolu, x mm u
 const dosyaAdi = s => String(s).replace(/[^A-Za-z0-9_-]+/g, '-');
 // Küçük önizlemede çizgiler ölçeklenince kaybolmasın
 const onizleme = svg => svg.replace(/<svg[^>]*>/, m => `${m}<style>path,circle{vector-effect:non-scaling-stroke;stroke-width:1px}</style>`);
-function cncBolumu(parcalar) {
+function cncBolumu(parcalar, no) {
   if (!parcalar.length) return '<h4>CNC parça dosyaları</h4><p class="soluk">CNC ile kesilecek parça yok.</p>';
   const satirlar = parcalar.map((pa, j) => [
     `<img class="yon-onizleme" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(onizleme(cncSvg(pa)))}" alt="${k(pa.ad)} önizlemesi">`,
-    k(pa.ad), pa.adet, `${sayi(pa.en, 1)} × ${sayi(pa.boy, 1)}`, sayi(pa.kal, 1), k(pa.malzeme),
+    no(pa), k(pa.ad), pa.adet, `${sayi(pa.en, 1)} × ${sayi(pa.boy, 1)}`, sayi(pa.kal, 1), k(pa.malzeme),
     `<span class="yon-uzun">${k(parcaOzeti(pa))}</span>`,
     pa.uyari?.length ? `<span class="yon-uzun hata">${k(pa.uyari.join(' '))}</span>` : 'Yok',
     `<span class="yon-satir-dugme">${['dxf', 'svg'].map(t => `<button type="button" class="btn bos" data-cnc="${t}" data-parca="${j}" aria-label="${k(pa.ad)}, ${j + 1}. satır, ${t.toUpperCase()} indir">${t.toUpperCase()}</button>`).join('')}</span>`]);
-  const liste = tablo('CNC parça tablosu', ['Önizleme', 'Parça', 'Adet', 'En × boy (mm)', 'Kalınlık (mm)', 'Malzeme', 'Desen ve delik', 'Uyarı', 'Dosya'], satirlar);
+  const liste = tablo('CNC parça tablosu', ['Önizleme', 'No', 'Parça', 'Adet', 'En × boy (mm)', 'Kalınlık (mm)', 'Malzeme', 'Desen ve delik', 'Uyarı', 'Dosya'], satirlar);
   const uyarili = parcalar.filter(pa => pa.uyari?.length).length;
   return `<h4>CNC parça dosyaları</h4>
     <p class="kucuk soluk">Ölçüler mm, parçaya önden bakıştır. Dosyadaki katmanlar:</p>
@@ -334,18 +341,18 @@ export function sigdir(p) {
 }
 
 // Bütün siparişin birleşik kesim listesi ve plaka sayısı
-function butunCiz(el, x) {
-  const liste = birlesikKesim(x.kalemler);
+function butunCiz(el, x, N) {
+  const liste = N.satirlar, stokta = stok().liste.filter(t => t.kullanim?.no === x.no);
   el.innerHTML = `<h3>Bütün sipariş</h3>
     <p class="kucuk soluk">Adetler çarpılmış, aynı ölçülü parçalar birleştirilmiştir.</p>
-    <h4>Plaka sayısı</h4>${plakaTablosu(plakaOzeti(liste))}
-    <details class="yon-ac"><summary>Birleşik kesim listesi (${liste.length} satır)</summary>${kesimBolumu(liste)}</details>
+    <h4>Plaka sayısı</h4>${stokta.length ? stokluPlaka(levhalar(N, stokta)) : plakaTablosu(plakaOzeti(liste))}
+    <details class="yon-ac"><summary>Birleşik kesim listesi (${liste.length} satır)</summary>${kesimBolumu(liste, N)}</details>
     ${camBolumu(birlesikCam(x.kalemler), 'Cam ve ayna siparişi (bütün sipariş)')}`;
-  kopyaBagla(el, liste); camBagla(el, birlesikCam(x.kalemler));
+  kopyaBagla(el, liste, N); camBagla(el, birlesikCam(x.kalemler));
 }
 
-const kesimBolumu = kesim => `${tablo('Kesim listesi tablosu', ['Parça', 'Boy', 'En', 'Kalınlık (mm)', 'Adet', 'Malzeme', 'Kenar bandı'],
-    kesim.map(r => [k(r.ad) + (r.masif ? ' <span class="soluk">(masif)</span>' : r.yol ? ' <span class="soluk">(şekilli kesim)</span>' : ''), r.boy, r.en, r.kal, r.adet, k(r.malzeme), k(bantYazi(r))]))}
+const kesimBolumu = (kesim, N) => `${tablo('Kesim listesi tablosu', ['No', 'Parça', 'Boy', 'En', 'Kalınlık (mm)', 'Adet', 'Malzeme', 'Kenar bandı'],
+    kesim.map(r => [`<b>${N.no(r)}</b>`, k(r.ad) + (r.masif ? ' <span class="soluk">(masif)</span>' : r.yol ? ' <span class="soluk">(şekilli kesim)</span>' : ''), r.boy, r.en, r.kal, r.adet, k(r.malzeme), k(bantYazi(r))]))}
     ${bantToplam(kesim)}
     <button type="button" class="btn bos yon-kopyala">Kesim listesini kopyala</button>
     <p class="kucuk yon-kopya-bilgi" aria-live="polite"></p>
@@ -363,11 +370,11 @@ function camBagla(el, liste) {
     catch { alan.value = csv; alan.hidden = false; alan.select(); bilgi.textContent = 'Otomatik kopyalanamadı. Aşağıdaki metni seçip kopyalayın.'; }
   };
 }
-function kopyaBagla(el, kesim) {
+function kopyaBagla(el, kesim, N) {
   el.querySelector('.yon-kopyala').onclick = async () => {
     const hucre = v => /[;"\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v;
-    const csv = [['Parça', 'Boy (mm)', 'En (mm)', 'Kalınlık (mm)', 'Adet', 'Malzeme', 'Kenar bandı'],
-      ...kesim.map(r => [parcaAdi(r), r.boy, r.en, r.kal, r.adet, r.malzeme, bantYazi(r)])]
+    const csv = [['No', 'Parça', 'Boy (mm)', 'En (mm)', 'Kalınlık (mm)', 'Adet', 'Malzeme', 'Kenar bandı'],
+      ...kesim.map(r => [N.no(r), parcaAdi(r), r.boy, r.en, r.kal, r.adet, r.malzeme, bantYazi(r)])]
       .map(r => r.map(hucre).join(';')).join('\n');
     const bilgi = el.querySelector('.yon-kopya-bilgi'), alan = el.querySelector('.yon-csv');
     try {
@@ -380,7 +387,7 @@ function kopyaBagla(el, kesim) {
   };
 }
 
-function kalemCiz(el, x, q, i, yeniden) {
+function kalemCiz(el, x, q, i, yeniden, N) {
   const p = q.tasarim, adet = Number(q.adet) || 1, f = fiyat(p), kesim = kesimListesi(p), parca = donanim(p);
   const parcalar = cncParcalar(p), uyarilar = desenUyarilari(p);
   const baslik = `${i + 1}. kalem: ${tipAdi(p)}`;
@@ -398,12 +405,12 @@ function kalemCiz(el, x, q, i, yeniden) {
     <dl class="yon-dokum">${kalemHtml(f)}<dt><b>Bugünkü toplam</b></dt><dd><b>${k(tl(f.toplam))}</b></dd></dl>
     <h4>CNC plaka yerleşimi</h4>
     ${adet > 1 ? '<p class="kucuk soluk">Yerleşim bir mobilya içindir.</p>' : ''}
-    <div class="yon-plakalar">${yerlesim(p).map(g => g.plakalar.map((pl, j) => plaka(g, pl, j)).join('')).join('')}</div>
+    <div class="yon-plakalar">${yerlestir(kesim.map(r => ({ ...r, no: N.no(r) }))).map(g => g.plakalar.map((pl, j) => plaka(g, pl, j)).join('')).join('')}</div>
     ${desenBolumu(p)}
-    ${cncBolumu(parcalar)}
+    ${cncBolumu(parcalar, pa => N.cncEtiket(pa, i))}
     <h4>Kesim listesi</h4>
     ${adet > 1 ? `<p><b>Bu liste bir mobilya içindir, ${adet} adet üretilecek.</b></p>` : ''}
-    ${kesimBolumu(kesim)}
+    ${kesimBolumu(kesim, N)}
     ${camBolumu(camListesi(p), adet > 1 ? 'Cam ve ayna siparişi (bir mobilya için)' : 'Cam ve ayna siparişi')}
     <h4>Donanım listesi</h4>
     ${adet > 1 ? '<p class="kucuk soluk">Adetler bir mobilya içindir.</p>' : ''}
@@ -415,7 +422,7 @@ function kalemCiz(el, x, q, i, yeniden) {
     const ad = `${kok}-${dosyaAdi(pa.id)}.${tur}`;
     indir(ad, tur === 'svg' ? cncSvg(pa) : cncDxf([pa]), tur === 'svg' ? 'image/svg+xml' : 'application/dxf');
   });
-  kopyaBagla(el, kesim); camBagla(el, camListesi(p));
+  kopyaBagla(el, kesim, N); camBagla(el, camListesi(p));
 
   const form = el.querySelector('.yon-olcu');
   if (form) form.onsubmit = e => {
@@ -438,20 +445,13 @@ function kalemCiz(el, x, q, i, yeniden) {
   };
 }
 
-function indir(ad, metin, tur) {
-  const url = URL.createObjectURL(new Blob([metin], { type: tur })), a = document.createElement('a');
-  a.href = url; a.download = ad;
-  document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
 // Tek plakanın çizimi; yazı yalnızca sığan parçaya konur
 function plaka({ ad, plaka: o }, pl, i) {
   const parcalar = pl.parcalar.map(q => {
-    const [b, n] = q.don ? [q.en, q.boy] : [q.boy, q.en], bilgi = `${q.ad}, ${b} × ${n} mm${q.don ? ', döndürüldü' : ''}`, olc = `${b}×${n}`;
-    const sigar = q.boy > Math.max(q.ad.length, olc.length) * 36 + 30 && q.en > 150;
+    const [b, n] = q.don ? [q.en, q.boy] : [q.boy, q.en], no = q.no, bilgi = `${no}. parça: ${q.ad}, ${b} × ${n} mm${q.don ? ', döndürüldü' : ''}`, olc = `${b}×${n}`;
+    const sigar = q.boy > Math.max(q.ad.length + 4, olc.length) * 36 + 30 && q.en > 150;
     return `<g><title>${k(bilgi)}</title>${q.yol ? `<path d="M${q.yol.map(([a, b]) => `${q.x + a} ${q.y + b}`).join('L')}Z"/>` : `<rect x="${q.x}" y="${q.y}" width="${q.boy}" height="${q.en}"/>`}${sigar
-      ? `<text x="${q.x + 20}" y="${q.y + 70}">${k(q.ad)}</text><text x="${q.x + 20}" y="${q.y + 135}">${olc}</text>` : ''}</g>`;
+      ? `<text x="${q.x + 20}" y="${q.y + 70}">${no}. ${k(q.ad)}</text><text x="${q.x + 20}" y="${q.y + 135}">${olc}</text>` : ''}</g>`;
   }).join('');
   const yazi = `${ad}, ${o.boy} × ${o.en} plaka ${i + 1}, doluluk %${Math.round(pl.doluluk * 100)}`;
   return `<figure class="yon-plaka"><svg viewBox="0 0 ${o.boy} ${o.en}" role="img" aria-label="${k(yazi)}">${parcalar}</svg><figcaption class="kucuk">${k(yazi)}</figcaption></figure>`;
@@ -621,6 +621,7 @@ const YEDEK = {
   'sln-sepet': dizi, 'sln-tarife': nesne, 'sln-taslak': nesne, 'sln-serbest': nesne, 'sln-tur': nesne,
   'sln-no': v => Number.isFinite(v),
   'sln-kayit': v => dizi(v) && v.every(temizKayit),
+  'sln-stok': stokGecerli,
 };
 export function yedekAl() {
   const veri = {};
@@ -679,7 +680,7 @@ function yedekBolumu(el, degisti) {
     if (sonuc.hata) { bilgi.textContent = sonuc.hata; return; }
     bekleyen = sonuc.veri;
     const say = a => bekleyen[a]?.length;
-    const ozet = [['sipariş', say('sln-siparis')], ['teklif isteği', say('sln-teklif')], ['iş', say('sln-isler')], ['kayıtlı tasarım', say('sln-kayit')]].filter(q => q[1] !== undefined).map(([a, n]) => `${n} ${a}`).join(', ');
+    const ozet = [['sipariş', say('sln-siparis')], ['teklif isteği', say('sln-teklif')], ['iş', say('sln-isler')], ['kayıtlı tasarım', say('sln-kayit')], ['kalan levha', bekleyen['sln-stok']?.liste.length]].filter(q => q[1] !== undefined).map(([a, n]) => `${n} ${a}`).join(', ');
     bilgi.textContent = `Dosya uygun${ozet ? `: ${ozet}` : ''}. Yüklerseniz bu tarayıcıdaki aynı türden kayıtların yerine geçer; Tasarımlarım listesi silinmez, birleştirilir.`;
     onay.hidden = false;
   };
