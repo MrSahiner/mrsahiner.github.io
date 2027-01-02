@@ -52,6 +52,7 @@ const ucgen = g => (g.index ? g.index.count : g.attributes.position.count) / 3;
 export function giysiKur(p, k) {
   const kok = new THREE.Group(); kok.name = 'giysi';
   if (p.tip !== 'dolap' || !p.kolon) return kok;
+  if (k.kollar) { for (const q of k.kollar) if (q.no) { const g = giysiKur(q.p, q.k); g.position.set(mm(q.yer.x), 0, mm(q.yer.z)); g.rotation.y = q.yer.b; kok.add(g); } return kok; }
   hazirla();
   const isler = []; // her iş birlikte görünen örneklerdir (giysi + kancası)
   for (const h of k.hucreler) doldur(p, k, h, isler);
@@ -71,7 +72,7 @@ export function giysiKur(p, k) {
 function doldur(p, k, h, isler) {
   const kl = p.kolon[h.c], b = kl.bol[h.i], x = h.x, y0 = h.y - h.h / 2, y1 = h.y + h.h / 2, z = h.z || 0, kp = kapakBul(kl, h.i);
   const arka = z - h.d / 2 + 12, on = z + h.d / 2 - (kp && (kp.ac || p.acilim) === 'surgu' ? 75 : 45), orta = (arka + on) / 2; // kapağa ve arkalığa değmeyen derinlik
-  const parca = ad => k.parcalar.filter(s => s.ad === ad && Math.abs(s.p[0] - x) < h.w / 2 && s.p[1] > y0 && s.p[1] < y1 && Math.abs(s.p[2] - z) < h.d / 2).sort((a, b) => a.p[1] - b.p[1] || a.p[0] - b.p[0]);
+  const parca = ad => k.parcalar.filter(s => (s.ad === ad || ad === 'Raf' && s.ad === 'Cam raf') && Math.abs(s.p[0] - x) < h.w / 2 && s.p[1] > y0 && s.p[1] < y1 && Math.abs(s.p[2] - z) < h.d / 2).sort((a, b) => a.p[1] - b.p[1] || a.p[0] - b.p[0]);
   const sira = j => h.c * 2 + h.i * 3 + j, renk = j => RENK[(h.c * 2 + h.i * 3 + j * 5) % 6], oyna = j => (sira(j) * 7 % 5) / 4; // konumdan gelen sabit dizi
   const ekle = (...l) => isler.push(l.map(o => ({ ...o, h })));
   // Yan yana n tane, aralık gap; ortalanmış x konumları
@@ -114,4 +115,4 @@ function doldur(p, k, h, isler) {
 }
 
 // Yalnız örnek tamponlarını bırakır; ortak geometri ve malzemeler durur
-export function giysiSil(g) { if (!g) return; for (const m of g.children) m.dispose(); g.clear(); g.removeFromParent(); }
+export function giysiSil(g) { if (!g) return; for (const m of [...g.children]) m.dispose ? m.dispose() : giysiSil(m); g.clear(); g.removeFromParent(); }
