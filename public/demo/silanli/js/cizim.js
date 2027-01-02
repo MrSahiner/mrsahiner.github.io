@@ -6,7 +6,8 @@ import { desenSvg, dolular, yuzeySinir } from './desen.js';
 import { KULP, KULP_RENK } from './kulp.js';
 import { yerler } from './dolap.js';
 import { delikKonum, ledToplam } from './ekler.js';
-import { govdeSay, sekilYol, sinirlar } from './serbest-model.js';
+import { govdeSay, sekilYol, sinirlar, sabitlenir } from './serbest-model.js';
+import { SABIT_PARCA } from './saglamlik.js';
 import { kenarBilgi, koseListe, aciYazi } from './kenar.js';
 import { kesitIc, kenarOlcuYazi } from './tabla-kenar.js';
 import { koseGorunus } from './kose-cizim.js';
@@ -105,7 +106,7 @@ export function donanim(p) { // hazır alınacak parçalar: [{ ad, olcu, adet }]
   const yavas = p.mentese === 'yavas' ? ', yavaş kapanan' : '';
   for (const g of Object.values(k.gruplar)) {
     const h = g.pan?.h || 0, w = g.pan?.w || 0, mh = g.mh || h, mn = mh > 1800 ? 4 : mh > 900 ? 3 : 2;
-    if (g.tip === 'kapak') ekle((g.acilim === 'katlanir' ? 'Menteşe (gövde)' : 'Tas menteşe') + yavas, '35 mm', mn); else if (g.tip === 'kat') { ekle('Menteşe (iki kanat arası)', '35 mm', mn); ekle('Katlanır kapak kılavuzu', '', 1); }
+    if (g.tip === 'kapak') ekle((g.acilim === 'katlanir' ? 'Menteşe (gövde)' : 'Tas menteşe') + yavas, '35 mm', mn); else if (g.tip === 'kat') { ekle('Kanat arası menteşe', 'yeri elle işaretlenir', mn); ekle('Katlanır kapak kılavuzu', '', 1); }
     else if (g.tip === 'cekmece') g.ray ? ekle({ yavas: 'Çekmece rayı, yavaş kapanan, çift', tam: 'Çekmece rayı, tam açılan, çift' }[p.ray] || 'Çekmece rayı, çift', `${g.ray} mm`) : ekle('Çekmece ahşap kızağı, çift', `${Math.round(g.derin)} mm`);
     else if (g.tip === 'surgu') ekle('Sürgü tekerlek takımı', `${Math.round(w)} mm kapak`); else if (g.tip === 'devrik') { ekle('Tas menteşe' + yavas, '35 mm', w > 900 ? 3 : 2); ekle(g.acilim === 'yukari' ? 'Gazlı amortisör' : 'Frenli düşer kapak kolu', '', 2); }
     else if (g.tip === 'kepenk') ekle('Kepenk ray takımı', `${Math.round(w)} × ${Math.round(h)} mm`);
@@ -117,5 +118,6 @@ export function donanim(p) { // hazır alınacak parçalar: [{ ad, olcu, adet }]
   if (k.led.length) { const t = ledToplam(k); ekle('LED profil ve şerit', `${t.metre.toLocaleString('tr-TR')} m toplam`); ekle('LED trafosu', '', t.trafo); }
   if (k.kollar) { ekle('Kol birleştirme bağlantısı, takım', '', k.kollar.length - 1); const n = Object.values(k.gruplar).filter(g => g.sinirli).length; if (n) ekle('Kapak açı sınırlayıcı', '90°', n); } // varsayım: iki gövdenin arasında bir bağlantı takımı
   const govde = p.moduller ? govdeSay(p) : 0; if (govde > 1) ekle('Modül birleştirme vidası, takım', '', govde - 1);
+  if (sabitlenir(p, k)) ekle(SABIT_PARCA.ad, SABIT_PARCA.olcu); // fiyata eklenmez
   return [...L.values()];
 }

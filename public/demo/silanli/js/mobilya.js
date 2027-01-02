@@ -8,7 +8,7 @@ import { kulpKoy, KULP } from './kulp.js';
 import { dolapKur } from './dolap.js';
 import { koseKur, kollu, koseOzet, KOL_AD } from './kose.js';
 import { ekKur, ekUyari, ekKisa, ledToplam } from './ekler.js';
-import { katla, tablaAciklik, devrilme, tekerMi } from './teker.js';
+import { katla, tablaSarkar, devrilme, tekerMi } from './teker.js';
 import { kesonEkle } from './keson.js';
 import { kavisUyari } from './yan-kavis.js';
 import { dolular, desenFiyat, desenAdi, yeniDesen, yuzeySinir, merkezi, kopyaYerleri, kapladigi, DESEN_SINIR } from './desen.js';
@@ -174,7 +174,7 @@ export function cephe(s, gruplar, { k, x, y, cw, h, tur, D, p, solda, adet: iste
       const gr = `${k}k${i}`, kx = x - cw / 2 + 2 + kw / 2 + i * (kw + 3), sol = kn === 2 ? i === 0 : solda;
       const inc = kabarti(p);
       const kz = D / 2 - 9 - inc, o = { m: 'kapak', grup: gr };
-      gruplar[gr] = { tip: 'kapak', x: kx + (sol ? -kw / 2 : kw / 2), z: kz, yon: sol ? -1 : 1, pan: { x: kx, y: cy, w: kw, h: h - 4 }, n: kz + 9 + yuzN(p.kapak), ...(!uygun && { yedek: true }) };
+      gruplar[gr] = { tip: 'kapak', x: kx + (sol ? -kw / 2 : kw / 2), z: kz, yon: sol ? -1 : 1, pan: { x: kx, y: cy, w: kw, h: h - 4 }, n: kz + 9 + yuzN(p.kapak), ...(!uygun && { yedek: ac }) };
       kapakParca(s, gruplar[gr], p, 'Kapak', kw, h - 4, kx, cy, kz, o);
       const hx = kx + (sol ? 1 : -1) * (kw / 2 - 34), hy = h > 900 ? y + h * 0.45 : cy;
       kulpKoy(s, gruplar, p, { gr, tur: 'kapak', pan: gruplar[gr].pan, yan: sol ? 1 : -1, hx, hy, z: D / 2, boy: Math.min(180, h * 0.45), yon: 'y' });
@@ -198,9 +198,9 @@ export function cephe(s, gruplar, { k, x, y, cw, h, tur, D, p, solda, adet: iste
 export const ACILIM = { mentese: 'Yana açılan', surgu: 'Sürgülü', katlanir: 'Katlanır', yukari: 'Yukarı kalkan', asagi: 'Aşağı açılan', kepenk: 'Kepenk' };
 export const acilimUygun = (a, w, h) => a === 'surgu' ? w >= 600 : a === 'katlanir' ? w >= 280 : a === 'yukari' || a === 'asagi' ? h <= 1000 : true;
 const NEDEN = { surgu: 'Sürgülü kapak için en az 60 cm genişlik gerekir', katlanir: 'Katlanır kapak için en az 28 cm genişlik gerekir', yukari: 'Yukarı kalkan kapak en fazla 100 cm yükseklikte olur', asagi: 'Aşağı açılan kapak en fazla 100 cm yükseklikte olur' };
-export function yedekNotu(k, a) { // uymayan bölmeler yana açılan kalır, müşteriye söylenir
-  const n = new Set(Object.entries(k.gruplar).filter(q => q[1].yedek).map(q => q[0].replace(/k\d+$/, ''))).size;
-  return n ? `${n} bölmede kapak yana açılan olarak kaldı. ${NEDEN[a] || 'Seçtiğiniz açılış o bölmenin ölçüsüne veya eğimine uymuyor'}.` : '';
+export function yedekNotu(k) { // uymayan bölmeler yana açılan kalır, müşteriye söylenir. g.yedek: o kapağın istenen ama olmayan açılışı
+  const l = Object.entries(k.gruplar).filter(q => q[1].yedek), n = new Set(l.map(q => q[0].replace(/k\d+$/, ''))).size, ne = [...new Set(l.map(q => NEDEN[q[1].yedek] || 'Seçtiğiniz açılış o bölmenin ölçüsüne veya eğimine uymuyor'))];
+  return n ? `${n} bölmede kapak yana açılan olarak kaldı. ${ne.join('. ')}.` : '';
 }
 function surguDizi(p, cw) { // yan yana kapaklı sütunlar: { r, a, b }
   const l = [];
@@ -497,11 +497,12 @@ function tekerUyari(p, k) {
 }
 // Kirişsiz masada (metal, çapraz ayak) tablanın ayaklar arasında taşıyabileceği açıklık kalınlığa bağlıdır. Kalınlığı seçilmemiş eski masada uyarı yoktur
 function tablaUyari(p) {
-  if (p.tip !== 'masa' || !p.tabla || p.masaAyak === 'dort') return []; const a = p.g - (p.masaAyak === 'metal' ? 440 : 480), u = tablaAciklik(p.tabla);
-  return a > u ? [`Ayakların arası ${cm(a)} cm; ${cm(p.tabla)} cm kalınlığında tabla ${cm(u)} cm’den geniş açıklıkta ağır yükte sarkabilir. ${p.tabla < 36 ? 'Daha kalın tabla ya da' : 'Daha kısa masa ya da'} dört ayak seçin.`] : [];
+  if (p.tip !== 'masa' || !p.tabla || p.masaAyak === 'dort') return []; const t = tablaSarkar(p.g - (p.masaAyak === 'metal' ? 440 : 480), p.tabla);
+  return t ? [`${t} ${p.tabla < 36 ? 'Daha kalın tabla ya da' : 'Daha kısa masa ya da'} dört ayak seçin.`] : [];
 }
 // Arkalıksız bölüm: yüksek ya da geniş mobilya sallanır. Varsayım: 120 cm üstü yükseklik ya da 80 cm üstü genişlik
-const arkaUyari = p => (p.kolon || p.moduller)?.some(q => q.arkaliksiz) && (p.y > 1200 || p.g > 800) ? ['Arkalıksız gövde sallanabilir; bu ölçüde mobilya duvara sabitlenmeli.'] : [];
+export const arkaSabit = p => !!(p.kolon || p.moduller)?.some(q => q.arkaliksiz) && (p.y > 1200 || p.g > 800);
+const arkaUyari = p => arkaSabit(p) ? ['Arkalıksız gövde sallanabilir; bu ölçüde mobilya duvara sabitlenmeli.'] : [];
 export function desenSigdir(p) { // taşan desenleri en yakın uygun yüzeye alır, gerekirse küçültür
   if (p.kosede) return kollu(p).reduce((n, q) => n + desenSigdir(q[0]), 0); // desen nesneleri kolla ortaktır
   const k = kur(p); let n = 0;

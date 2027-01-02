@@ -9,6 +9,8 @@ const dizi = k => { const v = oku(k, []); return Array.isArray(v) ? v.filter(q =
 const yaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 // Fotoğraflar tarayıcının ayırdığı alanı doldurup siparişi engellemesin: siparişlere her zaman yer kalır
 const fotoYeri = o => { let n = 0; try { for (let i = 0; i < localStorage.length; i++) n += localStorage.getItem(localStorage.key(i)).length; } catch { return false; } return n + JSON.stringify(o).length < 3.8e6; };
+// Bozuk numara ("a", dizi, kesirli sayı) 0 sayılır; yoksa sipariş "SL-NaN" olup listeden düşer
+const sonNo = () => { const v = oku('sln-no', 0); return Number.isSafeInteger(v) && v > 0 && v < 1e9 ? v : 0; };
 const ANA = { hazir: 'sln-taslak', serbest: 'sln-serbest' };
 // Son tasarım sürüm başına, ayrıca her mobilya türü için ayrı saklanır
 export const taslakOku = (s = 'hazir') => temizTasarim(oku(ANA[s], null));
@@ -32,9 +34,11 @@ const yeni = s => { if (s.kalemler) return s; const { tasarim, ...d } = s, k = [
 export const onayGecerli = o => o === undefined || !!o && typeof o.tarih === 'string' && Array.isArray(o.kalemler) && o.kalemler.every(q => !!temizTasarim(q?.tasarim));
 const onayOku = ({ onay, ...x }) => onay && onayGecerli(onay) ? { ...x, onay: { tarih: onay.tarih, kalemler: onay.kalemler.map(q => ({ tasarim: temizTasarim(q.tasarim), adet: q.adet })) } } : x;
 const yorumOku = ({ yorum, ...x }) => { const y = yorumTemiz(yorum); return y ? { ...x, yorum: y } : x; };
+const tutarMi = v => Number.isFinite(v) && v >= 0;
 // Okunamayan kayıt paneli ve takibi kırmasın; yedek yüklerken de aynı kural geçerlidir
 export const siparisGecerli = x => !!x && typeof x.no === 'string' && /^SL-\d+$/.test(x.no) && !!x.musteri && typeof x.musteri === 'object' && Number.isInteger(x.durum) && x.durum >= 0 && x.durum <= 4
-  && (x.kalemler === undefined ? !!temizTasarim(x.tasarim) : Array.isArray(x.kalemler) && x.kalemler.some(q => temizTasarim(q?.tasarim)));
+  && typeof x.tarih === 'string' && Number.isFinite(Date.parse(x.tarih))
+  && (x.kalemler === undefined ? !!temizTasarim(x.tasarim) : tutarMi(x.toplam) && Array.isArray(x.kalemler) && x.kalemler.every(q => q && Number.isInteger(q.adet) && q.adet > 0 && q.adet < 1000 && tutarMi(q.birim)) && x.kalemler.some(q => temizTasarim(q.tasarim)));
 export function siparisler() {
   let s = oku('sln-siparis', null); if (!Array.isArray(s)) { s = ORNEK_SIPARIS().map(yeni); yaz('sln-siparis', s); return s; }
   s = s.filter(siparisGecerli); if (s.some(x => !x.kalemler)) { s = s.map(yeni); yaz('sln-siparis', s); }
@@ -42,7 +46,7 @@ export function siparisler() {
 }
 // liste: [{ tasarim, adet }]. Silinen siparişin numarası yeniden kullanılmaz.
 export function siparisEkle(musteri, liste, ek = {}) {
-  const s = siparisler(), sira = Math.max(1042, oku('sln-no', 0), ...s.map(x => +x.no.slice(3))) + 1, kalemler = liste.map(q => kalemYap(structuredClone(q.tasarim), q.adet));
+  const s = siparisler(), sira = Math.max(1042, sonNo(), ...s.map(x => +x.no.slice(3))) + 1, kalemler = liste.map(q => kalemYap(structuredClone(q.tasarim), q.adet));
   const y = { no: 'SL-' + sira, tarih: new Date().toISOString(), durum: 0, musteri, ...ek, kalemler, toplam: kalemler.reduce((t, k) => t + k.birim * k.adet, 0) };
   return yaz('sln-no', sira) && yaz('sln-siparis', [y, ...s]) ? y : null; // önce numara: yarım kalırsa sipariş iki kez yazılmaz
 }
@@ -68,14 +72,15 @@ export const kesinCevap = (no, cevap, mesaj = '') => siparisGuncelle(no, x => {
 export const kalemTasarim = (no, i, tasarim) => { const t = temizTasarim(tasarim); return !!t && siparisGuncelle(no, x => ({ kalemler: x.kalemler.map((k, j) => j === i ? { ...k, tasarim: t } : k), kesin: undefined, ...((x.onay || x.kesin?.cevap === 'onay') && { tasarimDegisti: true }) })); };
 // Takip: numara (SL-1041, sl1041, 1041) ve telefonun son dört hanesi birlikte tutmalı
 export function siparisBul(no, son4) { const n = String(no).replace(/\D/g, ''), t = String(son4).replace(/\D/g, ''); return n && t.length === 4 ? siparisler().find(x => x.no.slice(3) === n && String(x.musteri.telefon).replace(/\D/g, '').endsWith(t)) || null : null; }
-export function siparisSil(no) { yaz('sln-no', Math.max(oku('sln-no', 0), ...siparisler().map(x => +x.no.slice(3)))); return yaz('sln-siparis', siparisler().filter(x => x.no !== no)); }
+// Silinen siparişin stok kaydı da kapanır: kullandığı kalan boşa çıkar. Kendi kalanı stokta durur, başka siparişteki kullanımı bozulmaz
+export function siparisSil(no) { yaz('sln-no', Math.max(sonNo(), ...siparisler().map(x => +x.no.slice(3)))); const oldu = yaz('sln-siparis', siparisler().filter(x => x.no !== no)); if (oldu && oku('sln-stok', null)) stokIs(s => stokBirak(s, no)); return oldu; }
 
 // “Evime girer mi?” ölçüleri (mm); yalnız bu cihazda durur, tasarıma ve paylaşıma girmez
 export const sigarOku = () => sigarTemiz(oku('sln-sigar', {}));
 export const sigarYaz = o => yaz('sln-sigar', sigarTemiz(o));
 
 // Sepet: [{ id, tasarim, adet }]
-export const sepet = () => dizi('sln-sepet').map(q => ({ ...q, tasarim: temizTasarim(q.tasarim) })).filter(q => q.tasarim);
+export const sepet = () => dizi('sln-sepet').map(q => ({ ...q, adet: Math.min(20, Math.max(1, Math.round(Number(q.adet)) || 1)), tasarim: temizTasarim(q.tasarim) })).filter(q => q.tasarim);
 export const sepetYaz = l => yaz('sln-sepet', l);
 export const sepeteEkle = p => yaz('sln-sepet', [...sepet(), { id: 's' + Date.now(), tasarim: structuredClone(p), adet: 1 }]);
 
@@ -118,5 +123,6 @@ export const stokKullan = (id, no) => stokIs(s => {
   const t = s.liste.find(t => t.id === id); if (!t) return 'Bu parça stokta artık yok.'; if (t.kullanim) return `Bu parça ${t.kullanim.no} siparişinde kullanılıyor.`; if (t.siparis === no) return 'Parça bu siparişin kendi kalanıdır.'; if (Object.hasOwn(s.eklenen, no)) return KILIT;
   t.kullanim = { no, tarih: new Date().toISOString() };
 });
-export const stokGeriAl = id => stokIs(s => { const t = s.liste.find(t => t.id === id); if (!t?.kullanim) return 'Bu parça kullanımda değil.'; if (Object.hasOwn(s.eklenen, t.kullanim.no)) return KILIT; t.kullanim = null; });
+const stokBirak = (s, no) => { delete s.eklenen[no]; for (const t of s.liste) if (t.kullanim?.no === no) t.kullanim = null; };
+export const stokGeriAl = id => stokIs(s => { const t = s.liste.find(t => t.id === id); if (!t?.kullanim) return 'Bu parça kullanımda değil.'; if (!siparisler().some(x => x.no === t.kullanim.no)) { t.kullanim = null; return; } if (Object.hasOwn(s.eklenen, t.kullanim.no)) return KILIT; t.kullanim = null; }); // siparişi artık olmayan eski kullanım her zaman açılır
 export const stokSil = id => stokIs(s => { const t = s.liste.find(t => t.id === id); if (!t) return 'Bu parça stokta artık yok.'; if (t.kullanim) return `Bu parça ${t.kullanim.no} siparişinde kullanılıyor. Önce kullanımı geri alın.`; s.liste = s.liste.filter(q => q !== t); });

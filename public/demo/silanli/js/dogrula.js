@@ -2,7 +2,7 @@
 import { KENAR_BICIM, KENAR_SINIR } from './tabla-kenar.js';
 import { GOVDE_MALZEME as MALZEME, KABLO } from './ayar.js';
 import { TIPLER, ORNEKLER, ACILIM, KAPAKLAR, CNC_KAPAK, KAPAK_TEK, yaziDesen } from './mobilya.js';
-import { SINIR, kesisiyor, olculeriYaz } from './serbest-model.js';
+import { SINIR, kesisiyor, olculeriYaz, raflariAyir, rafSikisik } from './serbest-model.js';
 import { bicimNeden, kavisli, kavKoy } from './kenar.js';
 import { birlikDuzelt, DILIM } from './birlesik.js';
 import { AYAK_MODEL, AYAK_SINIR, KESIT } from './ayak.js';
@@ -85,6 +85,7 @@ export function temizTasarim(ham) {
     } else {
       if (!Array.isArray(t.moduller) || !t.moduller.length || t.moduller.length > 14) return null; const L = SINIR;
       s.moduller = t.moduller.map(m => { const raf = (Array.isArray(m.raf) ? m.raf : []).filter(v => v > 0 && v < 1).slice(0, 16).sort((a, b) => a - b), h = say(m.h, ...L.mh, 900); return bos({ x: say(m.x, -hepsi, 9000, 0), y: say(m.y, 0, L.y, 0), g: say(m.g, m.birlik ? DILIM : L.mg[0], L.mg[1], 450), h, h2: say(m.h2, ...L.mh, h), d: say(m.d, ...L.md, 400), raf, hucre: [...Array(raf.length + 1).keys()].map(i => hucre(m.hucre?.[i])), egimli: m.egimli === true || undefined, aski: m.aski === true || undefined, camRaf: m.camRaf === true || undefined, led: m.led === true || undefined, arkaliksiz: m.arkaliksiz === true || undefined, kablo: kablo(m.kablo), malzeme: sec(m.malzeme, MALZEME), kapakMalzeme: sec(m.kapakMalzeme, MALZEME), acilim: sec(m.acilim, ACILIM), kapakYuz: sec(m.kapakYuz, KAPAK_TEK), yanKavis: kavisSuz(m.yanKavis), birlik: Number.isInteger(m.birlik) && m.birlik > 0 && m.birlik < 99 ? m.birlik : undefined }); }); birlikDuzelt(s);
+      if (s.moduller.some(m => rafSikisik(s, m) && (!raflariAyir(s, m) || rafSikisik(s, m)))) return null; // ekrandaki kuralla aynı: sıkışan raf aralanır, bölme sığmıyorsa tasarım açılmaz (eksi ölçülü parça çıkar)
     }
     if (t.tip === 'sdolap' && t.tekPanel === true) s.tekPanel = true;
     const dv = duvarli(s) && temizDuvar(t.duvar); if (dv) s.duvar = dv; if (!kasa) olculeriYaz(s); if (dv) s.duvar = temizDuvar(s.duvar); // duvar bilgisi bozuksa yalnız o atılır

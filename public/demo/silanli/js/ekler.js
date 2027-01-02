@@ -61,7 +61,7 @@ function yuzey(p, k, key, q) {
   }
   if (q.s === 'ust') {
     const alan = { x0: b.x0, x1: b.x1, y0: -(b.z + b.d / 2), y1: -(b.z - b.d / 2) }, l = k.parcalar.filter(s => /^(Üst|Alt) tabla$/.test(s.ad) && Math.abs(s.p[1] - s.b[1] / 2 - b.y1) < 3);
-    const s = x => l.find(s => x >= zarf(s).x0 - 0.5 && x <= zarf(s).x1 + 0.5) || l[0];
+    const s = x => l.find(s => x >= zarf(s).x0 - 0.5 && x <= zarf(s).x1 + 0.5); // modülün üstünde tabla yoksa (eğimli üst) komşunun tablası delinmez
     return { yuz: 'ust', alan, n: b.y1 + T, sec: x => { const t = s(x); return t && { parca: t, panel: panel(t), n: t.p[1] + t.b[1] / 2, ...kyol(t) }; } };
   }
   const s = raflar(k, b)[q.r];
@@ -90,6 +90,7 @@ function delik(p, k, key, sahip, sAd, q, i) {
   if (y.yol && !icinde(y.yol, x, Y)) return dur(d.parca.kavisli ? 'Delik kavisin dışında kalıyor: üretime geçmez. Deliği geriye alın.' : 'Delik tablanın dışında kalıyor: üretime geçmez.');
   d.uretim = true; d.panel = y.panel;
   const P = y.panel, kenar = (y.yol ? uzaklik(x, Y, y.yol) : Math.min(x - P.x0, P.x1 - x, Y - P.y0, P.y1 - Y)) - r;
+  if (kenar < -0.5) { d.uretim = false; return dur('Delik panelin kenarından taşıyor: üretime geçmez. Deliği içeri alın.'); }
   if (kenar < KABLO.kenar - 0.5) d.neden.push(`Panel kenarına ${cm(Math.max(0, kenar))} cm kalıyor; en az ${cm(KABLO.kenar)} cm önerilir.`);
   const engel = new Set(), hz = zarf(d.parca);
   for (const s of k.parcalar) {
@@ -101,6 +102,15 @@ function delik(p, k, key, sahip, sAd, q, i) {
   if (y.yuz === 'ust' && k.yuz.some(f => f.yuzey === 'ust' && Math.abs(f.n - y.n) < 3) && dolular(p).some(it => { if (it.yuzey !== 'ust') return false; const b = kapladigi(p, it); return degiyor(x, Y, r, b); })) engel.add('oyma desene');
   if (engel.size) d.neden.push(`Delik ${[...engel].join(' ve ')} denk geliyor.`);
   return d;
+}
+
+// Aynı parçadaki delikler birbirine karşı denetlenir: üst üste binen üretime geçmez, arada az malzeme kalan uyarılır
+function delikArasi(l) {
+  const uret = l.filter(d => d.uretim), dus = new Set(), dar = new Set();
+  uret.forEach((a, i) => uret.slice(i + 1).forEach(b => { if (a.parca !== b.parca) return; const v = Math.hypot(a.x - b.x, a.y - b.y) - (a.cap + b.cap) / 2; if (v < 0) dus.add(a).add(b); else if (v < KABLO.ara - 0.05) dar.add([a, b, v]); }));
+  for (const d of dus) { d.uretim = false; d.neden.push('Delik başka bir delikle üst üste biniyor: ikisi de üretime geçmez. Birini kaydırın ya da silin.'); }
+  for (const [a, b, v] of dar) if (!dus.has(a) && !dus.has(b)) for (const d of [a, b]) d.neden.push(`Yanındaki deliğe ${cm(v)} cm kalıyor; arada en az ${cm(KABLO.ara)} cm önerilir.`);
+  return l;
 }
 
 // Raf altı LED: sahibin içindeki her ahşap yatay yüzeyin altına. Cam rafa takılmaz, altı çekmece olan yüzeye konmaz.
@@ -120,7 +130,7 @@ const metre = m => m.toLocaleString('tr-TR', { maximumFractionDigits: 1 });
 
 export function ekKur(p, k) {
   k.led = masaMi(p) ? [] : sahipler(p).flatMap(([key, o]) => o.led ? ledYerleri(p, k, key) : []);
-  k.delikler = sahipler(p).flatMap(([key, o, ad]) => (o.kablo || []).map((q, i) => delik(p, k, key, o, ad, q, i)).filter(Boolean));
+  k.delikler = delikArasi(sahipler(p).flatMap(([key, o, ad]) => (o.kablo || []).map((q, i) => delik(p, k, key, o, ad, q, i)).filter(Boolean)));
   return k;
 }
 
@@ -150,7 +160,7 @@ export const delikYazi = d => { const k = delikKonum(d); return `${d.ad}: Ø${d.
 // Müşteriye ve atölyeye söylenecekler
 export function ekUyari(p, k) {
   if (p.kosede) return [...new Set(kollu(p, k).flatMap(q => ekUyari(...q)))];
-  const l = [...kesonUyari(p, k), ...(k.delikler || []).flatMap(d => d.neden.map(t => `Kablo deliği (${d.ad}): ${t}`))];
+  const l = [...kesonUyari(p, k), ...new Set((k.delikler || []).flatMap(d => d.neden.map(t => `Kablo deliği (${d.ad}): ${t}`)))];
   if (!ledVar(p)) return l; const ledli = sahipler(p).filter(q => q[1].led);
   if (!k.led.length) return [...l, 'LED takılacak açık ya da kapaklı bölme yok.'];
   if (ledli.some(([key]) => { const b = bolge(p, k, key); return b && raflar(k, b).some(s => s.ad === 'Cam raf'); })) l.push('Cam rafın altına LED profili takılmaz; ışık üstteki ahşap yüzeyden gelir.');

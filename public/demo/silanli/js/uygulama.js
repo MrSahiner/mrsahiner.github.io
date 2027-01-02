@@ -11,6 +11,7 @@ import { sigarMi, sigarSatirlari } from './sigar.js';
 import { sigarOku, ekIsler, siparisEkle, siparisBul, kesinCevap, taslakOku, sepet, sepetYaz, sepeteEkle, teklifler, teklifEkle } from './depo.js';
 import { kodla, kodCoz, temizTasarim } from './dogrula.js';
 import { gorunus } from './cizim.js';
+import { desenUyarilari } from './isemri.js';
 import { onResim } from './resim.js';
 import { duvarKisa } from './duvar-cizim.js';
 import { yazdir } from './yazdir.js';
@@ -102,7 +103,7 @@ function hataYaz(h) { // { alanKimliği: mesaj | false }; ilk hatalı alana odak
 // --- Desen uyarıları ve ölçü randevusu ---
 function uyariHtml(p) {
   let l = [];
-  try { l = [...M.desenUyari(p), ...M.malzemeUyari(p)]; } catch (e) { console.error(e); }
+  try { l = desenUyarilari(p); } catch (e) { console.error(e); }
   return l.length ? `<ul class="not uyari">${l.map(u => `<li>${kac(u)}</li>`).join('')}</ul>` : '';
 }
 const gunYaz = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

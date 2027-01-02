@@ -1,14 +1,15 @@
 // Serbest tasarım modeli. Masa: köşeleri çizilen tabla + istenen yere konan ayaklar.
 // Dolap: yan yana ve üst üste dizilen, her biri ayrı ölçülü modüller. Ölçüler mm.
 import { FIYAT, MALZEME } from './ayar.js';
-import { T, kutu, cephe, yedekNotu, modulP, camAyna, rafParca } from './mobilya.js';
+import { T, kutu, cephe, arkaSabit, yedekNotu, modulP, camAyna, rafParca } from './mobilya.js';
 import { kulpKoy } from './kulp.js';
-import { ayakBoyu, tekerKoy, tekerMi, frenle } from './teker.js';
-import { BOLUM, kapakBul } from './dolap.js';
+import { ayakBoyu, tekerKoy, tekerMi, frenle, tablaSarkar } from './teker.js';
+import { BOLUM, kapakBul, dolapUyari, duvaraSabit } from './dolap.js';
+import { ESIK, askiSig, cekmeceYuksek, cekmeceUstte, rafSarkar, devrilir, SABIT_NOT } from './saglamlik.js';
 import { degmeler, dilimKur, birlesikOzet, birlesikDenet, kolUzat, kolKapat, bagli, enazG } from './birlesik.js';
 import { ayakR, tabanR, govdeMi, ayakFiyat, ayakParca } from './ayak.js';
 import { kenarHesap } from './tabla-kenar.js';
-import { kavisKur, kavisAdi, kavisAyna, kavisDilim, yuzUydur } from './yan-kavis.js';
+import { kavisKur, kavisSabit, kavisAdi, kavisAyna, kavisDilim, yuzUydur } from './yan-kavis.js';
 import { sekilYol, kesisiyor, bicimNeden, kavisli, kavKoy } from './kenar.js';
 
 export const SINIR = { masaG: 2700, masaD: 1400, masaMin: 400, g: 3600, y: 2600, mg: [240, 1250], mh: [200, 2600], md: [200, 650], bolme: 120 };
@@ -88,6 +89,7 @@ export function raflariAyir(p, m) {
   const n = m.raf.length, IH = rafBoyu(p, m), e = (SINIR.bolme + T) / IH; if (!n) return true; if ((SINIR.bolme * (n + 1) + T * n) > IH + 0.5) return false; const uc = (SINIR.bolme + T / 2) / IH;
   for (let i = 0; i < n; i++) m.raf[i] = Math.max(m.raf[i], i ? m.raf[i - 1] + e : uc); for (let i = n - 1; i >= 0; i--) m.raf[i] = Math.min(m.raf[i], i < n - 1 ? m.raf[i + 1] - e : 1 - uc); return true;
 }
+export const rafSikisik = (p, m) => bolmeler(p, m).some(b => b.h < SINIR.bolme - 1);
 export const asili = (p, m) => { // yerde değilse ve altında yeterli destek yoksa duvara asılır
   if (m.y <= 0) return false;
   let u = 0; for (const n of p.moduller) if (n !== m && !egik(n) && Math.abs(n.y + n.h - m.y) < 6) u += Math.max(0, Math.min(m.x + m.g, n.x + n.g) - Math.max(m.x, n.x));
@@ -185,6 +187,36 @@ export function tablaNeden(n) {
   const k = bicimNeden(n); if (k) return k; const b = sinirlar(sekilYol(n)), L = SINIR, g = b.x1 - b.x0, d = b.y1 - b.y0, c = v => v / 10;
   return g > L.masaG + 0.5 ? `Tabla genişliği en çok ${c(L.masaG)} cm olabilir.` : d > L.masaD + 0.5 ? `Tabla derinliği en çok ${c(L.masaD)} cm olabilir.` : g < L.masaMin - 0.5 ? `Tabla genişliği en az ${c(L.masaMin)} cm olabilir.` : d < L.masaMin - 0.5 ? `Tabla derinliği en az ${c(L.masaMin)} cm olabilir.` : '';
 }
+// --- Kullanışlılık ve sağlamlık bilgisi: eşikler hazır dolapla ortaktır (saglamlik.js), hiçbiri siparişi durdurmaz ---
+// Çizilen masada dıştaki ayaklar arasında desteksiz kalan en geniş yer. Kenara en çok 30 cm uzaktaki ayak da o kenarı taşır sayılır (varsayım)
+export function ayakAcikligi(p) {
+  const A = p.ayaklar.map(a => [a.x, a.y]), z = A.length > 1 ? zarf(A) : []; let en = 0;
+  z.forEach((a, i) => { const b = z[(i + 1) % z.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1) return; const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
+    const t = A.map(q => [(q[0] - a[0]) * u[0] + (q[1] - a[1]) * u[1], Math.abs((q[1] - a[1]) * u[0] - (q[0] - a[0]) * u[1])]).filter(q => q[1] <= 300 && q[0] > -1 && q[0] < L + 1).map(q => q[0]).sort((x, y) => x - y); for (let j = 1; j < t.length; j++) en = Math.max(en, t[j] - t[j - 1]); });
+  return Math.max(0, Math.round(en - 2 * tabanR(p)));
+}
+// Yerden başlayan modülün ya da altındakinin derinliği: üst üste dizide devrilmeyi en alttaki taban belirler
+function tabanDer(p, m, n = 0) { const alt = m.y > 0 && n < 14 ? p.moduller.filter(q => q !== m && Math.abs(ust(q) - m.y) < 6 && q.x < m.x + m.g - 1 && m.x < q.x + q.g - 1) : []; return alt.length ? Math.max(...alt.map(q => tabanDer(p, q, n + 1))) : m.d; }
+const serbestSabit = p => { const l = p.moduller.filter(m => !asili(p, m)), y = Math.max(0, ...l.map(ust)); return l.some(m => devrilir(y, ust(m), tabanDer(p, m))); };
+function serbestUyari(p) {
+  const l = [], uzun = [], oz = p.moduller.some(m => m.birlik) && birlesikOzet(p);
+  p.moduller.forEach((m, i) => {
+    const B = bolmeler(p, m), ad = `${i + 1}. modül: `, ekle = t => t && l.push(ad + t), ahsap = m.raf.some((_, r) => !(m.camRaf && !m.hucre[r] && !m.hucre[r + 1])); // cam rafın uyarısı ayrıdır
+    const w = !ahsap ? 0 : m.birlik ? Math.max(0, ...oz.yatay.filter(q => q.tur === 'raf' && q.i === i).map(q => q.x1 - q.x0)) : m.g - 2 * T; if (w > ESIK.raf && !(m.birlik && w > SINIR.mg[1])) uzun.push(i + 1); // birleşik gövdede daha genişini birlesikDenet söyler
+    if (m.aski && B.some((b, r) => b.h > 900 && m.hucre[r] !== 2)) ekle(askiSig(m.d));
+    const c = B.filter((_, r) => m.hucre[r] === 2); ekle(c.map(b => cekmeceYuksek(b.h / Math.max(1, Math.round(b.h / 260)))).find(Boolean)); ekle(c.map(b => cekmeceUstte(m.y + b.y + b.h)).find(Boolean));
+  });
+  return [...l, rafSarkar(uzun, 'modülde', 'Modülü ikiye bölmek daha sağlam olur.'), p.ayak !== 'tekerlek' && serbestSabit(p) && SABIT_NOT].filter(Boolean);
+}
+// Yüksek ve sığ mobilya; sıra sayılı eski modelde ölçüler bütün dolabındır
+const yuksekSig = p => p.moduller ? serbestSabit(p) : p.kolon ? duvaraSabit(p) : !!p.sutun && devrilir(p.y, p.y, p.d);
+// Montajda duvara sabitlenecek mi: araçta "sabitlenir" denen her durum (yüksek ve sığ, arkalıksız, üstü altından derin kavis). Tekerlekli mobilya sabitlenmez
+export const sabitlenir = (p, k) => p.ayak !== 'tekerlek' && (yuksekSig(p) || arkaSabit(p) || kavisSabit(k));
+// Sipariş penceresi, sepet, panel ve iş emrinde gösterilen kullanım uyarıları
+export function kullanimNotlari(p) {
+  if (p.moduller || p.tip === 'smasa') { const n = denetle(p); return [...n.hata, ...n.bilgi]; }
+  return [...(p.kolon ? dolapUyari(p) : []), ...(p.ayak !== 'tekerlek' && yuksekSig(p) ? [SABIT_NOT] : [])];
+}
 // Üretilebilirlik: hata siparişi durdurur, bilgi yalnızca söyler
 export function denetle(p) {
   const hata = [], bilgi = [];
@@ -197,8 +229,9 @@ export function denetle(p) {
     if (dis) hata.push(`${dis} ayak tablanın dışına taşıyor. Çizimde içeri alın ya da “Ayakları yerleştir” düğmesine basın.`);
     else if (!p.ayaklar.length || !icinde(zarf(p.ayaklar.flatMap(a => cevre(a, tabanR(p)))), m.x, m.y)) hata.push('Masa bu ayaklarla devrilir. Ayakları tablanın ağırlık merkezinin çevresine yayın.');
     else if (p.ayaklar.length < 3 && !govdeMi(p)) hata.push('Masa için en az üç ayak gerekir.');
-  } else { if (p.moduller.some(m => bolmeler(p, m).some(b => b.h < SINIR.bolme - 1))) hata.push('Bir modülde raflar birbirine çok yakın. Rafı kaydırın, silin ya da modülü yükseltin.');
-    const n = p.moduller.filter(m => asili(p, m)).length; if (n) bilgi.push(`${n} modül duvara asılacak. Duvarın taşıyıp taşımayacağına yerinde bakılır.`); const y = yedekNotu(serbestDolap(p)); if (y) bilgi.push(y); const b = birlesikDenet(p); hata.push(...b.hata); bilgi.push(...b.bilgi); }
+    const t = tablaSarkar(ayakAcikligi(p), p.kalinlik); if (t) bilgi.push(`${t} Tablayı kalınlaştırın ya da araya ayak ekleyin.`);
+  } else { if (p.moduller.some(m => rafSikisik(p, m))) hata.push('Bir modülde raflar birbirine çok yakın. Rafı kaydırın, silin ya da modülü yükseltin.');
+    const n = p.moduller.filter(m => asili(p, m)).length; if (n) bilgi.push(`${n} modül duvara asılacak. Duvarın taşıyıp taşımayacağına yerinde bakılır.`); const y = yedekNotu(serbestDolap(p)); if (y) bilgi.push(y); if (p.moduller.some(m => cakisiyor(p, m))) hata.push('İki modül üst üste biniyor. Birini kaydırın ya da silin.'); bilgi.push(...serbestUyari(p)); const b = birlesikDenet(p); hata.push(...b.hata); bilgi.push(...b.bilgi); }
   return { hata, bilgi };
 }
 

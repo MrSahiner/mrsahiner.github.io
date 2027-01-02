@@ -82,8 +82,8 @@ export const FIYAT = {
   modul: 40000,         // modül başına birleştirme
   duvar: 55000,         // duvara asılan modül başına
 };
-// Kablo geçiş deliği (mm). Varsayım: satılan kapak çapları, panel kenarından önerilen en az pay, sahip başına en çok delik
-export const KABLO = { cap: 60, caplar: [35, 60, 80], kenar: 40, enCok: 6 };
+// Kablo geçiş deliği (mm). Varsayım: satılan kapak çapları, panel kenarından önerilen en az pay, iki delik arasında kalması gereken malzeme, sahip başına en çok delik
+export const KABLO = { cap: 60, caplar: [35, 60, 80], kenar: 40, ara: 20, enCok: 6 };
 // Raf altı LED. Varsayım: profil rafın iç eninden pay kadar kısadır, her trafoMetre metreye bir trafo gerekir. renk: ışığın 3B'deki rengi
 export const LED = { pay: 20, trafoMetre: 5, renk: { sicak: '#ffc27a', soguk: '#cfe4ff' } };
 export const ISIK = { sicak: 'Sıcak ışık', soguk: 'Soğuk ışık' };

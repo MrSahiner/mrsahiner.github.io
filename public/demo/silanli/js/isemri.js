@@ -6,7 +6,7 @@ import { gorunus, donanim } from './cizim.js';
 import { ekSatirlari } from './ekler.js';
 import { ayakModel } from './ayak.js';
 import { KULP, KULP_RENK, kulpAyari } from './kulp.js';
-import { bolmeler, egik, ortakYan, sekilYol, sinirlar } from './serbest-model.js';
+import { bolmeler, egik, kullanimNotlari, ortakYan, sekilYol, sinirlar } from './serbest-model.js';
 import { kavisListe, koseListe, aciYazi } from './kenar.js';
 import { cncParcalar } from './cnc.js';
 import { numarala, birlesikKesim } from './parca-no.js';
@@ -23,7 +23,7 @@ export const YENIDEN_ONAY = 'Tasarım değişti, yeniden onay gerekli';
 export const onayYazi = s => s.onay && s.kesin?.cevap === 'onay' ? `Çizim ve fiyat ${tarih(s.onay.tarih)} tarihinde onaylandı` : '';
 export const masaMi = p => p.tip === 'masa' || p.tip === 'smasa';
 export const randevuYazi = r => r?.gun ? `${new Date(r.gun + 'T00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' })}, saat ${r.saat || 'belirtilmemiş'}` : '';
-export const desenUyarilari = p => [...M.desenUyari(p), ...M.malzemeUyari(p)];
+export const desenUyarilari = p => [...new Set([...M.desenUyari(p), ...M.malzemeUyari(p), ...kullanimNotlari(p)])]; // devrilme ve sarkma da atölyeye ulaşır
 // Yatay kayan tablo; hücreler hazır (kaçışlı) HTML olarak verilir
 export const tablo = (etiket, basliklar, satirlar) => `<div class="yon-tablo" tabindex="0" role="region" aria-label="${k(etiket)}"><table>
   <thead><tr>${basliklar.map(b => `<th scope="col">${b}</th>`).join('')}</tr></thead>
@@ -139,7 +139,7 @@ export function parcaOzeti(pa) {
   const cep = yollar.filter(y => y.tip === 'cep').length, cizgi = yollar.length - cep;
   return [pa.islem, adlar.join(', '), cizgi && `${cizgi} çizgi yolu`, cep && `${cep} cep`, pa.yazilar?.length && `${pa.yazilar.length} yazı`, delikOzeti(pa.delikler)].filter(Boolean).join(', ') || 'Düz kesim';
 }
-const islemli = pa => pa.islem || pa.yollar?.length || pa.yazilar?.length || pa.delikler?.length;
+const islemli = pa => pa.islem || pa.yollar?.length || pa.yazilar?.length || pa.delikler?.length || pa.uyari?.length;
 
 // --- İş emri ---
 function kenarBolumu(p) {
@@ -150,7 +150,7 @@ const bos = '<span class="ie-bos"></span>';
 function kalemBolumu(q, i, N) {
   const p = q.tasarim, adet = Number(q.adet) || 1;
   const kesim = M.kesimListesi(p), donan = donanim(p), parcalar = cncParcalar(p).filter(islemli);
-  const notlar = [...desenUyarilari(p), M.yedekNotu(M.kur(p), p.acilim), ...(p.kosede ? koseNotlari(p).map(q => q.t) : [])].filter(Boolean);
+  const notlar = [...new Set([...desenUyarilari(p), M.yedekNotu(M.kur(p)), ...(p.kosede ? koseNotlari(p).map(q => q.t) : [])])].filter(Boolean);
   const gor = (yz, ad, sinif = '') => `<figure${sinif}>${gorunus(p, yz).svg}<figcaption>${ad}, ölçüler cm</figcaption></figure>`;
   return `<section class="ie-kalem">
     <h2>${i + 1}. kalem: ${k(M.tipAdi(p))}, ${k(M.olcu(p))}, ${adet} adet</h2>

@@ -4,6 +4,7 @@
 import { FIYAT, KABLO } from './ayar.js';
 import { T, TIPLER, kutu, rafParca, arkalikEn, cephe, surguKapak, kabarti, oranlar, acilimUygun } from './mobilya.js';
 import { ayakBoyu, tekerKoy, frenle, tablaAciklik } from './teker.js';
+import { ESIK, cekmeceYuksek, askiSig, cekmeceUstte, rafSarkar, devrilir } from './saglamlik.js';
 import { KOSE, koseDuzelt, koseNotlari, kolP } from './kose.js';
 import { kavisKur, kavisAdi, yuzUydur } from './yan-kavis.js';
 
@@ -161,7 +162,7 @@ export function dolapKur(p) {
             for (const q of Object.values(g)) Object.assign(q, { kulpsuz: true, ic: true }); Object.assign(gruplar, g); for (const j of [-1, 1]) s.push(kutu('Çekmece dikmesi', T, h, d - o - 75, ax + j * (aw - T) / 2, y + h / 2, (o - 75) / 2)); // önde menteşeye yer kalır
           }
         }
-        if (i < k.bol.length - 1) { const ayni = kp && kapakBul(k, i + 1) === kp, q = ayni && !ray.length ? arka : ic, cam = k.cam && camAraRaf(k, i); s.push(rafParca(cam, cw, q.d, x, y + h + T / 2, q.z)); if (ray.length && !(ayni && rayda.has(kp))) { const o = ayni ? inc : 0; s.push(kutu('Ön kayıt', cw, T, 42 - o, x, y + h + T / 2, d / 2 - 41 - o / 2, { damar: 'x' })); } } // ikisini birden örten kapağa değmez
+        if (i < k.bol.length - 1) { const ayni = kp && kapakBul(k, i + 1) === kp, q = ayni && !ray.length ? arka : ic, cam = k.cam && camAraRaf(k, i); s.push(rafParca(cam, cw, q.d, x, y + h + T / 2, q.z)); if (ray.length && !(ayni && rayda.has(kp))) { const o = ayni ? Math.max(inc, kabarti(kapakP(p, kp)) || 0) : 0; s.push(kutu('Ön kayıt', cw, T, 42 - o, x, y + h + T / 2, d / 2 - 41 - o / 2, { damar: 'x' })); } } // ikisini birden örten kapağa değmez
       });
       for (const q of k.kapak) if (!rayda.has(q) && !kapali(c)) { const y = Y[c].bol[q.a].y, u = Y[c].bol[q.b]; cephe(s, gruplar, { k: `${k.id}-${k.bol[q.a].id}`, x: ax, y, cw: aw, h: u.y + u.h - y, tur: 1, D: d, p: kapakP(p, q), solda: c === ucKolon ? sagda : c < n / 2 }); }
     }
@@ -210,18 +211,18 @@ export function bolumUyari(p, k, b) {
   const en = gerekli(b), ne = b.t === 'pantolon' && secenek(b) === 'boy' ? 'Boydan asılan pantolon' : B.ad;
   if (en && b.h < en - 5) c.push(`${ne} için ${kisa(en)} cm yükseklik gerekir, burada ${kisa(b.h)} cm var.`);
   if (B.ara) { const a = rafli(b.t) && b.t !== 'ayakkabi' ? (b.h - b.n * T) / (b.n + 1) : secenek(b) === 'duz' ? (b.h - (b.n - 1) * T) / b.n : b.h / b.n; if (a < B.ara - 5) c.push(`${B.ic === 'cekmece' ? 'Çekmeceler' : 'Raf araları'} ${kisa(a)} cm kalıyor; ${B.ad.toLocaleLowerCase('tr')} için en az ${kisa(B.ara)} cm önerilir.`); }
-  if (B.ic === 'cekmece') { const y = b.h / b.n; if (y > 420) c.push(`Çekmece ${kisa(y)} cm yüksek oluyor. Sayıyı artırın.`); }
-  if (['aski', 'pantolon'].includes(B.ic) && kolDer(p, k) < 530) c.push(`Askı için derinlik en az 53 cm olmalı, burada ${sm(kolDer(p, k))} cm var.`);
+  if (B.ic === 'cekmece' && cekmeceYuksek(b.h / b.n)) c.push(cekmeceYuksek(b.h / b.n));
+  if (['aski', 'pantolon'].includes(B.ic) && askiSig(kolDer(p, k))) c.push(askiSig(kolDer(p, k)));
   return c;
 }
 export function dolapUyari(p) {
   if (p.kosede) return [...koseNotlari(p).map(q => q.t), ...[1, 2].flatMap(n => dolapUyari(kolP(p, n)).map(t => `${n}. kol, ${t}`))];
   const l = []; p.kolon.forEach((k, c) => k.bol.forEach(b => bolumUyari(p, k, b).forEach(t => l.push(`${c + 1}. sütun: ${t}`))));
-  const Y = yerler(p); p.kolon.forEach((k, c) => { const i = k.bol.findIndex((b, i) => cekmeceMi(b) && Y[c].bol[i].y + b.h > 1450); if (i >= 0) l.push(`${c + 1}. sütun: En üstteki çekmecenin içi görünmez, 145 cm’nin altına alın.`); });
-  const genis = p.kolon.map((k, c) => [c, k.diz ? 0 : k.w]).filter(q => q[1] > 900); if (genis.length) l.push(`${genis.map(q => q[0] + 1 + '.').join(' ve ')} sütunda raf boyu 90 cm’yi geçiyor, ağır yükte sarkabilir. Sütun eklemek daha sağlam olur.`);
-  return l;
+  const Y = yerler(p); p.kolon.forEach((k, c) => { const t = k.bol.map((b, i) => cekmeceMi(b) && cekmeceUstte(Y[c].bol[i].y + b.h)).find(Boolean); if (t) l.push(`${c + 1}. sütun: ${t}`); });
+  const genis = rafSarkar(p.kolon.flatMap((k, c) => !k.diz && k.w > ESIK.raf ? [c + 1] : []), 'sütunda', 'Sütun eklemek daha sağlam olur.');
+  return genis ? [...l, genis] : l;
 }
-export const duvaraSabit = p => p.kosede ? [1, 2].some(n => duvaraSabit(kolP(p, n))) : !!p.kolon && p.y > 1200 && p.kolon.some(k => kolBoy(p, k) / kolDer(p, k) > 3);
+export const duvaraSabit = p => p.kosede ? [1, 2].some(n => duvaraSabit(kolP(p, n))) : !!p.kolon && p.kolon.some(k => devrilir(p.y, kolBoy(p, k), kolDer(p, k)));
 
 // --- Düzenleme işlemleri. Değişmezse nedenini döndürür. ---
 const yerAc = (k, i, n) => { for (const q of k.kapak) { if (q.a > i) q.a += n; if (q.b >= i) q.b += n; } };

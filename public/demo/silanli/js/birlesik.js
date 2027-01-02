@@ -133,7 +133,7 @@ export function kolKapat(p, i) {
   const l = p.moduller, m = l[i], k = degmeler(p).filter(c => c.sahip === i || c.yok || c.tam).map(c => c.i === i ? c.j : c.i).filter(j => l[j].y > m.y && es(ust(l[j]), ust(m))); if (!k.length || new Set(k.map(j => l[j].y)).size > 1) return null;
   const a = k.reduce((x, j) => l[j].g > l[x].g ? j : x, k[0]), hep = [i, ...k], x0 = Math.min(...hep.map(j => l[j].x)), g = Math.max(...hep.map(j => l[j].x + l[j].g)) - x0; if (g > SINIR.mg[1]) return null;
   const q = { ...p, moduller: l.map((n, j) => j === a ? { ...structuredClone(n), x: x0, g } : structuredClone(n)) }, sil = hep.filter(j => j !== a).sort((b, c) => c - b); for (const j of sil) q.moduller.splice(j, 1); birlikDuzelt(q);
-  return yerNeden(p, q.moduller) ? null : { moduller: q.moduller, sil, sec: a - sil.filter(j => j < a).length };
+  return yerNeden(p, q.moduller) || q.moduller.some(n => n.g < enazG(n)) ? null : { moduller: q.moduller, sil, sec: a - sil.filter(j => j < a).length };
 }
 // İki dilim arasındaki sınırı kaydırır (kolun genişliği). Dönen: neden ya da ''
 export function araKaydir(p, i, yon, x) {
