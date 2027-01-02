@@ -1,7 +1,8 @@
 // Atölye dosyaları: her düz parçanın gerçek dış hattı, üstüne düşen desen, delikler ve DXF/SVG çıktısı.
 // Ölçüler mm. Koordinatlar parçanın sol alt köşesinden başlar, yüze karşıdan bakılır, y yukarıdır.
+import { kenarYazi, bicak } from './tabla-kenar.js';
 import { MALZEME } from './ayar.js';
-import { kur, malz, KAPAKLAR, cekmeceYuzeyi, bantYeri } from './mobilya.js';
+import { kur, malz, KAPAKLAR, cekmeceYuzeyi, bantYeri, camAyna, grupYuzu } from './mobilya.js';
 import { icinde } from './serbest-model.js';
 import { desenYolu, kopyaYerleri, merkezi, dolular, desenAdi, yaziFont } from './desen.js';
 
@@ -31,7 +32,7 @@ function alanKes(l, cok) {
 }
 const disbukey = c => { let y = 0; for (let i = 0; i < c.length; i++) { const a = c[i], b = c[(i + 1) % c.length], d = c[(i + 2) % c.length], n = (b[0] - a[0]) * (d[1] - b[1]) - (b[1] - a[1]) * (d[0] - b[0]); if (Math.abs(n) < 1e-6) continue; if (y && Math.sign(n) !== y) return false; y = Math.sign(n); } return true; };
 
-const KAPAK = /kapak$|Çekmece önü|Kepenk/i;
+const KAPAK = /kapak$|Çekmece önü|Kepenk|^Cam çerçeve/i;
 // Kulbun delikleri ve cepleri (parçanın dünya koordinatında)
 function kulpIsle(g, yol, delik) {
   const q = g.kulp; if (!q || g.kulpsuz || q.model === 'gizli') return;
@@ -54,7 +55,7 @@ export function cncParcalar(p) {
   const k = kur(p), L = new Map(), ds = dolular(p), ust = Math.max(...k.parcalar.map(s => s.p[1] + s.b[1] / 2));
   const uc = k.yuz.filter(q => q.yuzey === 'sag' || q.yuzey === 'sol');
   for (const s of k.parcalar) {
-    if (s.sus || s.m === 'metal' || s.masif) continue;
+    if (s.sus || s.m === 'metal' || s.masif || MALZEME[malz(p, s.m)].levha === false) continue; // cam ve ayna CNC'ye girmez
     const kal = s.sekil ? s.kal : Math.min(...s.b), e = s.sekil ? { x: 0, y: 1, z: 2 }[s.eksen] : s.b.indexOf(kal), [px, py, pz] = s.p, r = s.r?.[2] && e === 1;
     // Dünya koordinatından yüzün iki eksenine: önden (x, y), üstten (x, -z), yandan (∓z, y)
     let yz = e === 2 ? 'on' : e === 1 ? 'ust' : px < 0 ? 'sol' : 'sag', dis;
@@ -62,7 +63,7 @@ export function cncParcalar(p) {
     else { const [cx, cy, w, h] = e === 2 ? [px, py, s.b[0], s.b[1]] : e === 1 ? [px, -pz, s.b[0], s.b[2]] : [yz === 'sag' ? -pz : pz, py, s.b[2], s.b[1]]; dis = [[cx - w / 2, cy - h / 2], [cx + w / 2, cy - h / 2], [cx + w / 2, cy + h / 2], [cx - w / 2, cy + h / 2]]; }
     const X = dis.map(q => q[0]), Y = dis.map(q => q[1]), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y), yollar = [], yazilar = [], delikler = [], uyari = [];
     const g = s.grup && KAPAK.test(s.ad) ? k.gruplar[s.grup] : null;
-    const islenir = yz === 'on' ? !!g && !g.ic : r ? false : yz === 'ust' ? /tabla/i.test(s.ad) && py + kal / 2 > ust - 2 && k.yuz.some(q => q.yuzey === 'ust') : s.ad === 'Yan panel' && uc.some(q => q.yuzey === yz && Math.abs(Math.abs(px) + kal / 2 - q.n) < 3 && Math.abs(q.y - (y0 + y1) / 2) < 40 && Math.abs(q.x - (x0 + x1) / 2) < 3);
+    const islenir = yz === 'on' ? !!g && !g.ic && !camAyna(grupYuzu(p, g)) : r ? false : yz === 'ust' ? /tabla/i.test(s.ad) && py + kal / 2 > ust - 2 && k.yuz.some(q => q.yuzey === 'ust') : s.ad === 'Yan panel' && uc.some(q => q.yuzey === yz && Math.abs(Math.abs(px) + kal / 2 - q.n) < 3 && Math.abs(q.y - (y0 + y1) / 2) < 40 && Math.abs(q.x - (x0 + x1) / 2) < 3);
     if (islenir) for (const it of ds) if (it.yuzey === yz) {
       const [cx, cy] = merkezi(p, it), a = (it.aci || 0) * RAD, C = Math.cos(a), S = Math.sin(a), ad = desenAdi(it);
       for (const [ox, oy] of kopyaYerleri(it)) {
@@ -80,11 +81,16 @@ export function cncParcalar(p) {
       }
     }
     if (g && s.ad !== 'Kepenk çıtası' && s.ad !== 'Kepenk tutamağı') { kulpIsle(g, yollar, delikler); // yeni modelde bir kapak birkaç bölümü örtebilir, arkasındaki rafların ön kenarı menteşeden kaçırılır
-      const raflar = p.kolon ? k.parcalar.filter(q => /^(Raf|Eğimli raf)$/.test(q.ad) && Math.abs(q.p[0] - g.pan.x) < (q.b[0] + g.pan.w) / 2).map(q => q.p[1] - Math.sin(q.r?.[0] || 0) * q.b[2] / 2) : [];
-      menteseIsle(g, x0, x1, y0, y1, delikler, raflar); }
+      const raflar = p.kolon ? k.parcalar.filter(q => /^(Raf|Cam raf|Eğimli raf)$/.test(q.ad) && Math.abs(q.p[0] - g.pan.x) < (q.b[0] + g.pan.w) / 2).map(q => q.p[1] - Math.sin(q.r?.[0] || 0) * q.b[2] / 2) : [];
+      // Cam kapağın çerçevesinde delikler bütün kapağa göre bulunur, her parçaya kendi üstüne düşen kalır
+      const cerceve = s.ad.startsWith('Cam çerçeve'), [a0, a1, b0, b1] = cerceve ? [g.pan.x - g.pan.w / 2, g.pan.x + g.pan.w / 2, g.pan.y - g.pan.h / 2, g.pan.y + g.pan.h / 2] : [x0, x1, y0, y1];
+      menteseIsle(g, a0, a1, b0, b1, delikler, raflar);
+      if (cerceve) { const icinde = (x, y) => x > x0 && x < x1 && y > y0 && y < y1; delikler.splice(0, Infinity, ...delikler.filter(q => icinde(q.x, q.y))); yollar.splice(0, Infinity, ...yollar.filter(q => icinde(q.yol.reduce((t, v) => t + v[0], 0) / q.yol.length, q.yol.reduce((t, v) => t + v[1], 0) / q.yol.length))); } }
+    for (const d of k.delikler) if (d.uretim && d.parca === s) delikler.push({ x: d.x, y: d.y, cap: d.cap, derin: 0, ad: 'Kablo geçiş deliği', arka: false });
     const yer = q => [y2(q[0] - x0), y2(q[1] - y0)];
     const o = { ad: s.ad, en: y2(x1 - x0), boy: y2(y1 - y0), kal, malzeme: MALZEME[malz(p, s.m)].ad, bant: bantYeri(p, s), dis: dis.map(yer), yollar: yollar.map(q => ({ ...q, yol: q.yol.map(yer) })), yazilar, delikler: delikler.map(q => { const [x, y] = yer([q.x, q.y]); return { ...q, x, y }; }), islem: '', uyari: [...new Set(uyari)] };
     if (g) { const st = s.ad === 'Çekmece önü' ? g.islem || cekmeceYuzeyi(p) : g.yuzey || p.kapak; if (st && st !== 'duz') o.islem = `Yüzey: ${KAPAKLAR[st].toLocaleLowerCase('tr')}`; }
+    if (s.kenar?.w) { o.kenar = `Kenar işlemi: ${kenarYazi(s.kenar)}, ${Math.round(s.kenar.boy)} mm çevre, ${bicak(s.kenar)}; atölye bıçağına göre doğrulanır`; o.islem = [o.islem, `Kenar: ${kenarYazi(s.kenar)}`].filter(Boolean).join(', '); } // dış hat değişmez
     const a = JSON.stringify(o); L.has(a) ? L.get(a).adet++ : L.set(a, { id: 'p' + (L.size + 1), ...o, adet: 1 });
   }
   return [...L.values()].sort((a, b) => (b.yollar.length + b.yazilar.length > 0) - (a.yollar.length + a.yazilar.length > 0));
@@ -96,7 +102,7 @@ const yolD = (l, h) => l.map(([x, y], i) => `${i ? 'L' : 'M'}${y2(x)} ${y2(h - y
 export function cncSvg(q) {
   const pay = 10, W = y2(q.en + 2 * pay), H = y2(q.boy + 2 * pay), h = q.boy;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="${-pay} ${-pay} ${W} ${H}" role="img" aria-label="${kac(q.ad)}, ${q.en} × ${q.boy} mm">
-<g id="DIS_HAT" fill="none" stroke="#1d3f9e" stroke-width="2"><path d="${yolD(q.dis, h)}Z"/></g>
+${q.kenar ? `<desc id="KENAR_NOTU">${kac(q.kenar)}</desc>\n` : ''}<g id="DIS_HAT" fill="none" stroke="#1d3f9e" stroke-width="2"><path d="${yolD(q.dis, h)}Z"/></g>
 <g id="YOLLAR" stroke="#c42a18" stroke-linecap="round" stroke-linejoin="round">${grupla(q.yollar.filter(y => y.tip === 'cep')).map(l => `<path d="${l.map(y => yolD(y.yol, h) + 'Z').join('')}" fill="#c42a18" fill-opacity=".35" fill-rule="evenodd" stroke-width="1"/>`).join('')}${q.yollar.filter(y => y.tip !== 'cep').map(y => `<path d="${yolD(y.yol, h)}" fill="none" stroke-width="${y.cap}"/>`).join('')}</g>
 <g id="YAZI" fill="#c42a18" text-anchor="middle">${q.yazilar.map(t => `<text transform="translate(${y2(t.x)} ${y2(h - t.y)}) rotate(${-t.aci})${t.ayna ? ' scale(-1 1)' : ''}" y="${y2(t.h * 0.34)}" textLength="${y2(t.g)}" lengthAdjust="spacingAndGlyphs" font-family="Archivo, Arial, sans-serif" font-weight="600" font-size="${y2(t.h)}">${kac(t.metin)}</text>`).join('')}</g>
 <g id="DELIK" fill="none" stroke="#121a33" stroke-width="1">${q.delikler.map(d => `<circle cx="${d.x}" cy="${y2(h - d.y)}" r="${d.cap / 2}"${d.arka ? ' stroke-dasharray="5 3"' : ''}/>`).join('')}</g>
@@ -115,6 +121,7 @@ export function cncDxf(liste) {
     for (const d of q.delikler) yaz(0, 'CIRCLE', 8, ek((d.arka ? 'DELIK_ARKA_' : 'DELIK_') + cap(d.cap), 3), 10, n(d.x + dx), 20, n(d.y + dy), 30, 0, 40, n(d.cap / 2));
     for (const t of q.yazilar) { const a = t.aci * RAD, u = (i, j) => T([t.x + i * Math.cos(a) - j * Math.sin(a), t.y + i * Math.sin(a) + j * Math.cos(a)]), [x1, y1] = u(-t.g / 2, -t.h * 0.35), [x2, yy] = u(t.g / 2, -t.h * 0.35); yaz(0, 'TEXT', 8, ek('YAZI', 2), 10, n(x1), 20, n(y1), 30, 0, 40, n(t.h * 0.7), 1, metin(t.metin), 50, n(t.aci), 71, t.ayna ? 2 : 0, 72, 5, 11, n(x2), 21, n(yy), 31, 0); }
     yaz(0, 'TEXT', 8, ek('BILGI', 8), 10, n(dx), 20, n(dy + q.boy + 25), 30, 0, 40, 30, 1, metin(`${q.ad}, ${q.en} x ${q.boy} x ${q.kal} mm, ${q.adet} adet, ${q.malzeme}`));
+    if (q.kenar) yaz(0, 'TEXT', 8, ek('KENAR_NOTU', 4), 10, n(dx), 20, n(dy + q.boy + 75), 30, 0, 40, 30, 1, metin(q.kenar));
     dx += q.en + 120; satir = Math.max(satir, q.boy);
   }
   return [0, 'SECTION', 2, 'HEADER', 9, '$ACADVER', 1, 'AC1009', 0, 'ENDSEC', 0, 'SECTION', 2, 'TABLES', 0, 'TABLE', 2, 'LAYER', 70, kat.size, ...[...kat].flatMap(([ad, r]) => [0, 'LAYER', 2, ad, 70, 0, 62, r, 6, 'CONTINUOUS']), 0, 'ENDTAB', 0, 'ENDSEC', 0, 'SECTION', 2, 'ENTITIES', ...v, 0, 'ENDSEC', 0, 'EOF', ''].join('\r\n');

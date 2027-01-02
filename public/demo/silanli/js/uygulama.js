@@ -2,14 +2,18 @@
 import { FIRMA, MALZEME, DURUMLAR, tarifeUygula } from './ayar.js';
 import * as M from './mobilya.js';
 import { SAYFALAR } from './sayfalar.js';
-import { tipAdi, fiyat, tl, olcu, sureHafta } from './mobilya.js';
+import { kur, tipAdi, fiyat, tl, olcu, sureHafta, ekSecim } from './mobilya.js';
+import { kenarVar, kenarYazi } from './tabla-kenar.js';
 import { ISLER } from './isler.js';
 import { ekIsler, siparisEkle, siparisBul, kesinCevap, taslakOku, sepet, sepetYaz, sepeteEkle, teklifler, teklifEkle } from './depo.js';
-import { kodla, kodCoz } from './dogrula.js';
+import { kodla, kodCoz, temizTasarim } from './dogrula.js';
 import { gorunus } from './cizim.js';
+import { onResim } from './resim.js';
+import { duvarKisa } from './duvar-cizim.js';
 import { yazdir } from './yazdir.js';
 import { yonetimCiz } from './yonetim.js';
 import { anaKur } from './ana.js';
+import { tasarimlarimKur } from './tasarimlarim.js';
 
 const $ = (s, k = document) => k.querySelector(s), $$ = (s, k = document) => [...k.querySelectorAll(s)];
 export const kac = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -40,7 +44,7 @@ function kars(el, cizim, foto, ad, ilk = 50, { boy = 875, oncelik = false } = {}
 }
 
 // --- Ana sayfa ---
-let bekleyen = null;
+let bekleyen = null, bekleyenNot = null;
 const serbestTip = p => p.tip === 'smasa' || p.tip === 'sdolap';
 const ac = p => { bekleyen = structuredClone(p); const hedef = serbestTip(p) ? 'serbest' : 'tasarla'; if (location.hash === '#' + hedef) yonlendir(); else location.hash = hedef; };
 const anaFiyat = anaKur(ac); // fiyat panelden değişebilir; ana sayfaya her gelişte yeniden yazılır
@@ -61,13 +65,19 @@ function islerCiz() {
 
 // --- Pencere (sipariş, paylaşım ve kısa mesajlar) ---
 const dl = $('#siparis');
-function pencere(html) {
-  dl.innerHTML = html;
+function pencere(html, genis) {
+  dl.innerHTML = html; dl.classList.toggle('dl-genis', !!genis);
   $$('.kapat', dl).forEach(b => b.onclick = () => dl.close());
   if (!dl.open) dl.showModal();
 }
 const plBas = baslik => `<div class="dl-bas"><h2 id="siparis-bas">${baslik}</h2><button type="button" class="kapat" aria-label="Kapat">Kapat</button></div>`;
 const mesajAc = (baslik, metin) => pencere(`<div class="tamam">${plBas(baslik)}<p>${metin}</p></div>`);
+dl.addEventListener('keydown', e => { // Tab pencerenin içinde döner
+  if (e.key !== 'Tab') return;
+  const l = $$('button, input, select, textarea, a[href], summary, [tabindex="0"]', dl).filter(q => !q.disabled && q.getClientRects().length), [ilk, son] = [l[0], l.at(-1)];
+  if (l.length && (e.shiftKey ? document.activeElement === ilk : document.activeElement === son)) { e.preventDefault(); (e.shiftKey ? son : ilk).focus(); }
+});
+const tasarimlarim = tasarimlarimKur({ dl, pencere, plBas: b => plBas(b) });
 dl.addEventListener('click', e => { if (e.target === dl && !$('form', dl)) dl.close(); });
 
 // --- Form yardımcıları ---
@@ -89,7 +99,7 @@ function hataYaz(h) { // { alanKimliği: mesaj | false }; ilk hatalı alana odak
 // --- Desen uyarıları ve ölçü randevusu ---
 function uyariHtml(p) {
   let l = [];
-  try { l = M.desenUyari?.(p) || []; } catch (e) { console.error(e); }
+  try { l = [...M.desenUyari(p), ...M.malzemeUyari(p)]; } catch (e) { console.error(e); }
   return l.length ? `<ul class="not uyari">${l.map(u => `<li>${kac(u)}</li>`).join('')}</ul>` : '';
 }
 const gunYaz = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -116,7 +126,7 @@ export function siparisAc(girdi, kaydedilince) {
   const liste = (Array.isArray(girdi) ? girdi : [{ tasarim: girdi, adet: 1 }]).map(q => ({ tasarim: structuredClone(q.tasarim), adet: q.adet || 1 }));
   if (!liste.length) return;
   const toplamHesapla = () => liste.reduce((t, q) => t + fiyat(q.tasarim).toplam * q.adet, 0);
-  const ozet = () => `<ul class="ozet-liste">${liste.map(q => `<li><b>${kalemBaslik(q.tasarim)}</b><span>${malzemeAdi(q.tasarim)}, ${q.adet} adet, ${tl(fiyat(q.tasarim).toplam * q.adet)}</span>${uyariHtml(q.tasarim)}</li>`).join('')}</ul>
+  const ozet = () => `<ul class="ozet-liste">${liste.map(q => `<li><b>${kalemBaslik(q.tasarim)}</b><span>${malzemeAdi(q.tasarim)}, ${q.adet} adet, ${tl(fiyat(q.tasarim).toplam * q.adet)}</span>${ekSecim(q.tasarim) ? `<span class="soluk kucuk">${ekSecim(q.tasarim)}</span>` : ''}${uyariHtml(q.tasarim)}</li>`).join('')}</ul>
   <span>Toplam</span><strong>${tl(toplamHesapla())}</strong><span class="soluk kucuk">Tahmini fiyat. Yerinde ölçüden sonra kesinleşir, onayınız olmadan üretim başlamaz. Tahmini teslim ${Math.max(...liste.map(q => sureHafta(q.tasarim)))} hafta.</span>`;
   let toplam = toplamHesapla();
   const sinir = gunSinirlari();
@@ -176,7 +186,7 @@ function sepetCiz() {
   kok.innerHTML = `<ul class="sepet-liste">${l.map((q, i) => {
     const ad = kac(tipAdi(q.tasarim));
     return `<li data-id="${kac(q.id)}"><div class="sepet-resim">${onizleme(q.tasarim)}</div>
-    <div class="sepet-bilgi"><h2>${ad}</h2><p class="soluk">${olcu(q.tasarim)}, ${malzemeAdi(q.tasarim)}</p>${uyariHtml(q.tasarim)}
+    <div class="sepet-bilgi"><h2>${ad}</h2><p class="soluk">${olcu(q.tasarim)}, ${malzemeAdi(q.tasarim)}</p>${kenarVar(q.tasarim) ? `<p class="soluk sepet-kenar">Tabla kenarı: ${kenarYazi(kur(q.tasarim).parcalar.find(s => s.kenar).kenar)}</p>` : ''}${uyariHtml(q.tasarim)}
     <div class="sepet-satir"><div class="alan"><label for="adet-${i}">Adet</label><select id="adet-${i}">${Array.from({ length: 20 }, (_, n) => `<option ${n + 1 === q.adet ? 'selected' : ''}>${n + 1}</option>`).join('')}</select></div>
     <p><span class="soluk kucuk">Birim fiyat ${tl(birim[i])}</span><strong>${tl(birim[i] * q.adet)}</strong></p></div>
     <div class="sepet-satir"><button type="button" class="btn bos" data-is="duzenle" aria-label="Düzenle: ${ad}, ${i + 1}. kalem">Düzenle</button><button type="button" class="metin" data-is="kaldir" aria-label="Kaldır: ${ad}, ${i + 1}. kalem">Kaldır</button></div></div></li>`;
@@ -240,11 +250,45 @@ async function paylas(p) {
   };
 }
 
+// --- Uzman incelesin: tasarım, sipariş vermeden bir soruyla atölyeye gider (teklif isteği olarak) ---
+function uzman(p) {
+  const tasarim = temizTasarim(p);
+  if (!tasarim) return mesajAc('Tasarım gönderilemedi', 'Bu tasarım şu haliyle okunamıyor. Önce çizimdeki uyarıyı giderin.');
+  const tutar = fiyat(tasarim).toplam;
+  pencere(`<form novalidate>${plBas('Uzman incelesin')}
+  <div class="uzman-ozet"><div class="uzman-resim">${onResim(tasarim)}</div><p><b>${kac(tipAdi(tasarim))}</b><br>${olcu(tasarim)}<br><strong>${tl(tutar)}</strong> <span class="soluk kucuk">tahmini</span></p></div>
+  <p class="soluk kucuk">Sipariş değildir. Atölye çiziminize bakıp sorunuz için sizi arar.</p>
+  ${alanHtml('u-ad', 'Ad soyad', 'text', 'name')}${alanHtml('u-telefon', 'Cep telefonu', 'tel', 'tel')}
+  <div class="alan"><label for="u-soru">Sorunuz</label><textarea id="u-soru" rows="3" maxlength="1000" aria-describedby="u-soru-hata"></textarea><span class="hata" id="u-soru-hata"></span></div>
+  ${onayHtml('u-onay', 'Aydınlatma metnini okudum.')}
+  <button class="btn">Atölyeye gönder</button><p class="hata" id="u-genel" role="alert"></p><p class="soluk kucuk">Demo: bilgiler hiçbir yere gönderilmez, yalnızca bu tarayıcıda durur.</p></form>`);
+  $('#u-ad').focus();
+  $('form', dl).onsubmit = e => {
+    e.preventDefault();
+    const v = k => $('#u-' + k).value.trim();
+    if (!hataYaz({
+      'u-ad': v('ad').length < 3 && 'Adınızı ve soyadınızı yazın.', 'u-telefon': !TELEFON.test(v('telefon').replace(/\D/g, '')) && 'Cep numaranızı 05XX XXX XX XX biçiminde yazın.',
+      'u-soru': !v('soru') && 'Sorunuzu kısaca yazın.', 'u-onay': !$('#u-onay').checked && 'Aydınlatma metnini okuduğunuzu işaretleyin.' })) return;
+    if (!teklifEkle({ ad: v('ad'), telefon: v('telefon'), not: v('soru').slice(0, 1000), tasarim, tutar })) { $('#u-genel').textContent = `Gönderilemedi. ${KAYIT_HATASI}`; return; }
+    pencere(`<div class="tamam"><h2 id="siparis-bas" tabindex="-1">İsteğiniz alındı</h2><p>Tasarımınızı ve sorunuzu inceleyip sizi arayacağız.</p><p class="soluk kucuk">Demo: bilgiler yalnızca bu tarayıcıda durur, atölye panelinde görebilirsiniz.</p><button type="button" class="btn kapat-uzman">Tasarıma dön</button></div>`);
+    $('h2', dl).focus(); $('.kapat-uzman', dl).onclick = () => dl.close();
+  };
+}
+// Paneldeki "Tasarımı aç": tasarım araçta geçmişe eklenerek açılır, eldeki taslak geri alınabilir
+addEventListener('sln-tasarim-ac', e => {
+  const p = temizTasarim(e.detail); if (!p) return;
+  bekleyen = p; bekleyenNot = 'İnceleme isteğindeki tasarım açıldı. Önceki çalışmanız, sayfayı yenilemediğiniz sürece “Geri al” ile döner.';
+  location.hash = serbestTip(p) ? 'serbest' : 'tasarla';
+});
+
 // Tasarım aracındaki düğmelerin işleri
 const ISLEMLER = {
   siparis: p => siparisAc(p),
   sepet: p => { const oldu = sepeteEkle(p); sepetSayisi(); return oldu; },
   paylas,
+  uzman,
+  kaydet: tasarimlarim.kaydet,
+  liste: tasarimlarim.liste,
   yazdir: async p => { if (!await yazdir(p)) mesajAc('Yazdırma açılamadı', 'Bu ortamda yazdırma penceresi açılmadı. Sayfayı tarayıcınızda açıp yeniden deneyin ya da tarayıcı menüsündeki Yazdır seçeneğini kullanın.'); },
 };
 
@@ -318,16 +362,29 @@ $('#is-izgara').addEventListener('click', e => { // "Benzerini isteyin": iş ad�
 });
 
 // --- Takip ---
+const YENIDEN = '<p class="not kotu">Tasarım değişti, yeniden onay gerekli.</p>';
+// Onaylanacak her kalemin ölçülü çizimi; masada önce üstten. Çizilemeyen varsa boş döner, onay istenmez
+function onayCizimleri(s) {
+  try {
+    return `<ol class="onay-cizim">${s.kalemler.map(({ tasarim: p, adet }) => {
+      const masa = p.tip === 'masa' || p.tip === 'smasa', l = (masa ? ['ust', 'on'] : ['on', 'ust']).map(yz => [yz === 'on' ? 'Önden' : 'Üstten', gorunus(p, yz).svg]);
+      const sekil = ([ad, svg]) => `<figure>${svg}<figcaption>${ad} görünüş, ölçüler cm</figcaption></figure>`;
+      return `<li><h4>${kac(tipAdi(p))}</h4><p class="soluk kucuk">Dış ölçü ${olcu(p)}, ${!masa && p.kapakMalzeme && p.kapakMalzeme !== p.malzeme ? `gövde ${kac(malzemeAdi(p))}, kapak ${kac(MALZEME[p.kapakMalzeme]?.ad)}` : kac(malzemeAdi(p))}, ${kac(adet)} adet${ekSecim(p) ? `, ${kac(ekSecim(p))}` : ''}</p><div class="onay-gorunus">${l.map(sekil).join('')}</div>${p.duvar ? `<p class="kucuk duvar-not"><b>Duvarınız:</b> ${duvarKisa(p)}</p>` : ''}
+        <details><summary>Çizimi büyüt</summary><div class="onay-buyuk" tabindex="0" role="region" aria-label="Büyütülmüş çizim, kaydırılabilir">${l.map(sekil).join('')}</div></details></li>`;
+    }).join('')}</ol>`;
+  } catch (e) { console.error(e); return ''; }
+}
 function kesinHtml(s) {
   const k = s.kesin;
+  if (!k && s.tasarimDegisti) return `${YENIDEN}<p class="soluk kucuk">Yeni fiyat ve çizim gönderildiğinde burada onaylayabilirsiniz.</p>`;
   if (!k) return s.durum === 1 ? '<p class="not">Ölçüden sonra kesin fiyat burada görünecek. Siz onaylamadan üretim başlamaz.</p>' : '';
-  const cevap = k.cevap === 'onay' ? `<p class="not" id="kesin-durum" tabindex="-1">${k.cevapTarih ? tarihMetni(k.cevapTarih) + ' tarihinde ' : ''}bu fiyatı onayladınız. Onayınız atölyeye iletildi.</p>`
+  const cizim = onayCizimleri(s), cevap = k.cevap === 'onay' ? `<p class="not" id="kesin-durum" tabindex="-1">${k.cevapTarih ? tarihMetni(k.cevapTarih) + ' tarihinde ' : ''}bu ${s.onay ? 'çizimi ve ' : ''}fiyatı onayladınız. Onayınız atölyeye iletildi.</p>`
     : k.cevap === 'degisiklik' ? `<p class="not" id="kesin-durum" tabindex="-1">Değişiklik isteğiniz atölyeye iletildi: “${kac(k.mesaj)}”. Sizi arayacağız; yeni fiyat gönderildiğinde burada onaylayabilirsiniz.</p>`
     : s.durum < 4 ? `<p>${s.durum < 2 ? 'Siz onaylamadan üretim başlamaz.' : 'Fiyat ölçüye göre güncellendi. Onayınızı veya isteğinizi atölyeye buradan iletin.'}</p>
-      <div class="dugmeler"><button type="button" class="btn" id="kesin-onay">Onaylıyorum</button><button type="button" class="btn bos" id="kesin-degisiklik" aria-expanded="false" aria-controls="kesin-mesaj-alan">Değişiklik istiyorum</button></div>
+      <div class="dugmeler">${cizim ? '<button type="button" class="btn" id="kesin-onay">Çizimi ve fiyatı onaylıyorum</button>' : '<p class="not kotu">Çizim gösterilemedi. Onay vermeden önce bizi arayın.</p>'}<button type="button" class="btn bos" id="kesin-degisiklik" aria-expanded="false" aria-controls="kesin-mesaj-alan">Değişiklik istiyorum</button></div>
       <div id="kesin-mesaj-alan" hidden><div class="alan"><label for="kesin-mesaj">Neyin değişmesini istiyorsunuz?</label><textarea id="kesin-mesaj" rows="3" maxlength="500" aria-describedby="kesin-mesaj-hata"></textarea><span class="hata" id="kesin-mesaj-hata" role="alert"></span></div><button type="button" class="btn" id="kesin-gonder">Mesajı gönder</button></div>
       <p class="hata" id="kesin-genel" role="alert"></p>` : '';
-  return `<section class="kesin" aria-labelledby="kesin-bas"><h3 id="kesin-bas">Kesin fiyat</h3><p class="takip-toplam"><strong>${tl(k.tutar)}</strong></p>${k.not ? `<p class="kesin-not">Atölyenin notu: ${kac(k.not)}</p>` : ''}${k.tarih ? `<p class="soluk kucuk">${tarihMetni(k.tarih)} tarihinde gönderildi.</p>` : ''}${cevap}</section>`;
+  return `<section class="kesin" aria-labelledby="kesin-bas"><h3 id="kesin-bas">Kesin fiyat</h3><p class="takip-toplam"><strong>${tl(k.tutar)}</strong></p>${k.not ? `<p class="kesin-not">Atölyenin notu: ${kac(k.not)}</p>` : ''}${k.tarih ? `<p class="soluk kucuk">${tarihMetni(k.tarih)} tarihinde gönderildi.</p>` : ''}${s.tasarimDegisti ? YENIDEN : ''}${cizim}${cevap}</section>`;
 }
 function takipCiz(s, son4) {
   const kok = $('#takip-sonuc'), r = s.randevu;
@@ -336,7 +393,7 @@ function takipCiz(s, son4) {
   ${r?.gun ? `<p>Seçtiğiniz ölçü randevusu: <b>${gunMetni(r.gun)}, ${kac(r.saat)}</b>.${s.durum < 1 ? ' Gün ve saat telefonla kesinleşir.' : ''}</p>` : ''}
   ${kesinHtml(s)}
   <ol class="durum">${DURUMLAR.map((d, i) => `<li class="${i < s.durum ? 'bitti' : i === s.durum ? 'simdi' : ''}"${i === s.durum ? ' aria-current="step"' : ''}>${d}</li>`).join('')}</ol>`;
-  const onay = $('#kesin-onay'); if (!onay) return;
+  const onay = $('#kesin-onay'); if (!$('#kesin-degisiklik')) return;
   const alan = $('#kesin-mesaj-alan'), mesaj = $('#kesin-mesaj'), ac = $('#kesin-degisiklik');
   const gonder = (cevap, metin) => {
     // Atölye bu arada yeni fiyat göndermiş olabilir; eski fiyata cevap yazılmaz
@@ -345,7 +402,7 @@ function takipCiz(s, son4) {
     if (!kesinCevap(s.no, cevap, metin)) { $('#kesin-genel').textContent = `Cevabınız kaydedilemedi. ${KAYIT_HATASI} Yeniden deneyin ya da bizi arayın.`; return; }
     takipAra(); $('#kesin-durum')?.focus();
   };
-  onay.onclick = () => gonder('onay', '');
+  if (onay) onay.onclick = () => gonder('onay', '');
   ac.onclick = () => { alan.hidden = false; ac.setAttribute('aria-expanded', true); mesaj.focus(); };
   $('#kesin-gonder').onclick = () => {
     const m = mesaj.value.trim();
@@ -412,6 +469,7 @@ async function yonlendir() {
       if (no !== sira) return;
       const p = bekleyen; bekleyen = null;
       arac.goster($('#tasarim'), p, ISLEMLER, p ? (serbestTip(p) ? 'serbest' : 'hazir') : h === 'serbest' ? 'serbest' : undefined);
+      if (p && bekleyenNot) arac.bildir(bekleyenNot); bekleyenNot = null;
     } catch (e) { console.error(e); $('#tasarim').innerHTML = '<p class="kap yukleniyor">Tasarım aracı açılamadı. Bağlantınızı kontrol edip sayfayı yenileyin. Yine açılmazsa tarayıcınızda donanım hızlandırmayı açın ya da bizi arayın.</p>'; }
   }
 }

@@ -1,26 +1,38 @@
 // Parametrik mobilya modeli. Her mobilya, gerçek ölçülü (mm) parçaların listesidir.
 // 3B görünüm, teknik çizim, fiyat, kesim listesi ve plaka yerleşimi aynı listeden üretilir.
 // Eksenler: x sağa, y yukarı, z öne. Orijin zeminin ortası.
-import { FIYAT, MALZEME, PLAKA } from './ayar.js';
+import { FIYAT, MALZEME, BICAK } from './ayar.js';
+import { kenarHesap } from './tabla-kenar.js';
 import { serbestMasa, serbestDolap, icNokta, icinde } from './serbest-model.js';
 import { kulpKoy, KULP } from './kulp.js';
 import { dolapKur } from './dolap.js';
+import { koseKur, kollu, koseOzet, KOL_AD } from './kose.js';
+import { ekKur, ekUyari, ekKisa, ledToplam } from './ekler.js';
 import { dolular, desenFiyat, desenAdi, yeniDesen, yuzeySinir, merkezi, kopyaYerleri, kapladigi, DESEN_SINIR } from './desen.js';
 
 export const T = 18;
 export const kutu = (ad, w, h, d, x, y, z, o = {}) => ({ ad, b: [w, h, d], p: [x, y, z], m: 'govde', damar: 'y', ...o });
 
-export const TIPLER = {
+export const TIPLER = { // sıra tür seçimindeki sıradır: salon, yatak odası, giriş, çalışma
   kitaplik: { ad: 'Kitaplık', g: [600, 2600], y: [800, 2600], d: [220, 450], sutun: [1, 6], sira: [2, 7] },
   tv:       { ad: 'TV ünitesi', g: [1000, 2700], y: [350, 800], d: [350, 550], sutun: [1, 5], sira: [1, 2] },
-  dolap:    { ad: 'Gardırop', g: [800, 2700], y: [1800, 2600], d: [500, 650], sutun: [1, 5], sira: [1, 3] },
   konsol:   { ad: 'Konsol', g: [700, 2200], y: [650, 1100], d: [300, 500], sutun: [1, 4], sira: [1, 3] },
+  dolap:    { ad: 'Gardırop', g: [800, 2700], y: [1800, 2600], d: [500, 650], sutun: [1, 5], sira: [1, 3] },
+  // Aşağıdaki dört türün ölçü sınırları varsayımdır; yalnız bağımsız sütun modeliyle saklanır
+  komodin:  { ad: 'Komodin', g: [350, 900], y: [350, 800], d: [300, 550], sutun: [1, 2] },
+  vestiyer: { ad: 'Vestiyer', g: [600, 2400], y: [1700, 2600], d: [300, 650], sutun: [1, 4] },
+  ayakkabilik: { ad: 'Ayakkabılık', g: [400, 2400], y: [450, 2400], d: [250, 450], sutun: [1, 4] },
+  calisma:  { ad: 'Çalışma masası', g: [900, 2600], y: [600, 850], d: [450, 800], sutun: [2, 4] },
   masa:     { ad: 'Masa', g: [900, 2600], y: [450, 780], d: [600, 1100] },
 };
 
 export const SERBEST_TIPLER = { smasa: { ad: 'Serbest masa' }, sdolap: { ad: 'Serbest dolap' } };
 export const tipAdi = p => (TIPLER[p.tip] || SERBEST_TIPLER[p.tip])?.ad || p.tip;
 
+// Örnek tasarımı sütun modelinde yazar
+function sutunlu(tip, g, y, d, o, kolon) {
+  return { tip, g, y, d, ...o, yazi: '', kolon: kolon.map(([w, bol, kapak = [], diz], id) => ({ id, w, ...(diz && { diz }), bol: bol.map(([t, h, n], i) => ({ id: i, t, h, ...(n && { n }) })), kapak: kapak.map(([a, b]) => ({ a, b })) })) };
+}
 export const ORNEKLER = {
   kitaplik: { tip: 'kitaplik', g: 1800, y: 2100, d: 320, sutun: 3, sira: 5, malzeme: 'mese', kapakMalzeme: 'mese', kapak: 'duz', kulp: 'siyah', ayak: 'baza', yazi: '',
     hucre: { '0-0': 1, '1-0': 1, '2-0': 1, '2-2': 2, '2-1': 2 } },
@@ -29,10 +41,43 @@ export const ORNEKLER = {
     hucre: { '0-0': 1, '1-0': 1, '3-0': 1, '0-1': 1, '1-1': 1, '2-1': 1, '3-1': 1 } },
   konsol: { tip: 'konsol', g: 1400, y: 820, d: 400, sutun: 3, sira: 2, malzeme: 'mese', kapakMalzeme: 'gece', kapak: 'baklava', kulp: 'pirinc', ayak: 'ahsap', yazi: '',
     hucre: { '0-0': 1, '1-0': 1, '2-0': 1, '0-1': 2, '1-1': 2, '2-1': 2 } },
+  // Sütunlu örnekler: w iç genişlik, bölümler alttan üste [bölüm, iç boy, sayı]
+  komodin: sutunlu('komodin', 500, 550, 420, { malzeme: 'mese', kapakMalzeme: 'mese', kapak: 'duz', kulp: 'pirinc', ayak: 'ahsap' }, [[464, [['cekmece', 364, 2]]]]),
+  vestiyer: sutunlu('vestiyer', 1600, 2100, 550, { malzeme: 'mese', kapakMalzeme: 'adacayi', kapak: 'duz', kulp: 'pirinc', ayak: 'baza' },
+    [[880, [['ayakkabi', 420, 2], ['ceket', 1136], ['valiz', 402]], [[0, 0], [2, 2]]], [666, [['ayakkabi', 420, 2], ['raf', 1136, 3], ['valiz', 402]], [[0, 0], [1, 1], [2, 2]]]]),
+  ayakkabilik: sutunlu('ayakkabilik', 1000, 1100, 350, { malzeme: 'mese', kapakMalzeme: 'gece', kapak: 'duz', kulp: 'siyah', ayak: 'ahsap' },
+    [[473, [['ayakkabi', 914, 4]], [[0, 0]]], [473, [['ayakkabi', 914, 4]], [[0, 0]]]]),
+  calisma: sutunlu('calisma', 1600, 750, 600, { malzeme: 'mese', kapakMalzeme: 'mese', kapak: 'duz', kulp: 'siyah', ayak: 'metal' },
+    [[1066, [['bos', 564]], [], 1], [480, [['cekmece', 564, 3]]]]),
   masa: { tip: 'masa', g: 1800, y: 750, d: 900, malzeme: 'mese', masaAyak: 'dort', kose: 60, yazi: '' },
 };
 
-export const KAPAKLAR = { duz: 'Düz', cerceve: 'Çerçeveli', yivli: 'Yivli', dalga: 'Dalga', baklava: 'Baklava' };
+export const KAPAKLAR = { duz: 'Düz', cerceve: 'Çerçeveli', yivli: 'Yivli', dalga: 'Dalga', baklava: 'Baklava', ayna: 'Aynalı', camSeffaf: 'Cam, saydam', camBuzlu: 'Cam, buzlu' };
+export const CNC_KAPAK = Object.fromEntries(Object.entries(KAPAKLAR).slice(0, 5)); // çekmece önüne yalnız bunlar
+export const KAPAK_TEK = { duz: 'Düz', ayna: 'Aynalı', camSeffaf: 'Cam, saydam', camBuzlu: 'Cam, buzlu' }; // tek kapağa verilebilenler
+export const camli = st => st === 'camSeffaf' || st === 'camBuzlu';
+export const camAyna = st => st === 'ayna' || camli(st);
+export const grupYuzu = (p, g) => g.tip === 'cekmece' ? g.islem : g.yuzey || p.kapak;
+export const CAM_RAF = 8, CAM_ACIKLIK = 600; // varsayım: cam raf kalınlığı ve uyarısız en geniş açıklık (mm)
+export const CAM_RAF_KURAL = 'Cam yalnız taşıyıcı olmayan ara raflarda olur; üst ve alt tabla, sütun bölen raflar ile kapak ve çekmece bölümlerini ayıran raflar ahşap kalır.';
+export const rafParca = (cam, w, d, x, y, z) => cam ? kutu('Cam raf', w, CAM_RAF, d, x, y, z, { m: 'camRaf', damar: 'x', siparis: [w, d] }) : kutu('Raf', w, T, d, x, y, z, { damar: 'x' });
+export const CERCEVE = 70; // varsayım: cam kapak çerçevesinin eni (mm)
+const BINI = 8, CERCEVE_ENAZ = 220; // varsayım: camın çerçeve lambasına her kenarda bindiği pay ve çerçeve kurulabilen en dar kapak
+// Serbest modülün kendi açılışı ve kapak yüzeyi genel seçimin yerine geçer
+export const modulP = (p, m) => m.acilim || m.kapakYuz ? { ...p, ...(m.acilim && { acilim: m.acilim }), ...(m.kapakYuz && { kapak: m.kapakYuz, tek: true }) } : p;
+// Kapağın parçaları: düz ya da işlemeli levha, levha üstüne ayna, ya da çerçeve ile cam
+function kapakParca(s, g, p, ad, w, h, x, y, z, o) {
+  let st = p.kapak; if (p.tek) g.yuzey = st;
+  if (camli(st) && Math.min(w, h) < CERCEVE_ENAZ) { st = g.yuzey = 'duz'; g.yok = 'dar'; }
+  if (camli(st)) {
+    const E = CERCEVE, iw = w - 2 * E, ih = h - 2 * E;
+    for (const i of [-1, 1]) s.push(kutu('Cam çerçeve, dikey', E, h, T, x + i * (w - E) / 2, y, z, o), kutu('Cam çerçeve, yatay', iw, E, T, x, y + i * (h - E) / 2, z, { ...o, damar: 'x' }));
+    s.push(kutu('Kapak camı', iw, ih, 4, x, y, z, { ...o, m: st, siparis: [ih + 2 * BINI, iw + 2 * BINI] }));
+  } else {
+    s.push(kutu(ad, w, h, T, x, y, z, o), ...yuzey(st, w, h, x, y, z + 9, o));
+    if (st === 'ayna') s.push(kutu('Kapak aynası', w - 6, h - 6, 4, x, y, z + 11, { ...o, m: 'ayna' })); // varsayım: kenardan 3 mm içeride
+  }
+}
 export const cekmeceYuzeyi = p => p.cekmeceYuzey || (p.kapak === 'yivli' ? 'yivli' : 'duz');
 export const EN_AZ_BOLME = 120; // bölmenin en az iç yüksekliği (mm)
 export const siraSiniri = p => { const T = TIPLER[p.tip].sira; let m = T[1]; while (m > T[0] && kasaBolme({ ...p, sira: m }) < EN_AZ_BOLME) m--; return [T[0], kasaBolme({ ...p, sira: m }) < EN_AZ_BOLME && m > 1 ? 1 : m]; };
@@ -76,8 +121,8 @@ function kasa(p) {
   const oy = ay + gh / 2;
   s.push(kutu('Yan panel', T, gh, D, -(W - T) / 2, oy, 0), kutu('Yan panel', T, gh, D, (W - T) / 2, oy, 0));
   s.push(kutu('Üst tabla', W - 2 * T, T, D, 0, H - T / 2, 0, { damar: 'x' }), kutu('Alt tabla', W - 2 * T, T, D, 0, ay + T / 2, 0, { damar: 'x' }));
-  const an = Math.min(W, IH) > 2080 ? 2 : 1, aw = (W - 2 * T) / an; // plakaya sığmayan arkalık ikiye bölünür
-  for (let i = 0; i < an; i++) s.push(kutu('Arkalık', aw, IH, 8, (i - (an - 1) / 2) * aw, oy, -D / 2 + 6, { m: 'arka', damar: aw > 2080 ? 'x' : 'y' }));
+  const an = Math.min(W, IH) > arkalikEn(p) ? 2 : 1, aw = (W - 2 * T) / an; // plakaya sığmayan arkalık ikiye bölünür
+  for (let i = 0; i < an; i++) s.push(kutu('Arkalık', aw, IH, 8, (i - (an - 1) / 2) * aw, oy, -D / 2 + 6, { m: 'arka', damar: aw > arkalikEn(p) ? 'x' : 'y' }));
   const id = D - 30, iz = -5; // içteki parçalar öne ve arkaya göre geride durur
   const or = oranlar(p), net = IH - (m - 1) * T;
   // Sürgülü kapak yan yana kapaklı sütunları birlikte örter; iç bölmeler ray payı kadar geri çekilir
@@ -112,17 +157,17 @@ function kasa(p) {
 const RAY = [250, 300, 350, 400, 450, 500, 550], rayBoyu = (D, st) => RAY.filter(r => r <= D - 38 - KABARTI[st]).at(-1) || 0; // satılan ray boyları
 // Bir bölmenin kapağı veya çekmeceleri
 // adet verilirse çekmece sayısı odur, verilmezse boya göre bulunur
-export function cephe(s, gruplar, { k, x, y, cw, h, tur, D, p, solda, adet: istenen }) {
-  const cy = y + h / 2, ac = p.acilim || 'mentese', uygun = acilimUygun(ac, cw, h);
-  if (tur === 1 && ac !== 'mentese' && uygun) return ozelKapak(s, gruplar, { k, x, y, cw, h, D, p, solda });
+export function cephe(s, gruplar, { k, x, y, cw, h, tur, D, p, solda, adet: istenen, en = cw }) { // en: kapak sayısına karar verilen genişlik; ortak yan panel kapak düzenini değiştirmesin
+  const cy = y + h / 2, ac = p.acilim || 'mentese', uygun = acilimUygun(ac, en, h);
+  if (tur === 1 && ac !== 'mentese' && uygun) return ozelKapak(s, gruplar, { k, x, y, cw, h, D, p, solda, en });
   if (tur === 1) {
-    const kn = cw > 620 ? 2 : 1, kw = (cw - 4 - (kn - 1) * 3) / kn;
+    const kn = en > 620 ? 2 : 1, kw = (cw - 4 - (kn - 1) * 3) / kn;
     for (let i = 0; i < kn; i++) {
       const gr = `${k}k${i}`, kx = x - cw / 2 + 2 + kw / 2 + i * (kw + 3), sol = kn === 2 ? i === 0 : solda;
       const inc = kabarti(p);
       const kz = D / 2 - 9 - inc, o = { m: 'kapak', grup: gr };
       gruplar[gr] = { tip: 'kapak', x: kx + (sol ? -kw / 2 : kw / 2), z: kz, yon: sol ? -1 : 1, pan: { x: kx, y: cy, w: kw, h: h - 4 }, n: kz + 9 + yuzN(p.kapak), ...(!uygun && { yedek: true }) };
-      s.push(kutu('Kapak', kw, h - 4, T, kx, cy, kz, o), ...yuzey(p.kapak, kw, h - 4, kx, cy, kz + 9, o));
+      kapakParca(s, gruplar[gr], p, 'Kapak', kw, h - 4, kx, cy, kz, o);
       const hx = kx + (sol ? 1 : -1) * (kw / 2 - 34), hy = h > 900 ? y + h * 0.45 : cy;
       kulpKoy(s, gruplar, p, { gr, tur: 'kapak', pan: gruplar[gr].pan, yan: sol ? 1 : -1, hx, hy, z: D / 2, boy: Math.min(180, h * 0.45), yon: 'y' });
     }
@@ -158,29 +203,29 @@ function surguDizi(p, cw) { // yan yana kapaklı sütunlar: { r, a, b }
   return l;
 }
 export const kabarti = p => KABARTI[p.kapak];
-const KABARTI = { duz: 0, yivli: 9, cerceve: 7, dalga: 7, baklava: 7 }, yuzN = k => k === 'cerceve' ? 0 : KABARTI[k]; // desen çerçevenin içindeki düz yüze işlenir
+const KABARTI = { duz: 0, yivli: 9, cerceve: 7, dalga: 7, baklava: 7, ayna: 4, camSeffaf: 0, camBuzlu: 0 }, yuzN = k => k === 'cerceve' ? 0 : KABARTI[k]; // desen çerçevenin içindeki düz yüze işlenir
 export function surguKapak(s, gruplar, { k, x, y, cw, h, D, p }) { // iki ray, üst üste binen kapaklar
   const n = Math.max(2, Math.ceil(cw / 1100)), B = 30, kw = (cw - 4 + (n - 1) * B) / n, inc = kabarti(p), cy = y + h / 2;
   for (let i = 0; i < n; i++) {
     const gr = `${k}s${i}`, arka = i % 2, kx = x - cw / 2 + 2 + kw / 2 + i * (kw - B), kz = D / 2 - 9 - inc - (arka ? 22 + inc : 0), o = { m: 'kapak', grup: gr };
     gruplar[gr] = { tip: 'surgu', acilim: 'surgu', git: i === 0 ? kw - B : i === 3 ? B - kw : 0, pan: { x: kx, y: cy, w: kw, h: h - 4 }, n: kz + 9 + yuzN(p.kapak) };
-    s.push(kutu('Sürgülü kapak', kw, h - 4, T, kx, cy, kz, o), ...yuzey(p.kapak, kw, h - 4, kx, cy, kz + 9, o));
+    kapakParca(s, gruplar[gr], p, 'Sürgülü kapak', kw, h - 4, kx, cy, kz, o);
     const yan = i === n - 1 ? 1 : -1; kulpKoy(s, gruplar, p, { gr, tur: 'kapak', pan: gruplar[gr].pan, yan, hx: kx + yan * (kw / 2 - 36), hy: h > 900 ? y + h * 0.45 : cy, z: D / 2, zg: kz + 9 + inc + 0.5, boy: Math.min(190, h * 0.4), yon: 'y', gomme: true }); // gömme kulp
   }
   for (const [a, b] of [[y + 1, 'alt'], [y + h - 1, 'üst']]) s.push(kutu(`Ray, ${b}`, cw, 2, 50, x, a, D / 2 - 34, { m: 'metal', damar: 'x', sus: true }));
 }
-function ozelKapak(s, gruplar, { k, x, y, cw, h, D, p, solda }) {
+function ozelKapak(s, gruplar, { k, x, y, cw, h, D, p, solda, en = cw }) {
   const ac = p.acilim, inc = kabarti(p), kz = D / 2 - 9 - inc, cy = y + h / 2;
   if (ac === 'surgu') return surguKapak(s, gruplar, { k, x, y, cw, h, D, p });
   if (ac === 'katlanir') { // yan yana menteşeli iki kanat; genişte iki takım
-    const tk = cw > 620 ? 2 : 1, w = (cw - 4 - (tk * 2 - 1) * 3) / (tk * 2);
+    const tk = en > 620 ? 2 : 1, w = (cw - 4 - (tk * 2 - 1) * 3) / (tk * 2);
     for (let i = 0; i < tk; i++) {
       const sol = tk === 2 ? !i : solda, yon = sol ? -1 : 1, x0 = sol ? x - cw / 2 + 2 : x + cw / 2 - 2, ara = w + 3;
       for (let j = 0; j < 2; j++) {
         const gr = `${k}f${i}${j}`, kx = x0 - yon * (w / 2 + j * ara), o = { m: 'kapak', grup: gr };
         gruplar[gr] = j ? { tip: 'kat', x: x0 - yon * ara, x0, w: ara, z: kz - 9, yon, acilim: ac } : { tip: 'kapak', aci: 1.36, x: x0, z: kz - 9, yon, acilim: ac, kulpsuz: true };
         Object.assign(gruplar[gr], { pan: { x: kx, y: cy, w, h: h - 4 }, n: kz + 9 + yuzN(p.kapak) });
-        s.push(kutu('Katlanır kapak', w, h - 4, T, kx, cy, kz, o), ...yuzey(p.kapak, w, h - 4, kx, cy, kz + 9, o));
+        kapakParca(s, gruplar[gr], p, 'Katlanır kapak', w, h - 4, kx, cy, kz, o);
         if (j) kulpKoy(s, gruplar, p, { gr, tur: 'kapak', pan: gruplar[gr].pan, yan: yon, hx: kx + yon * (w / 2 - 30), hy: h > 900 ? y + h * 0.45 : cy, z: kz + 9 + inc, boy: Math.min(180, h * 0.45), yon: 'y' });
       }
     }
@@ -189,7 +234,7 @@ function ozelKapak(s, gruplar, { k, x, y, cw, h, D, p, solda }) {
     for (let i = 0; i < n; i++) s.push(kutu(i ? 'Kepenk çıtası' : 'Kepenk tutamağı', cw - 4, b - 3, i ? 10 : 18, x, y + 2 + b * (i + 0.5), D / 2 - (i ? 14 : 10), { m: 'kapak', damar: 'x', grup: gr }));
   } else {
     const yuk = ac === 'yukari', gr = `${k}d`, o = { m: 'kapak', grup: gr }; gruplar[gr] = { tip: 'devrik', acilim: ac, x, y: yuk ? y + h - 2 : y + 2, z: kz, yon: yuk ? -1 : 1, pan: { x, y: cy, w: cw - 4, h: h - 4 }, n: kz + 9 + yuzN(p.kapak) };
-    s.push(kutu(yuk ? 'Kalkar kapak' : 'Düşer kapak', cw - 4, h - 4, T, x, cy, kz, o), ...yuzey(p.kapak, cw - 4, h - 4, x, cy, kz + 9, o));
+    kapakParca(s, gruplar[gr], p, yuk ? 'Kalkar kapak' : 'Düşer kapak', cw - 4, h - 4, x, cy, kz, o);
     kulpKoy(s, gruplar, p, { gr, tur: 'kapak', pan: gruplar[gr].pan, yan: 0, hx: x, hy: yuk ? y + 36 : y + h - 36, z: D / 2, boy: Math.min(200, cw * 0.4), yon: 'x' });
   }
 }
@@ -205,6 +250,7 @@ const yuvarlak = (w, d, r) => {
 function masa(p) {
   const { g: W, y: H, d: D } = p, t = 36, s = [], h = H - t;
   s.push({ ad: 'Tabla', sekil: yuvarlak(W, D, p.kose), eksen: 'y', kal: t, pah: 3, b: [W, t, D], p: [0, H - t / 2, 0], m: 'govde', damar: 'x', sekilli: p.kose >= 2 });
+  const kh = kenarHesap(p, s[0].sekil, t); if (kh) s[0].kenar = kh;
   const a = p.masaAyak;
   if (a === 'dort') {
     const k = 68, R = Math.min(p.kose, W / 2, D / 2), cek = [110, 100].map(v => Math.max(v, R - (R - 12) * Math.SQRT1_2 + k / 2)), x = W / 2 - cek[0], z = D / 2 - cek[1]; // köşe yuvarlandıkça ayak içeri girer
@@ -263,28 +309,34 @@ function yatak({ g: W, y: H, d: D }) { // Çatılı çocuk yatağı (g: uzunluk,
 }
 
 export function kur(p) {
+  if (p.kosede) return koseKur(p); // iki kol ayrı kurulur, listeler birleşir
   const f = { masa, bank, altigen, yatak, smasa: serbestMasa, sdolap: serbestDolap }[p.tip] || (p.kolon ? dolapKur : kasa); // kasa: sütun ve sıra sayılı eski tasarımlar
   const k = f(p); // yuz: desen işlenebilen yüzler { yuzey, grup?, x, y, w, h, n: yüzün dış konumu, sekil? }
-  k.yuz = [...Object.entries(k.gruplar).filter(q => q[1].pan && !q[1].ic).map(([grup, g]) => ({ yuzey: 'on', grup, ...g.pan, n: g.n })), ...(k.yuz || [])];
-  return k;
+  k.yuz = [...Object.entries(k.gruplar).filter(q => q[1].pan && !q[1].ic).map(([grup, g]) => ({ yuzey: 'on', grup, ...g.pan, n: g.n, ...(camAyna(grupYuzu(p, g)) && { yasak: true }) })), ...(k.yuz || [])]; // yasak: cama ve aynaya CNC işlenmez
+  return ekKur(p, k);
 }
 
-export const malz = (p, m) => MALZEME[m] ? m : m === 'kapak' ? p.kapakMalzeme || p.malzeme : m === 'arka' && MALZEME[p.malzeme].tur === 'ahsap' ? p.malzeme : m === 'arka' || m === 'ic' ? 'kayin' : p.malzeme; // arkalık gövdeyle aynı ahşap kaplamalı 8 mm levha
+export const malz = (p, m) => MALZEME[m] ? m : m === 'kapak' ? p.kapakMalzeme || p.malzeme : m === 'arka' && MALZEME[p.malzeme].arkalik ? p.malzeme : m === 'arka' || m === 'ic' ? 'kayin' : p.malzeme; // arkalık gövdeyle aynı yüzeyli 8 mm levha
+export const arkalikEn = p => MALZEME[malz(p, 'arka')].plaka.en - 20; // bundan geniş arkalık tek parça çıkmaz
 
-// Kenar bandı yapıştırılacak kenarlar. Lakeli ve masif parçada bant olmaz.
+// Kenar bandı yapıştırılacak kenarlar. Masif parçada ve boyanan levhada bant olmaz.
 export function bantYeri(p, s) {
-  if (s.masif || MALZEME[malz(p, s.m)].tur === 'lake' || /Arkalık|yanı$|arkası$|tabanı$|Baza|Kepenk/.test(s.ad)) return '';
-  return /kapak$|önü$/i.test(s.ad) ? 'Dört kenar' : s.ad === 'Tabla' ? 'Bütün çevre' : /Kayıt|kiriş/.test(s.ad) ? '' : 'Ön kenar';
+  if (s.masif || !MALZEME[malz(p, s.m)].bant || /Arkalık|yanı$|arkası$|tabanı$|arkalık|Baza|bazası|Kepenk/.test(s.ad)) return '';
+  if (/^Köşe L/.test(s.ad)) return s.sekil ? 'İç köşe, iki kenar' : 'Ön kenar';
+  return /kapak$|önü$|dolgusu$|^Cam çerçeve/i.test(s.ad) || p.tip === 'calisma' && s.ad === 'Üst tabla' ? 'Dört kenar' // masa tablasının her kenarı görünür
+    : s.ad === 'Tabla' ? 'Bütün çevre' : /Kayıt|kiriş/.test(s.ad) ? '' : 'Ön kenar';
 }
 
+// Köşe dolapta parçanın adı kolunu da söyler; düz dolapta ad değişmez
+export const kolAdi = s => s.kol ? `${s.ad} (${KOL_AD[s.kol]})` : s.ad;
 // Aynı ölçülü parçaları birleştirilmiş kesim listesi. boy: damar yönü.
 export function kesimListesi(p) {
   const L = new Map();
   for (const x of kur(p).parcalar) {
     if (x.sus || x.m === 'metal') continue;
     const e = { x: 0, y: 1, z: 2 }[x.damar], kal = Math.min(...x.b), ki = x.b.indexOf(kal);
-    let boy = x.b[e], en = x.b[[0, 1, 2].find(i => i !== e && i !== ki) ?? 0];
-    const o = { ad: x.ad, boy: Math.round(boy), en: Math.round(en), kal: Math.round(kal), malzeme: MALZEME[malz(p, x.m)].ad, masif: !!x.masif, bant: bantYeri(p, x) };
+    const mal = malz(p, x.m), M = MALZEME[mal]; if (M.levha === false) continue; let boy = x.b[e], en = x.b[[0, 1, 2].find(i => i !== e && i !== ki) ?? 0];
+    const o = { ad: kolAdi(x), boy: Math.round(boy), en: Math.round(en), kal: Math.round(kal), malzeme: x.masif && !M.masif ? `Kayın, ${M.ad.toLocaleLowerCase('tr').replace('mdf', 'MDF')} renginde` : M.ad, mal, masif: !!x.masif, bant: bantYeri(p, x) };
     if (x.sekilli) { // CNC'nin izleyeceği dış hat: [boy, en] ekseninde, sol üst köşeye göre, yüzü yukarı (aynalanmaz)
       const q = x.sekil.map(([a, b]) => x.eksen === 'z' ? [b, a] : [a, -b]), m0 = Math.min(...q.map(c => c[0])), m1 = Math.min(...q.map(c => c[1]));
       o.yol = q.map(([a, b]) => [Math.round(a - m0), Math.round(b - m1)]);
@@ -295,25 +347,59 @@ export function kesimListesi(p) {
   return [...L.values()].sort((a, b) => a.malzeme.localeCompare(b.malzeme, 'tr') || b.kal - a.kal || b.boy - a.boy);
 }
 
-// Raf (first-fit decreasing height) yöntemiyle plaka yerleşimi. Damar yönü korunur, parça döndürülmez.
-export function yerlesim(p) {
-  const gr = {};
-  for (const s of kesimListesi(p)) if (!s.masif) (gr[`${s.malzeme}, ${s.kal} mm`] ??= []).push(...Array(s.adet).fill(s));
-  return Object.entries(gr).map(([ad, ps]) => {
+// Camcıya verilecek cam ve ayna ölçüleri; kesim listesine, plakaya ve CNC'ye girmez. boy: düşey ölçü
+export function camListesi(p, k = kur(p)) {
+  const L = new Map();
+  for (const x of k.parcalar) {
+    const M = MALZEME[malz(p, x.m)]; if (x.sus || x.m === 'metal' || M.levha !== false) continue;
+    const ayna = x.m === 'ayna', g = k.gruplar[x.grup], q = g?.kulp, delik = ayna && q && !g.kulpsuz && !['gizli', 'boydan', 'oyuk'].includes(q.model) && !q.gomme;
+    const [boy, en] = x.siparis || [x.b[1], x.b[0]];
+    const o = { ad: kolAdi(x), boy: Math.round(boy), en: Math.round(en), kal: Math.round(Math.min(...x.b)), tur: M.ad, not: (ayna ? 'Kenar rodajlı' : 'Temperli, kenar rodajlı') + (delik ? ', kulp deliği açılacak' : '') }; // varsayım: rodaj ve temper
+    const a = JSON.stringify(o); L.has(a) ? L.get(a).adet++ : L.set(a, { ...o, adet: 1 });
+  }
+  return [...L.values()].sort((a, b) => a.tur.localeCompare(b.tur, 'tr') || b.boy - a.boy);
+}
+// Kapaklarda birden çok yüzey varsa adetleriyle: "2 aynalı, 1 düz"
+export function kapakDokumu(p, k = kur(p)) {
+  const n = {}; for (const g of Object.values(k.gruplar)) if (g.tip !== 'cekmece') { const st = grupYuzu(p, g); n[st] = (n[st] || 0) + 1; }
+  return Object.keys(n).some(st => st !== p.kapak && (camAyna(st) || camAyna(p.kapak))) ? Object.entries(n).map(([st, a]) => `${a} ${KAPAKLAR[st].toLocaleLowerCase('tr')}`).join('; ') : '';
+}
+
+// Sipariş özetindeki kısa satır: aynalı ya da cam kapak, cam raf, donanım kalitesi. Hiçbiri yoksa boş
+export function ekSecim(p) {
+  const k = kur(p); if (p.tip === 'masa' || p.tip === 'smasa') return ekKisa(p, k).join('; ');
+  const  n = donanimAdedi(k), ad = s => s.toLocaleLowerCase('tr'), yuzler = kapakDokumu(p, k) || (Object.values(k.gruplar).some(g => g.tip !== 'cekmece' && camAyna(grupYuzu(p, g))) ? ad(KAPAKLAR[p.kapak]) : '');
+  return [yuzler && `kapak: ${yuzler}`, k.parcalar.some(s => s.ad === 'Cam raf') && 'cam raf', p.mentese && n.mentese && `${ad(MENTESE[p.mentese])} menteşe`, p.ray && n.ray && (p.ray === 'tam' ? 'tam açılan ray' : 'yavaş kapanan ray'), ...ekKisa(p, k)].filter(Boolean).join('; ');
+}
+// Aynı levhadan çıkan parçaları malzemenin kendi plakasına dizer: raf (first-fit decreasing height) yöntemi.
+// Damarlı malzemede parça döndürülmez. Damarsızda yalnız plaka azalıyorsa ya da parça başka türlü sığmıyorsa çeyrek tur döner (don).
+function plakala(ps) {
+  const { plaka, damar } = MALZEME[ps[0].mal], cevir = q => ({ ...q, boy: q.en, en: q.boy, don: true, ...(q.yol && { yol: q.yol.map(([a, b]) => [q.en - b, a]) }) });
+  const diz = l => {
     const plakalar = [];
-    for (const q of ps.sort((a, b) => b.en - a.en || b.boy - a.boy)) {
-      const w = q.boy + PLAKA.bicak, h = q.en + PLAKA.bicak; let ok = false;
+    for (const q of [...l].sort((a, b) => b.en - a.en || b.boy - a.boy)) {
+      const w = q.boy + BICAK, h = q.en + BICAK; let ok = false;
       for (const pl of plakalar) {
-        const r = pl.raflar.find(r => r.h >= h && r.x + w <= PLAKA.boy + PLAKA.bicak);
+        const r = pl.raflar.find(r => r.h >= h && r.x + w <= plaka.boy + BICAK);
         if (r) { pl.parcalar.push({ ...q, x: r.x, y: r.y }); r.x += w; ok = true; break; }
-        if (pl.alt + h <= PLAKA.en + PLAKA.bicak) { pl.raflar.push({ y: pl.alt, h, x: w }); pl.parcalar.push({ ...q, x: 0, y: pl.alt }); pl.alt += h; ok = true; break; }
+        if (pl.alt + h <= plaka.en + BICAK) { pl.raflar.push({ y: pl.alt, h, x: w }); pl.parcalar.push({ ...q, x: 0, y: pl.alt }); pl.alt += h; ok = true; break; }
       }
       if (!ok) plakalar.push({ alt: h, raflar: [{ y: 0, h, x: w }], parcalar: [{ ...q, x: 0, y: 0 }] });
     }
-    for (const pl of plakalar) pl.doluluk = pl.parcalar.reduce((t, q) => t + q.boy * q.en, 0) / (PLAKA.boy * PLAKA.en);
-    return { ad, plakalar };
-  });
+    return plakalar;
+  };
+  const puan = l => l.length + 1000 * l.flatMap(pl => pl.parcalar).filter(q => q.boy > plaka.boy || q.en > plaka.en).length;
+  const sonuc = [diz(ps), ...(damar ? [] : [diz(ps.map(q => q.en > q.boy ? cevir(q) : q)), diz(ps.map(q => q.boy > q.en && q.boy <= plaka.en ? cevir(q) : q))])].reduce((a, b) => puan(b) < puan(a) ? b : a);
+  for (const pl of sonuc) pl.doluluk = pl.parcalar.reduce((t, q) => t + q.boy * q.en, 0) / (plaka.boy * plaka.en);
+  return sonuc;
 }
+// Kesim listesini levhaya göre ayırıp plakalara dizer. Masif parça plakadan kesilmez.
+export function yerlestir(liste) {
+  const gr = {};
+  for (const s of liste) if (!s.masif) (gr[`${s.malzeme}, ${s.kal} mm`] ??= []).push(...Array(s.adet).fill(s));
+  return Object.entries(gr).map(([ad, ps]) => ({ ad, plaka: MALZEME[ps[0].mal].plaka, plakalar: plakala(ps) }));
+}
+export const yerlesim = p => yerlestir(kesimListesi(p));
 
 export function fiyat(p) {
   const k = kur(p), kalem = { Malzeme: 0, 'Kapak ve çekmece': 0, 'Ayak ve kulp': 0, 'Proje ve hazırlık': FIYAT.taban };
@@ -327,30 +413,64 @@ export function fiyat(p) {
     if (!g.kulpsuz) kalem['Ayak ve kulp'] += FIYAT.kulp[g.kulp?.model || 'gizli'] * (g.kulp?.adet || 1);
     if (g.acilim) kalem['Kapak mekanizması'] = (kalem['Kapak mekanizması'] || 0) + FIYAT.acilim[g.acilim];
   }
+  const D = FIYAT.donanim, { mentese, ray } = donanimAdedi(k), fark = (p.mentese === 'yavas' ? mentese * D.yavasMentese : 0) + ray * ({ yavas: D.yavasRay, tam: D.tamRay }[p.ray] || 0);
+  if (fark) kalem['Donanım kalitesi'] = fark;
   for (const [a, b] of Object.entries(k.aksesuar || {})) kalem[a] = b;
   if (k.ek) for (const [a, b] of Object.entries(k.ek)) kalem[a] = (kalem[a] || 0) + b;
-  else kalem['Ayak ve kulp'] += p.tip === 'masa' ? FIYAT.masaAyak[p.masaAyak] : FIYAT.ayak[p.ayak] || 0;
-  for (const it of dolular(p)) { if (desenTasma(p, it, k) > 0.97) continue; const a = it.tur === 'yazi' ? 'CNC yazı' : 'CNC desen'; kalem[a] = (kalem[a] || 0) + desenFiyat(it); } // parçaya düşmeyen desen işlenmez, ücreti de alınmaz
+  else kalem['Ayak ve kulp'] += p.tip === 'masa' ? FIYAT.masaAyak[p.masaAyak] : (FIYAT.ayak[p.ayak] || 0) * (k.kollar?.length || 1); // varsayım: her kol ve köşe birimi için bir ayak takımı
+  const kh = k.parcalar.find(s => s.kenar)?.kenar; if (kh?.w) kalem['Kenar işleme'] = kh.boy / 1000 * FIYAT.kenarIslem[kh.bicim];
+  for (const [pk, kk] of kollu(p, k)) for (const it of dolular(pk)) { if (desenTasma(pk, it, kk) > 0.97) continue; const a = it.tur === 'yazi' ? 'CNC yazı' : 'CNC desen'; kalem[a] = (kalem[a] || 0) + desenFiyat(it); } // parçaya düşmeyen desen işlenmez, ücreti de alınmaz
+  const delik = k.delikler.filter(d => d.uretim).length; if (delik) kalem['Kablo deliği'] = delik * FIYAT.kablo;
+  if (k.led.length) { const t = ledToplam(k); kalem['LED aydınlatma'] = t.metre * FIYAT.ledMetre + t.trafo * FIYAT.ledTrafo; }
   for (const a in kalem) kalem[a] = Math.round(kalem[a] / 1000) * 1000;
   const ham = Object.values(kalem).reduce((a, b) => a + b, 0), toplam = Math.round(ham / 10000) * 10000;
   return { kalem, toplam };
 }
+export const MENTESE = { standart: 'Standart', yavas: 'Yavaş kapanan' }, RAY_TURU = { standart: 'Standart', yavas: 'Yavaş kapanan', tam: 'Tam açılan ray' };
+// Kalite seçiminin uygulandığı kapak ve metal raylı çekmece sayısı
+export const donanimAdedi = k => { const l = Object.values(k.gruplar); return { mentese: l.filter(g => g.tip === 'kapak' || g.tip === 'devrik').length, ray: l.filter(g => g.tip === 'cekmece' && g.ray).length }; };
 // Fiyat dökümü satırları; yuvarlama farkı ayrı satırda gösterilir ki toplam tutsun
 export const kalemHtml = f => { const l = Object.entries(f.kalem).filter(q => q[1]), y = f.toplam - l.reduce((a, q) => a + q[1], 0); if (y) l.push(['Yuvarlama', y]); return l.map(([a, b]) => `<div><dt>${a}</dt><dd>${tl(b)}</dd></div>`).join(''); };
 // Desenin işlenemeyecek (açık bölmeye, boşluğa veya dışarı gelen) kısmı, 0..1
 export function desenTasma(p, it, k = kur(p)) {
-  const a = (it.aci || 0) * Math.PI / 180, C = Math.cos(a), S = Math.sin(a), [cx, cy] = merkezi(p, it), y = k.yuz.filter(q => q.yuzey === it.yuzey), l = kopyaYerleri(it), N = 10; let dis = 0;
+  const a = (it.aci || 0) * Math.PI / 180, C = Math.cos(a), S = Math.sin(a), [cx, cy] = merkezi(p, it), y = k.yuz.filter(q => q.yuzey === it.yuzey && !q.yasak), l = kopyaYerleri(it), N = 10; let dis = 0;
   for (const [ox, oy] of l) for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const u = ox + ((i + 0.5) / N - 0.5) * it.g, v = oy + ((j + 0.5) / N - 0.5) * it.h * (it.tur === 'yazi' ? 0.72 : 1), X = cx + u * C - v * S, Y = cy + u * S + v * C; if (!y.some(q => Math.abs(X - q.x) <= q.w / 2 + 4 && Math.abs(Y - q.y) <= q.h / 2 + 4 && (!q.sekil || icinde(q.sekil, X - q.x, Y - q.y)))) dis++; }
   return dis / (l.length * N * N);
 }
 export function desenUyari(p, k = kur(p)) { // müşteriye ve atölyeye söylenecekler
-  const l = []; for (const it of dolular(p)) { const t = desenTasma(p, it, k), ad = desenAdi(it).replace(/^Yazı: (.*)$/, '“$1” yazısı'); if (t > 0.97) l.push(`${ad} bir kapağa veya yüzeye denk gelmiyor, işlenmeyecek. Ücreti fiyata eklenmedi.`); else if (t > 0.03) l.push(`${ad} yaklaşık yüzde ${Math.round(t * 100)} oranında boşluğa veya dışarı taşıyor. O kısım işlenmez.`); }
+  if (p.kosede) return kollu(p, k).flatMap(([a, b], i) => desenUyari(a, b).map(t => `${i + 1}. kol: ${t}`));
+  const l = []; for (const it of dolular(p)) { const t = desenTasma(p, it, k), ad = desenAdi(it).replace(/^Yazı: (.*)$/, '“$1” yazısı'); if (t > 0.03 && camaDeger(p, it, k)) l.push(t > 0.97 ? `${ad} cam ya da aynalı kapağa denk geliyor. Cama ve aynaya CNC işlenmez; desen saklanır ama üretime geçmez, ücreti de eklenmedi.` : `${ad} cam ya da aynalı kapağa taşıyor. Cama ve aynaya CNC işlenmez, o kısım üretime geçmez.`); else if (t > 0.97) l.push(`${ad} bir kapağa veya yüzeye denk gelmiyor, işlenmeyecek. Ücreti fiyata eklenmedi.`); else if (t > 0.03) l.push(`${ad} yaklaşık yüzde ${Math.round(t * 100)} oranında boşluğa veya dışarı taşıyor. O kısım işlenmez.`); }
   return l;
 }
+export function camaDeger(p, it, k = kur(p)) { // desenin kapladığı alan cam ya da aynalı bir kapağa değiyor mu
+  const b = kapladigi(p, it); return k.yuz.some(y => y.yasak && y.yuzey === it.yuzey && b.x0 < y.x + y.w / 2 && b.x1 > y.x - y.w / 2 && b.y0 < y.y + y.h / 2 && b.y1 > y.y - y.h / 2);
+}
+// Cam ve ayna seçiminde müşteriye ve atölyeye söylenecekler
+function camUyari(p, k) {
+  const l = new Set();
+  for (const g of Object.values(k.gruplar)) {
+    if (g.yok === 'egimli') l.add('Üstü eğimli modülün kapağı düz yapılır: eğik kesimde cam çerçeve ve ayna uygulanmıyor.');
+    if (g.yok === 'dar') l.add(`${cm(CERCEVE_ENAZ)} cm’den dar ya da kısa kapakta cam çerçeve kurulamaz; o kapak düz yapılır.`);
+    const q = g.kulp; if (g.tip !== 'cekmece' && camli(grupYuzu(p, g)) && q && !g.kulpsuz && q.model !== 'gizli' && Math.abs(q.hx - g.pan.x) < g.pan.w / 2 - CERCEVE && Math.abs(q.hy - g.pan.y) < g.pan.h / 2 - CERCEVE) l.add('Bir kulp camın ortasına geliyor. Kulbu çerçeveye alın; camın üstüne kulp takılmaz.');
+  }
+  const genis = Math.max(0, ...k.parcalar.filter(s => s.ad === 'Cam raf').map(s => s.b[0]));
+  if (genis > CAM_ACIKLIK) l.add(`${cm(Math.round(genis))} cm genişliğinde cam raf var. ${cm(CAM_ACIKLIK)} cm’den geniş cam raf ağır yükte esner ve kırılabilir; bölmeyi daraltın ya da ahşap raf seçin.`);
+  return [...l];
+}
+// Yüzeyi ince kaplama olan levhaya oyma istenmişse tek cümlelik bilgi; seçim engellenmez
+export function malzemeUyari(p, k = kur(p)) {
+  if (p.kosede) return [...new Set(kollu(p, k).flatMap(q => malzemeUyari(...q)))];
+  const ince = m => !MALZEME[malz(p, m)].oyma, on = gr => k.parcalar.some(s => s.grup === gr && /kapak$|önü$|^Cam çerçeve/i.test(s.ad) && ince(s.m)), d = dolular(p).filter(it => desenTasma(p, it, k) <= 0.97);
+  const oyuk = Object.entries(k.gruplar).some(([gr, g]) => grupYuzu(p, g) !== 'duz' && !camAyna(grupYuzu(p, g)) && on(gr)) || d.some(it => it.yuzey === 'on' ? k.yuz.some(y => y.grup && !y.yasak && on(y.grup)) : ince('govde'));
+  return [...(oyuk ? ['Suntalam ve MDF lamın yüzeyi ince kaplamadır, oyulan yerde levhanın içi görünür; oymalı yüzeyde ahşap ya da lake daha iyi sonuç verir.'] : []), ...camUyari(p, k), ...arkaUyari(p), ...ekUyari(p, k)];
+}
+// Arkalıksız bölüm: yüksek ya da geniş mobilya sallanır. Varsayım: 120 cm üstü yükseklik ya da 80 cm üstü genişlik
+const arkaUyari = p => (p.kolon || p.moduller)?.some(q => q.arkaliksiz) && (p.y > 1200 || p.g > 800) ? ['Arkalıksız gövde sallanabilir; bu ölçüde mobilya duvara sabitlenmeli.'] : [];
 export function desenSigdir(p) { // taşan desenleri en yakın uygun yüzeye alır, gerekirse küçültür
+  if (p.kosede) return kollu(p).reduce((n, q) => n + desenSigdir(q[0]), 0); // desen nesneleri kolla ortaktır
   const k = kur(p); let n = 0;
   for (const it of dolular(p)) {
-    if (desenTasma(p, it, k) <= 0.03) continue; const [cx, cy] = merkezi(p, it), y = k.yuz.filter(q => q.yuzey === it.yuzey && !q.sekil).sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy)), sek = k.yuz.find(q => q.yuzey === it.yuzey && q.sekil);
+    if (desenTasma(p, it, k) <= 0.03) continue; const [cx, cy] = merkezi(p, it), y = k.yuz.filter(q => q.yuzey === it.yuzey && !q.sekil && !q.yasak).sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy)), sek = k.yuz.find(q => q.yuzey === it.yuzey && q.sekil);
     let q = y[0]; if (sek && p.tip === 'smasa') { const i = icNokta(p); q = { x: i.x, y: i.y, w: i.r * 1.5, h: i.r * 1.3 }; } else q ??= sek; if (!q) continue;
     const kb = kapladigi(p, it), w = kb.x1 - kb.x0, h = kb.y1 - kb.y0, o = Math.min(1, q.w * 0.94 / w, q.h * 0.94 / h), S = DESEN_SINIR; if (o < 1) { it.g = Math.max(S.g[0], Math.floor(it.g * o)); it.h = Math.max(S.h[0], Math.floor(it.h * o)); if (it.tekrar) it.tekrar = { ...it.tekrar, ara: it.tekrar.ara * o }; }
     const b = yuzeySinir(p, it.yuzey), kb2 = kapladigi(p, it), W = (kb2.x1 - kb2.x0) / 2, H = (kb2.y1 - kb2.y0) / 2, sik = (v, m, e) => e <= 0 ? m : Math.min(m + e, Math.max(m - e, v)), X = sek ? q.x : sik(cx, q.x, q.w / 2 - W), Y = sek ? q.y : sik(cy, q.y, q.h / 2 - H);
@@ -362,7 +482,7 @@ export function desenSigdir(p) { // taşan desenleri en yakın uygun yüzeye al�
 export function ilkYer(p) {
   if (p.tip === 'smasa') { const b = yuzeySinir(p, 'ust'), n = icNokta(p); return { yuzey: 'ust', u: (n.x - b.x0) / (b.x1 - b.x0), v: (n.y - b.y0) / (b.y1 - b.y0), en: n.r * 1.7, boy: n.r * 1.1 }; }
   if (p.tip === 'masa') return { yuzey: 'ust', u: 0.5, v: 0.5, en: p.g * 0.6, boy: p.d * 0.5 };
-  if (p.tip === 'sdolap') { const k = kur(p), q = k.yuz.filter(y => y.yuzey === 'on').sort((a, b) => b.w * b.h - a.w * a.h)[0]; if (q) return { yuzey: 'on', u: (q.x + p.g / 2) / p.g, v: q.y / p.y, en: q.w * 0.8, boy: q.h * 0.6 }; const s = k.yuz.filter(y => y.yuzey === 'sag').sort((a, b) => b.h - a.h)[0]; return { yuzey: 'sag', u: 0.5, v: s ? s.y / p.y : 0.5, en: p.d * 0.8, boy: (s?.h || p.y) * 0.5 }; }
+  if (p.tip === 'sdolap') { const k = kur(p), q = k.yuz.filter(y => y.yuzey === 'on' && !y.yasak).sort((a, b) => b.w * b.h - a.w * a.h)[0]; if (q) return { yuzey: 'on', u: (q.x + p.g / 2) / p.g, v: q.y / p.y, en: q.w * 0.8, boy: q.h * 0.6 }; const s = k.yuz.filter(y => y.yuzey === 'sag').sort((a, b) => b.h - a.h)[0]; return { yuzey: 'sag', u: 0.5, v: s ? s.y / p.y : 0.5, en: p.d * 0.8, boy: (s?.h || p.y) * 0.5 }; }
   return p.y > 1100 ? { yuzey: 'sag', u: 0.5, v: 1 - 350 / p.y, en: p.d * 0.86, boy: 500 } : { yuzey: 'ust', u: 0.5, v: 0.5, en: p.g * 0.7, boy: p.d * 0.7 };
 }
 export function yaziDesen(p, yazi) { // kısa yoldan yazılan yazı
@@ -372,5 +492,5 @@ export function yaziDesen(p, yazi) { // kısa yoldan yazılan yazı
 }
 export const tl = k => new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }).format(k / 100);
 export const cm = mm => (mm / 10).toLocaleString('tr-TR', { maximumFractionDigits: 1 });
-export const olcu = p => `${cm(p.g)} × ${cm(p.y)} × ${cm(p.d)} cm`;
-export function sureHafta(p) { return 3 + (dolular(p).length > 3 ? 1 : 0) + (p.tip === 'masa' ? 0 : Math.ceil(Object.keys(kur(p).gruplar).length / 5)); }
+export const olcu = p => p.kosede ? `${koseOzet(p)}, ${cm(p.y)} cm yüksek, ${p.kosede.d === p.d ? cm(p.d) : `${cm(p.d)} ve ${cm(p.kosede.d)}`} cm derin` : `${cm(p.g)} × ${cm(p.y)} × ${cm(p.d)} cm`;
+export function sureHafta(p) { return 3 + (kollu(p).reduce((t, q) => t + dolular(q[0]).length, 0) > 3 ? 1 : 0) + (p.tip === 'masa' ? 0 : Math.ceil(Object.keys(kur(p).gruplar).length / 5)); }

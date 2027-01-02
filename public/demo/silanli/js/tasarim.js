@@ -1,10 +1,11 @@
 // Mobilya tasarım aracı
+import { kenarHtml, kenarOlcuYaz, kesitSvg, kenarOlcuYazi } from './tabla-kenar.js';
 import * as THREE from 'three';
 import { OrbitControls } from '../kutuphane/OrbitControls.js';
 import { RoomEnvironment } from '../kutuphane/RoomEnvironment.js';
-import { MALZEME } from './ayar.js';
-import { TIPLER, ORNEKLER, KAPAKLAR, kur, fiyat, tl, cm, sureHafta, ACILIM, yedekNotu, cekmeceYuzeyi, kalemHtml, yaziDesen, desenUyari, desenSigdir } from './mobilya.js';
-import { mobilyaKur, cizgiKur, grupAc, temizle, desenKur, desenSil } from './sahne.js';
+import { MALZEME, MALZEME_GRUP } from './ayar.js';
+import { TIPLER, ORNEKLER, KAPAKLAR, CNC_KAPAK, MENTESE, RAY_TURU, donanimAdedi, kur, fiyat, tl, cm, sureHafta, ACILIM, yedekNotu, cekmeceYuzeyi, kalemHtml, yaziDesen, desenUyari, malzemeUyari, desenSigdir } from './mobilya.js';
+import { mobilyaKur, ledKur, cizgiKur, grupAc, temizle, desenKur, desenSil } from './sahne.js';
 import { taslakOku, taslakYaz, turOku } from './depo.js';
 import { KULP, KULP_RENK, kulpAyari } from './kulp.js';
 import { dolular } from './desen.js';
@@ -12,21 +13,44 @@ import { yuzeyKur, yaziEni } from './yuzey.js';
 import { serbestKur } from './serbest.js';
 import { onResim } from './resim.js';
 import { odaKur } from './oda.js';
+import { duvarKur } from './duvar-arayuz.js';
+import { duvarKopya, duvarTasi } from './duvar.js';
+import { odaOku, duvarCizgisi, zeminCizgisi, KIRMIZI } from './oda-bilgi.js';
+import { renkAc } from './oda-renk.js';
+import { rehberAc } from './rehber.js';
+import { fotoAc } from './foto.js';
 import { yeniDuzen, duzelt, ayakKoy, yerler, dolapUyari, duvaraSabit } from './dolap.js';
 import { duzenKur } from './duzen.js';
+import { kolP, kolYap, kolCanli, konum, plana } from './kose.js';
+import { koseFormKur } from './kose-form.js';
+import { kabloHtml, kabloDegisti, kabloTikla, kabloSil, delikSec, seciliDelik } from './ekform.js';
 import { olcuKur } from './olcu.js';
 import { giysiKur, giysiSil } from './giysi.js';
-import { masaBasla, olculeriYaz, serbesteCevir } from './serbest-model.js';
+import { hazirSecim, kulpSec, sinirla as sinirKurali, secimFarki, farkYazi } from './fark.js';
+import { masaBasla, olculeriYaz, serbesteCevir, dolapBasla } from './serbest-model.js';
 
 const SEC = {
   kapak: KAPAKLAR,
+  cnc: CNC_KAPAK,
+  mentese: MENTESE,
+  ray: RAY_TURU,
   kulp: Object.fromEntries(Object.entries(KULP).map(([k, m]) => [k, m.ad])),
   ayak: { baza: 'Baza', metal: 'Metal ayak', ahsap: 'Ahşap ayak' },
   masaAyak: { dort: 'Dört ayak', metal: 'Metal çerçeve', capraz: 'Çapraz ayak' },
 };
-let asama = 1, insan = false, giysili = true, giysi = null, yakin = 1;
-let surum = 'hazir', serbest, yuzey, duzen, olcu, yuzde = false, yuva = {};
+let isikAcik = true, asama = 1, insan = false, giysili = true, giysi = null, yakin = 1;
+let koseForm, kol = 1, kolTaban = [null, null]; // köşe dolapta düzenlenen kol
+const kolNo = () => p.kosede ? kol : 1, kolGor = () => p.kosede ? kolP(p, kol) : p, kolK = () => k.kollar ? k.kollar[kol - 1].k : k; // düz dolapta tasarımın kendisi
+let duvarim, surum = 'hazir', serbest, yuzey, duzen, olcu, yuzde = false, yuva = {};
 const serbestMi = () => surum === 'serbest';
+const acikKayit = { hazir: null, serbest: null }; // "Tasarımlarım"da her yüzeyde açık olan kayıt: { id, tip }
+const taban = { hazir: 0, serbest: 0 }; // tasarım bütünüyle değiştiğinde geçmişin boyu: geri al bunun altına inerse başka tasarıma dönülmüştür, açık kayıt bırakılır
+const acikId = () => acikKayit[surum]?.tip === p.tip ? acikKayit[surum].id : null; // tür değiştiyse üstüne yazma önerilmez
+const kayitBilgi = m => { $('#t-kayit-bilgi').textContent = m || ''; };
+// Liste ve kaydet penceresinin araçla bağı. Açılan kayıt geçmişe eklenerek açılır; önceki çalışma geri alınabilir.
+const kayitBag = () => ({ p: structuredClone(p), id: acikId(),
+  yazildi: (id, m) => { acikKayit[surum] = { id, tip: p.tip }; kayitBilgi(m); },
+  ac: kayit => { const s = TIPLER[kayit.tasarim.tip] ? 'hazir' : 'serbest'; goster(kok, structuredClone(kayit.tasarim), gonder, s); acikKayit[s] = { id: kayit.id, tip: p.tip }; kayitBilgi(`“${kayit.ad}” açıldı. Önceki çalışmanız, sayfayı yenilemediğiniz sürece “Geri al” ile döner.`); if (innerWidth < 900) scrollTo(0, 0); } });
 let p, k, kok, gonder, r, sc, cam, kon, grup, cizgi, tuval, kutular = [], gecmis = [], ileri = [], mod = 'urun', acik = 0, hedefAcik = 0, secili = null, istek = 0, sonAlan = '', el = {};
 const azHareket = matchMedia('(prefers-reduced-motion:reduce)');
 const $ = s => kok.querySelector(s);
@@ -37,28 +61,36 @@ export function goster(k0, yeni, isler, istenen) {
   if (!kok) {
     kok = k0; surum = istenen || 'hazir';
     yuva = { hazir: { p: hazirMi(taslakOku()) || ornek('kitaplik'), gecmis: [], ileri: [] }, serbest: { p: serbestTur(taslakOku('serbest')) || masaBasla('dik'), gecmis: [], ileri: [] } };
-    if (yeni) { const y = yuva[surum]; y.gecmis.push(y.p); y.p = yeniDuzen(yeni); } // kayıtlı tasarım silinmez, geri alınabilir
+    if (yeni) { const y = yuva[surum]; y.gecmis.push(y.p); y.p = yeniDuzen(yeni); taban[surum] = y.gecmis.length; } // kayıtlı tasarım silinmez, geri alınabilir
     ({ p, gecmis, ileri } = yuva[surum]); iskelet(); sahne(); surumYaz(); hepsi(true); document.fonts?.load('640 40px Archivo').then(() => dolular(p).length && desenYenile()); return;
   }
   if (istenen && istenen !== surum) surumSec(istenen);
-  if (yeni) { yuzKapat(true); kaydet(); p = yeniDuzen(yeni); asama = 1; yakin = 1; hepsi(true); $('.tas-pan').scrollTop = 0; }
+  farkSifirla(); if (yeni) { acikKayit[surum] = null; kayitBilgi(); yuzKapat(true); kaydet(); taban[surum] = gecmis.length; p = yeniDuzen(yeni); asama = 1; yakin = 1; hepsi(true); $('.tas-pan').scrollTop = 0; }
   else if (k) fiyatYaz(); // fiyat listesi panelden değişmiş olabilir
   boyut();
 }
+export const bildir = m => kok && kayitBilgi(m);
 const ornek = tip => yeniDuzen(structuredClone(ORNEKLER[tip])), hazirMi = t => t && TIPLER[t.tip] ? yeniDuzen(t) : null, // eski sütunlu tasarım açılınca yeni düzene çevrilir
   serbestTur = t => t && !TIPLER[t.tip] ? t : null;
 
 // İki sürümün tasarımı ve geri alma geçmişi ayrı tutulur
 function surumSec(s, yeni) {
-  yuzKapat(true); yuva[surum] = { p, gecmis, ileri }; surum = s; ({ p, gecmis, ileri } = yuva[s]); sonAlan = ''; asama = 1; yakin = 1;
-  if (yeni) { kaydet(); p = yeniDuzen(yeni); }
+  farkSifirla(); yuzKapat(true); yuva[surum] = { p, gecmis, ileri }; surum = s; ({ p, gecmis, ileri } = yuva[s]); sonAlan = ''; asama = 1; yakin = 1; kayitBilgi();
+  if (yeni) { acikKayit[surum] = null; kaydet(); taban[surum] = gecmis.length; p = yeniDuzen(yeni); }
   acik = hedefAcik = 0; $('#t-ac').setAttribute('aria-pressed', false); $('#t-ac').textContent = 'Kapakları aç';
   serbest.birak(); surumYaz(); hepsi(true);
+}
+// Eğik tavan kısa yolu: serbest tasarım "Çatı altı" ile açılır, malzeme, kapak ve kulp seçimi taşınır
+function egikTavan() {
+  const onceki = yuva.serbest.gecmis.length || taslakOku('serbest'), q = {};
+  for (const a of ['malzeme', 'kapakMalzeme', 'kapak', 'cekmeceYuzey', 'kulp', 'kulpAyar', 'ayak', 'acilim', 'mentese', 'ray']) if (p[a] !== undefined) q[a] = structuredClone(p[a]);
+  Object.assign(q, duvarKopya(p)); surumSec('serbest', dolapBasla('cati', q)); $('[data-surum=serbest]').focus(); scrollTo(0, 0);
+  serbest.not('Eğik tavan için “Çatı altı” başlangıcı açıldı. Her modülün sol ve sağ yüksekliğini tavanınıza göre ayarlayın. Malzeme, kapak ve kulp seçiminiz taşındı.' + (onceki ? ' Serbestteki önceki çalışmanız silinmedi: geri al ile döner.' : ''));
 }
 function surumYaz() {
   $('.tas').classList.toggle('serbest', serbestMi());
   kok.querySelectorAll('[data-surum]').forEach(b => b.setAttribute('aria-pressed', b.dataset.surum === surum));
-  $('.tas').classList.toggle('yuzde', yuzde); $('.tas-form').hidden = yuzde || serbestMi(); $('.ser-form').hidden = $('.tas-ciz').hidden = yuzde || !serbestMi(); $('.yuz-form').hidden = $('.tas-yuz').hidden = !yuzde; $('.tas-son').hidden = $('.adimlik').hidden = $('.tas-sonraki').hidden = yuzde; $('.tas-pan').scrollTop = 0;
+  $('.tas').classList.toggle('yuzde', yuzde); $('.tas-form').hidden = yuzde || serbestMi(); $('.ser-form').hidden = $('.tas-ciz').hidden = yuzde || !serbestMi(); $('.yuz-form').hidden = $('.tas-yuz').hidden = !yuzde; $('.tas-kayit').hidden = $('.tas-son').hidden = $('.adimlik').hidden = $('.tas-sonraki').hidden = yuzde; $('.tas-pan').scrollTop = 0;
   $('[data-goz-sec=sekil]').textContent = yuzde ? 'Deseni çiz' : 'Şekli çiz';
   $('.tas').dataset.goz = 'sekil'; gozYaz();
 }
@@ -70,28 +102,41 @@ function iskelet() {
   <div class="tas-sahne"><div class="ikili goz" role="group" aria-label="Alan"><button data-goz-sec="sekil">Şekli çiz</button><button data-goz-sec="uc">3B gör</button></div>
   <div class="tas-gor"><canvas tabindex="0" aria-label="Mobilyanın üç boyutlu görünümü. Döndürmek için sürükleyin; ok tuşlarıyla da döner."></canvas>
     <div class="olculer"></div>
-    <div class="tas-ust"><div class="ikili" role="group" aria-label="Görünüm"><button data-mod="urun" aria-pressed="true">Ürün</button><button data-mod="cizim" aria-pressed="false">Teknik çizim</button></div><button class="cip" id="t-ac" aria-pressed="false">Kapakları aç</button></div><button class="cip" id="t-giysi" aria-pressed="true">Örnek giysiler</button>
-    <button class="cip" id="t-insan" aria-pressed="false">İnsan boyu</button><p class="ipucu" id="t-ipucu"></p><div class="neden" id="t-neden" role="status"></div></div>
+    <div class="tas-ust"><div class="ikili" role="group" aria-label="Görünüm"><button data-mod="urun" aria-pressed="true">Ürün</button><button data-mod="cizim" aria-pressed="false">Teknik çizim</button></div><button class="cip" id="t-ac" aria-pressed="false">Kapakları aç</button><button class="cip" id="t-oda" aria-haspopup="dialog">Oda rengi</button></div><button class="cip" id="t-giysi" aria-pressed="true">Örnek giysiler</button>
+    <button class="cip" id="t-insan" aria-pressed="false">İnsan boyu</button><button class="cip" id="t-isik" aria-pressed="true" hidden>Işığı kapat</button><p class="ipucu" id="t-ipucu"></p><div class="neden" id="t-neden" role="status"></div></div>
   <div class="tas-ciz"><svg tabindex="-1" aria-label="Çizim alanı"></svg><p class="ipucu" id="t-cizip"></p><div class="neden" id="c-neden" aria-hidden="true"></div></div><div class="tas-ciz tas-yuz" hidden><svg tabindex="-1" aria-label="Desen ve kulp çizim alanı"></svg></div></div>
-  <div class="tas-pan"><nav class="adimlik" aria-label="Tasarım adımları"></nav><div class="tas-form"></div><div class="tas-form ser-form" hidden></div><div class="tas-form yuz-form" hidden></div>
+  <div class="tas-pan"><div class="tas-kayit"><div role="group" aria-label="Tasarımı sakla"><button type="button" class="btn bos" id="t-kaydet">Kaydet</button><button type="button" class="btn bos" id="t-liste">Tasarımlarım</button><button type="button" class="btn bos" id="t-uzman">Uzman incelesin</button></div><button type="button" class="btn bos foto-ac" id="t-foto" aria-haspopup="dialog">Oda fotoğrafında gör</button><p class="kucuk" id="t-kayit-bilgi" role="status"></p></div><nav class="adimlik" aria-label="Tasarım adımları"></nav><div class="tas-form"></div><div class="tas-form ser-form" hidden></div><div class="tas-form yuz-form" hidden></div>
   <div class="tas-sonraki"><button type="button" class="btn bos"></button></div>
   <div class="tas-son" data-asama="4"><h2>Tasarımı sakla veya paylaş</h2><div class="ikili2"><button class="btn bos" id="t-sepet">Sepete ekle</button><button class="btn bos" id="t-paylas">Bağlantıyı paylaş</button><button class="btn bos" id="t-yazdir">Yazdır veya PDF al</button></div><p class="kucuk" id="t-son-bilgi" role="status"></p></div></div>
-  <div class="tas-alt"><div><span class="soluk kucuk" id="t-sure"></span><strong id="t-fiyat" aria-live="polite"></strong></div><button class="btn" id="t-sip">Sipariş ver</button></div></div>`;
+  <div class="tas-alt"><div><span class="soluk kucuk" id="t-sure"></span><span class="fiyat-satir"><strong id="t-fiyat"></strong><small id="t-fark" aria-hidden="true"></small></span><span class="gizli" id="t-duyur" role="status"></span></div><button type="button" class="metin" id="t-nasil">Nasıl oluştu?</button><button class="btn" id="t-sip">Sipariş ver</button></div></div>`;
   tuval = $('canvas');
   kok.querySelectorAll('[data-mod]').forEach(b => b.onclick = () => { mod = b.dataset.mod; kok.querySelectorAll('[data-mod]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('.tas-gor').classList.toggle('cizim', mod === 'cizim'); acDugme(); model(); });
   $('#t-ac').onclick = () => { hedefAcik = hedefAcik ? 0 : 1; $('#t-ac').setAttribute('aria-pressed', !!hedefAcik); $('#t-ac').textContent = hedefAcik ? 'Kapakları kapat' : 'Kapakları aç'; oynat(); };
   $('#t-giysi').onclick = () => { giysili = !giysili; $('#t-giysi').setAttribute('aria-pressed', giysili); giysiYaz(); ciz(); };
+  $('#t-isik').onclick = () => { isikAcik = !isikAcik; const b = $('#t-isik'); b.setAttribute('aria-pressed', isikAcik); b.textContent = isikAcik ? 'Işığı kapat' : 'Işığı aç'; model(); ciz(); };
   $('#t-insan').onclick = () => { insan = !insan; $('#t-insan').setAttribute('aria-pressed', insan); model(); kadraj(); ciz(); };
   $('.adimlik').onclick = e => { const b = e.target.closest('button'); if (b) asamaSec(+b.dataset.no, true); };
   $('.tas-sonraki button').onclick = () => { asamaSec(asama + 1, true); $('.adimlik [aria-current]').focus({ preventScroll: true }); };
+  $('#t-nasil').onclick = dokumAc;
+  addEventListener('pointerdown', () => basili = true, true); for (const o of ['pointerup', 'pointercancel']) addEventListener(o, birak, true);
+  addEventListener('keydown', e => { if (e.target.type === 'range') basili = true; }, true); addEventListener('keyup', e => { if (e.target.type === 'range') birak(); }, true);
   $('#t-sip').onclick = () => gonder.siparis(structuredClone(p));
+  kok.addEventListener('click', e => e.target.closest?.('[data-rehber]') && rehberAc($('.tas')));
+  $('#t-oda').onclick = () => renkAc($('.tas'), t => { oda.userData.boya(t); olcuYaz(); ciz(); });
+  $('#t-foto').onclick = () => fotoAc($('.tas'), onGorsel);
   $('#t-sepet').onclick = () => { $('#t-son-bilgi').innerHTML = gonder.sepet(structuredClone(p)) ? 'Sepete eklendi. <a href="#sepet">Sepete gidin</a>' : 'Sepete eklenemedi: tarayıcı veri saklamaya izin vermiyor.'; };
+  $('#t-kaydet').onclick = () => gonder.kaydet(kayitBag()); $('#t-liste').onclick = () => gonder.liste(kayitBag()); $('#t-uzman').onclick = () => gonder.uzman(structuredClone(p));
   $('#t-paylas').onclick = () => gonder.paylas(structuredClone(p)); $('#t-yazdir').onclick = () => gonder.yazdir(structuredClone(p));
   kok.querySelectorAll('[data-surum]').forEach(b => b.onclick = () => b.dataset.surum !== surum && surumSec(b.dataset.surum));
   kok.querySelectorAll('[data-goz-sec]').forEach(b => b.onclick = () => { $('.tas').dataset.goz = b.dataset.gozSec; gozYaz(); boyut(); yuzde ? yuzey.ciz() : serbest.ciz(); });
-  duzen = duzenKur({ get p() { return p; }, get k() { return k; }, uygula, oynat: cek, bitir: () => { yeniAdim(); hepsi(); }, yenile: () => { form(); gorun(); } });
-  serbest = serbestKur($('.tas-ciz svg'), $('.ser-form'), { cizNeden: t => { const n = $('#c-neden'); if (n.textContent !== t) n.textContent = t; }, get p() { return p; }, set p(v) { p = v; }, kaydet, hafif, hepsi, geri, ileriAl, gecmisVar: () => gecmis.length > 0, ileriVar: () => ileri.length > 0, sakla, secim, renk, SEC, acGoster, ucGoster, asamaSec, asama: () => asama, yeniAdim, turOku, yuzAc, yaziKisa, yaziAl, kulpOzet, kulpSec, sigdir: desenlerSigdir });
-  yuzey = yuzeyKur($('.tas-yuz svg'), $('.yuz-form'), { get p() { return p; }, kaydet, desen: desenYenile, hafif, hepsi, geri, ileriAl, sakla, yeniAdim, gecmisVar: () => gecmis.length > 0, ileriVar: () => ileri.length > 0, kapat: () => { yuzKapat(); ($(serbestMi() ? '.ser-form' : '.tas-form').querySelector('[data-yuzac]'))?.focus(); }, bak, basa: () => { $('.tas-pan').scrollTop = 0; if (innerWidth < 900) scrollTo(0, 0); }, cizimeGec: () => { $('.tas').dataset.goz = 'sekil'; gozYaz(); boyut(); } });
+  duvarim = duvarKur($('.tas-pan'), { get p() { return p; }, kaydet, hafif, hepsi, sakla, vazgec });
+  duzen = duzenKur({ get p() { return kolGor(); }, get k() { return kolK(); }, uygula: (f, alan) => p.kosede ? uygula(q => kolYap(q, kol, f), alan && alan + kol) : uygula(f, alan),
+    oynat: (f, alan, t) => { if (!p.kosede) return cek(f, alan, t); if (kolTaban[0] !== t) kolTaban = [t, structuredClone(p)]; cek(q => kolYap(q, kol, f), alan, kolTaban[1]); }, // sürükleme başındaki bütün tasarım saklanır
+    bitir: () => { yeniAdim(); hepsi(); }, yenile: () => { form(); gorun(); }, iz: q => olcu?.iz(q) });
+  koseForm = koseFormKur({ get p() { return p; }, get k() { return k; }, get kol() { return kol; }, set kol(v) { kol = v; duzen.sec.c = duzen.sec.i = 0; yuzey.birak(); }, uygula, yenile: () => { form(); gorun(); }, sakla, bitir: () => { sonAlan = ''; hepsi(); },
+    sur: (f, alan) => { kaydet(alan); if (alan && sonAlan === alan) p = structuredClone(gecmis.at(-1)); f(p); neden(sinirla()); hafif(); k = kur(p); } });
+  serbest = serbestKur($('.tas-ciz svg'), $('.ser-form'), { cizNeden: t => { const n = $('#c-neden'); if (n.textContent !== t) n.textContent = t; }, get p() { return p; }, set p(v) { p = v; }, kaydet, hafif, hepsi, geri, ileriAl, vazgec, duvar: () => duvarim.html(), duvarTasi, gecmisVar: () => gecmis.length > 0, ileriVar: () => ileri.length > 0, sakla, secim, renk, SEC, acGoster, ucGoster, asamaSec, asama: () => asama, yeniAdim, turOku, yuzAc, yaziKisa, yaziAl, kulpOzet, kulpSec: kulpDegis, sigdir: desenlerSigdir });
+  yuzey = yuzeyKur($('.tas-yuz svg'), $('.yuz-form'), { get p() { return p.kosede ? kolCanli(() => p, kol) : p; }, kaydet, desen: desenYenile, hafif, hepsi, geri, ileriAl, sakla, yeniAdim, gecmisVar: () => gecmis.length > 0, ileriVar: () => ileri.length > 0, kapat: () => { yuzKapat(); ($(serbestMi() ? '.ser-form' : '.tas-form').querySelector('[data-yuzac]'))?.focus(); }, bak, basa: () => { $('.tas-pan').scrollTop = 0; if (innerWidth < 900) scrollTo(0, 0); }, cizimeGec: () => { $('.tas').dataset.goz = 'sekil'; gozYaz(); boyut(); } });
 }
 
 // --- Adımlar: hepsi aynı formdadır, yalnız seçilen adım görünür. Sırayla gitmek şart değildir. ---
@@ -102,9 +147,10 @@ function asamaYaz() {
   $('.tas').dataset.adimno = asama; const s = $('.tas-sonraki'); s.hidden = yuzde || asama === 4; s.firstElementChild.textContent = 'Sonraki adım: ' + (l[asama] || '');
 }
 function asamaSec(n, basa) {
-  if (n === asama) return; asama = n; asamaYaz();
+  if (n === asama) return; asama = n; if (n === 2 && p.kolon && !serbestMi()) form(); asamaYaz(); // boyut elle yazılınca iç düzen bilgisi tazelenir
+ 
   if (basa) { const pn = $('.tas-pan'); if (innerWidth < 900) { const u = pn.getBoundingClientRect().top + scrollY - $('.tas-sahne').offsetHeight - 68; if (scrollY > u) scrollTo(0, u); } else pn.scrollTop = 0; }
-  gorun(); const y = n === 4 && Object.keys(k.gruplar).length ? 0.74 : 1; if (y !== yakin) { yakin = y; if (mod === 'urun') kamKay(); }
+  farkPlanla(); gorun(); const y = n === 4 && Object.keys(k.gruplar).length ? 0.74 : 1; if (y !== yakin) { yakin = y; if (mod === 'urun') kamKay(); }
   if (serbestMi() && innerWidth < 900 && n !== 4) { $('.tas').dataset.goz = n === 3 ? 'uc' : 'sekil'; gozYaz(); boyut(); } // telefonda renk seçerken ürün, şekil verirken çizim görünür
   if (serbestMi()) serbest.ciz();
 }
@@ -119,7 +165,7 @@ let kay = 0, kaySay = 0;
 function yuzAc(hedef) { yuzde = true; yuzey.ac(hedef); surumYaz(); hepsi(); bak(yuzey.yuz()); $('.yuz-form [data-is=kapat]').focus({ preventScroll: true }); if (innerWidth < 900) scrollTo(0, 0); }
 function yuzKapat(sessiz) { if (!yuzde) return; yuzde = false; surumYaz(); if (!sessiz) hepsi(); }
 function bak(yz) { // kamerayı işlenen yüze çevir
-  const v = { on: [0.35, 0.22, 1], ust: [0.25, 1.3, 1], sag: [1.5, 0.3, 0.8], sol: [-1.5, 0.3, 0.8] }[yz]; cam.position.copy(kon.target).add(new THREE.Vector3(...v)); kadraj(); ciz();
+  const v = { on: [0.35, 0.22, 1], ust: [0.25, 1.3, 1], sag: [1.5, 0.3, 0.8], sol: [-1.5, 0.3, 0.8] }[yz]; if (kolNo() === 2) { const b = konum(p).b, [x, , z] = v; v[0] = x * Math.cos(b) + z * Math.sin(b); v[2] = z * Math.cos(b) - x * Math.sin(b); } cam.position.copy(kon.target).add(new THREE.Vector3(...v)); kadraj(); ciz();
 }
 let desenBekle = 0;
 function desenYenile() { if (desenBekle) return; desenBekle = requestAnimationFrame(() => { desenBekle = 0; k = kur(p); desenKur(p, k, grup, mod === 'cizim'); fiyatYaz(); ciz(); }); }
@@ -132,15 +178,15 @@ function yaziKisa(metin) {
   else { const o = it.g / yaziEni(it); it.yazi = metin; it.g = Math.max(20, yaziEni(it) * o); const en = it.yuzey === 'sag' || it.yuzey === 'sol' ? p.d * 0.9 : p.g * 0.9; if (it.g > en) { it.h = Math.max(15, it.h * en / it.g); it.g = en; } }
   desenYenile();
 }
-function kulpSec(v) { p.kulp = v; delete p.kulpOzel; for (const a of Object.values(p.kulpAyar || {})) for (const b of ['model', 'boy', 'renk', 'yon']) delete a[b]; }
 const kulpOzet = () => { const g = Object.values(k.gruplar).find(q => q.kulp && !q.kulpsuz)?.kulp; return g && g.model !== 'gizli' ? `Şu an ${KULP[g.model].ad.toLocaleLowerCase('tr')}${KULP_RENK[g.renk] ? ', ' + KULP_RENK[g.renk].toLocaleLowerCase('tr') : ''}, ${cm(g.boy)} cm${Object.keys(p.kulpOzel || {}).length ? '. Bazı kapaklar farklı' : ''}.` : 'Şu an kulp yok.'; };
 export const yuzDugme = (kulpVar, ozet) => `<fieldset class="yuz-cagri"><legend>${kulpVar ? 'Kulp ayarı ve CNC deseni' : 'CNC deseni'}</legend><p class="soluk kucuk">${kulpVar ? ozet + ' Kulpların yerini, boyunu ve rengini değiştirin; ' : ''}${kulpVar ? 'k' : 'K'}apağa veya tablaya desen, yazı ve kendi çiziminizi yerleştirin.</p><div class="ikili2"><button type="button" class="btn" data-yuzac="desen">Desen ve yazı çiz</button>${kulpVar ? '<button type="button" class="btn bos" data-yuzac="kulp">Kulbu ayarla</button>' : ''}</div></fieldset>`;
 
 // --- Geçmiş ---
-function kaydet(alan = '', e = structuredClone(p)) { if (alan && alan === sonAlan) return; sonAlan = alan; ileri = []; gecmis.push(e); if (gecmis.length > 60) gecmis.shift(); }
+function kaydet(alan = '', e = structuredClone(p)) { if (alan && alan === sonAlan) return; sonAlan = alan; ileri = []; gecmis.push(e); if (gecmis.length > 60) { gecmis.shift(); if (taban[surum]) taban[surum]--; } }
+const vazgec = () => { if (gecmis.length) p = gecmis.pop(); sonAlan = ''; };
 const geri = () => adimla(gecmis, ileri, 'geri'), ileriAl = () => adimla(ileri, gecmis, 'ileri');
 function adimla(al, ver, ad) {
-  if (!al.length) return; const t = p.tip; ver.push(p); p = al.pop(); sonAlan = ''; yuzey.birak(); if (t !== p.tip) yuzKapat(true); hepsi(t !== p.tip);
+  if (!al.length) return; const t = p.tip; ver.push(p); p = al.pop(); sonAlan = ''; yuzey.birak(); kayitBilgi(); if (gecmis.length < taban[surum]) { taban[surum] = 0; acikKayit[surum] = null; } if (t !== p.tip) yuzKapat(true); hepsi(t !== p.tip);
   const on = '#' + (yuzde ? 'z' : serbestMi() ? 'f' : 't') + '-', b = $(on + ad); (b?.disabled ? $(on + (ad === 'geri' ? 'ileri' : 'geri')) : b)?.focus({ preventScroll: true });
 }
 // Yazı ve sayı kutusunda form yeniden çizilmez; yalnız düğmelerin durumu güncellenir
@@ -154,20 +200,15 @@ function uygula(f, alan) {
 }
 // Sürükleme: her kare baştaki halden hesaplanır, böylece geri çekince hiçbir bölüm bozulmaz
 function cek(f, alan, taban) { kaydet(alan, structuredClone(taban)); p = structuredClone(taban); const r = f(p); neden([r, ...sinirla()]); hafif(); }
+const sinirla = () => sinirKurali(p, serbestMi()), kulpDegis = v => kulpSec(p, v);
 let nedenSil = 0;
 function neden(l) { // değer değiştirildiyse veya işlem yapılamadıysa nedeni
   const t = [...new Set(l.filter(Boolean))].join(' '), n = $('#t-neden'); if (n.textContent !== t) n.textContent = t; clearTimeout(nedenSil); if (t) nedenSil = setTimeout(() => n.textContent = '', 9000);
 }
-function sinirla() { // ölçüleri kurallara uydurur, değiştirdiklerinin nedenini döndürür
-  if (serbestMi()) { olculeriYaz(p); return []; }
-  if (p.kolon) return duzelt(p);
-  const T = TIPLER[p.tip], l = []; for (const [a, ne] of [['g', 'genişliği'], ['y', 'yüksekliği'], ['d', 'derinliği']]) { const v = Math.round(p[a]) || T[a][0], [u, w] = T[a]; p[a] = Math.min(w, Math.max(u, v)); if (v > w) l.push(`${T.ad} ${ne} en çok ${cm(w)} cm olabilir.`); if (v < u) l.push(`${T.ad} ${ne} en az ${cm(u)} cm olabilir.`); }
-  return l;
-}
-
 // --- Kontroller ---
-const secim = (ad, alan, l, deger) => `<fieldset><legend>${ad}</legend><div class="secenek">${Object.entries(l).map(([v, a]) => `<label><input type="radio" name="t-${alan}" value="${v}" ${(deger || p[alan] || Object.keys(l)[0]) === v ? 'checked' : ''}><span>${a}</span></label>`).join('')}</div></fieldset>`;
-const renk = (ad, alan) => `<fieldset><legend>${ad}: <span>${MALZEME[p[alan]].ad}</span></legend><div class="renkler">${Object.entries(MALZEME).map(([v, m]) => `<label title="${m.ad}"><input type="radio" name="t-${alan}" value="${v}" ${p[alan] === v ? 'checked' : ''} aria-label="${m.ad}"><span style="${m.tur === 'ahsap' ? `background-image:url(img/doku-${v}.webp)` : `background:${m.renk}`}"></span></label>`).join('')}</div></fieldset>`;
+const secim = (ad, alan, l, deger) => `<fieldset><legend>${ad}</legend><div class="secenek">${Object.entries(l).map(([v, a]) => `<label><input type="radio" name="t-${alan}" value="${v}" ${(deger || p[alan] || Object.keys(l)[0]) === v ? 'checked' : ''}><span>${a}</span><small class="fark-sec"></small></label>`).join('')}</div></fieldset>`;
+const renkStil = m => m.doku ? `background-color:${m.doku.carpan || '#fff'};background-image:url(img/doku-${m.doku.ad}.webp)` : `background-color:${m.renk}`;
+const renk = (ad, alan) => `<fieldset class="renk-sec"><legend>${ad}: <span>${MALZEME[p[alan]].ad}</span></legend>${MALZEME_GRUP.map(([g, l]) => `<div class="renk-grup" role="group" aria-label="${g}"><b aria-hidden="true">${g}</b><div class="renkler">${l.map(([v, m]) => `<label title="${m.ad}"><input type="radio" name="t-${alan}" value="${v}" ${p[alan] === v ? 'checked' : ''} aria-label="${m.ad}"><span style="${renkStil(m)}"></span><small class="fark-sec"></small></label>`).join('')}</div></div>`).join('')}</fieldset>`;
 const surgu = (ad, alan) => { const [a, b] = TIPLER[p.tip][alan]; return `<div class="surgu"><label for="t-${alan}">${ad}</label><input type="range" id="t-${alan}" min="${a}" max="${b}" step="1" value="${p[alan]}"><span class="sayi"><input type="number" id="n-${alan}" min="${a / 10}" max="${b / 10}" step="0.1" value="${p[alan] / 10}" aria-label="${ad}, santimetre"> cm</span></div>`; };
 
 function form() {
@@ -177,18 +218,21 @@ function form() {
   <div class="tas-bas">${gecmisHtml('t', gecmis.length, ileri.length)}</div>
   <div class="t-uyari" role="status">${uyariHtml()}</div>
   <section data-asama="1"><fieldset><legend>Mobilya</legend><div class="modeller">${Object.entries(TIPLER).map(([v, t]) => `<label><input type="radio" name="t-tip" value="${v}" ${v === p.tip ? 'checked' : ''}><span>${onResim(ORNEKLER[v])}<b>${t.ad}</b></span></label>`).join('')}</div></fieldset>
-  <fieldset><legend>Ölçü</legend>${surgu('Genişlik', 'g')}${surgu('Yükseklik', 'y')}${surgu('Derinlik', 'd')}</fieldset>
+  <fieldset><legend>Ölçü</legend>${surgu(p.kosede ? '1. kolun eni' : 'Genişlik', 'g')}${surgu('Yükseklik', 'y')}${surgu(p.kosede ? '1. kolun derinliği' : 'Derinlik', 'd')}<button type="button" class="metin olc-ac" data-rehber aria-haspopup="dialog">Nasıl ölçerim?</button></fieldset>
+  ${koseForm.html()}
   <div class="t-kontrol" role="status"></div>
-  <button class="btn bos" id="t-cevir">Şeklini de değiştir</button></section>
+  ${duvarim.html()}
+  ${p.tip === 'calisma' ? '<p class="soluk kucuk">Çalışma masası “Şeklini de değiştir” ile serbest tasarıma çevrilemez: serbest modüllerde diz boşluğu ve tek parça tabla yoktur.</p>' : p.kosede ? '<button class="btn bos" id="t-cevir" disabled aria-describedby="t-cevir-ne">Şeklini de değiştir</button><p class="soluk kucuk" id="t-cevir-ne">Köşe dolap serbest tasarıma çevrilemez: serbest tasarımda modüller tek duvarda durur, 2. kol kaybolurdu. Önce köşeyi kaldırın.</p>' : '<button class="btn bos" id="t-cevir">Şeklini de değiştir</button>'}${['dolap', 'kitaplik', 'vestiyer'].includes(p.tip) ? '<button class="btn bos" id="t-egik">Tavanım eğik</button>' : ''}</section>
   <section data-asama="2">
-  ${m ? '' : duzen.html()}
+  ${koseForm.kolSec()}${m ? '' : duzen.html()}
   ${kapakVar && (m || duzen.kapakli()) ? secim('Bütün kapakların açılışı', 'acilim', ACILIM) + `<p class="not" role="status" id="t-not">${yedek()}</p>` : ''}
-  ${m ? secim('Ayak', 'masaAyak', SEC.masaAyak) + `<div class="surgu"><label for="t-kose">Köşe</label><input type="range" id="t-kose" min="0" max="400" step="10" value="${p.kose}"><span class="sayi">${cm(p.kose)} cm</span></div>` : secim('Ayak', 'ayak', SEC.ayak)}</section>
+  ${m ? secim('Ayak', 'masaAyak', SEC.masaAyak) + `<div class="surgu"><label for="t-kose">Köşe</label><input type="range" id="t-kose" min="0" max="400" step="10" value="${p.kose}"><span class="sayi">${cm(p.kose)} cm</span></div>${kenarHtml(p, k.parcalar[0].kenar, k.parcalar[0].kal, 't', MALZEME[p.malzeme])}` : secim('Ayak', 'ayak', SEC.ayak)}</section>
   <section data-asama="3">${renk(m ? 'Ahşap' : 'Gövde', 'malzeme')}
   ${cepheVar ? renk('Kapak ve çekmece', 'kapakMalzeme') : ''}</section>
-  <section data-asama="4">${cepheVar ? (kapakVar ? p.acilim === 'kepenk' ? '<p class="soluk kucuk">Kepenk çıtalı ve düzdür, kapak yüzeyi seçilmez.</p>' : secim('Kapak yüzeyi (CNC)', 'kapak', SEC.kapak) : '') + (k.hucreler.some(h => h.tur === 2) ? secim('Çekmece yüzeyi (CNC)', 'cekmeceYuzey', SEC.kapak, cekmeceYuzeyi(p)) : '') + secim('Kulp', 'kulp', SEC.kulp, kulpAyari(p, kapakVar ? 'kapak' : 'cekmece').model) : ''}
+  <section data-asama="4">${cepheVar ? (kapakVar ? p.acilim === 'kepenk' ? '<p class="soluk kucuk">Kepenk çıtalı ve düzdür, kapak yüzeyi seçilmez.</p>' : secim('Kapak yüzeyi', 'kapak', SEC.kapak) : '') + (k.hucreler.some(h => h.tur === 2) ? secim('Çekmece yüzeyi (CNC)', 'cekmeceYuzey', SEC.cnc, cekmeceYuzeyi(p)) : '') + secim('Kulp', 'kulp', SEC.kulp, kulpAyari(p, kapakVar ? 'kapak' : 'cekmece').model) + (donanimAdedi(k).mentese ? secim('Menteşe', 'mentese', SEC.mentese) : '') + (donanimAdedi(k).ray ? secim('Çekmece rayı', 'ray', SEC.ray) : '') : ''}
   <div class="alan"><label for="t-yazi">CNC ile kazınacak yazı (isteğe bağlı)</label><input id="t-yazi" maxlength="60" value="${yaziAl().replace(/[&"<]/g, c => ({ '&': '&amp;', '"': '&quot;', '<': '&lt;' })[c])}" placeholder="Örneğin bir isim veya tarih" autocomplete="off"></div>
-  ${yuzDugme(cepheVar, kulpOzet())}
+  ${koseForm.kolSec('Desen ve kulp çizimi bu kolun kapaklarını açar.')}${yuzDugme(cepheVar, kulpOzet())}
+  ${kabloHtml(p, k)}
   <details ${el.detay ? 'open' : ''}><summary>Fiyat nasıl oluşuyor?</summary><dl class="kalem">${kalemHtml(f)}</dl><p class="soluk kucuk">Montaj dahildir. Fiyat yerinde ölçüden sonra kesinleşir.</p></details>
   <button class="metin" id="t-sifir">Bu mobilyayı baştan başlat</button></section>`;
   if (p.kolon) { const s = $('.tas-form .dz-serit'); if (s) s.scrollLeft = el.serit || 0; duzen.semaYaz($('.tas-form')); } kontrolYaz();
@@ -196,48 +240,60 @@ function form() {
 }
 const yedek = () => yedekNotu(k, p.kolon?.some(q => q.kapak.some(z => z.ac)) ? '' : p.acilim);
 // Kullanışlılık ve sağlamlık uyarıları; seçim müşterinindir
-const kontrolYaz = () => { const l = p.kolon ? dolapUyari(p) : [], h = l.map(t => `<p class="not dikkat">${t}</p>`).join('') + (duvaraSabit(p) ? '<p class="not">Bu dolap yüksek ve sığ. Devrilmesin diye montajda duvara sabitlenir.</p>' : ''); for (const e of kok.querySelectorAll('.t-kontrol')) if (e._u !== h) e.innerHTML = e._u = h; };
+const kontrolYaz = () => { const l = p.kolon ? dolapUyari(p) : [], h = (p.kosede ? koseForm.uyariHtml() : l.map(t => `<p class="not dikkat">${t}</p>`).join('')) + (duvaraSabit(p) ? '<p class="not">Bu dolap yüksek ve sığ. Devrilmesin diye montajda duvara sabitlenir.</p>' : ''); for (const e of kok.querySelectorAll('.t-kontrol')) if (e._u !== h) e.innerHTML = e._u = h; };
 function baglan() {
   const f = $('.tas-form');
   f.addEventListener('input', e => {
-    const t = e.target, id = t.id;
+    const t = e.target, id = t.id; if (koseForm.girdi(t)) return;
     if (/^t-[gyd]$/.test(id) || id === 't-kose') { const a = id.slice(2); kaydet(a); if (p.kolon && sonAlan === a) p = structuredClone(gecmis.at(-1)); p[a] = +t.value; neden(sinirla()); const n = $('#n-' + a); if (n) n.value = p[a] / 10; else t.nextElementSibling.textContent = cm(p[a]) + ' cm'; hafif(); }
     else if (id === 't-yazi') { kaydet('yazi'); yaziKisa(t.value); }
   });
   f.addEventListener('change', e => {
     const t = e.target, id = t.id;
+    if (kabloDegisti(t, k, uygula) || koseForm.degisti(t)) return;
     if (/^dz-/.test(t.name || id)) duzen.degisti(t);
-    else if (t.name === 't-tip') { kaydet(); duzen.bastan(); neden([]); p = yeniDuzen(turOku(t.value)) || ornek(t.value); hepsi(true); $('[name=t-tip]:checked')?.focus({ preventScroll: true }); } // o türde son yapılan tasarım geri gelir
+    else if (t.name === 't-tip') { kaydet(); duzen.bastan(); kol = 1; neden([]); p = duvarTasi(p, yeniDuzen(turOku(t.value)) || ornek(t.value)); hepsi(true); $('[name=t-tip]:checked')?.focus({ preventScroll: true }); } // o türde son yapılan tasarım geri gelir
+    else if (id === 't-kenarOlcu' || id === 't-kenarDerin') degis(q => kenarOlcuYaz(q, id.slice(2), +t.value));
     else if (/^n-/.test(id)) { // form yeniden çizilmez; aksi halde aynı anda tıklanan düğme kaybolur
       const a = id.slice(2); if (!(+t.value > 0)) { t.value = p[a] / 10; return; } kaydet(); p[a] = t.value * 10; neden(sinirla());
       for (const b of ['g', 'y', 'd']) { $('#n-' + b).value = p[b] / 10; $('#t-' + b).value = p[b]; } hafif(); k = kur(p); sakla();
     } else if (id === 't-yazi') { sonAlan = ''; taslakYaz(p); gecmisDugme(); }
-    else if (t.type === 'radio') { t.name === 't-ayak' && p.kolon ? uygula(q => ayakKoy(q, t.value)) : degis(q => t.name === 't-kulp' ? kulpSec(t.value) : q[t.name.slice(2)] = t.value); if (t.name === 't-acilim') acGoster(); }
+    else if (t.type === 'radio') { const a = t.name.slice(2), f = q => hazirSecim(q, a, t.value); a === 'ayak' && p.kolon ? uygula(f) : degis(f); if (t.name === 't-acilim') acGoster(); }
     else if (t.type === 'range') { sonAlan = ''; hepsi(); }
   });
   f.addEventListener('focusin', e => { if (e.target.id === 't-yazi') bak(ilkYazi()?.yuzey || (p.y > 1100 ? 'sag' : 'ust')); }); // yazının kazınacağı yüzeyi göster
   f.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (kabloTikla(b, k, uygula)) return; if (b.dataset.ks) return koseForm.tikla(b);
     if (b.dataset.sigdir) desenlerSigdir();
     else if (b.dataset.dz) duzen.tikla(b);
     else if (b.dataset.yuzac) yuzAc(b.dataset.yuzac);
     else if (b.id === 't-geri') geri(); else if (b.id === 't-ileri') ileriAl();
-    else if (b.id === 't-cevir') { const sade = p.kolon && (p.kolon.some(q => q.kapak.some(z => z.ac)) || k.parcalar.some(s => /Çekmece dikmesi|Pantolon askılığı|Eğimli raf/.test(s.ad))); surumSec('serbest', serbesteCevir(p)); $('[data-surum=serbest]').focus(); scrollTo(0, 0); serbest.not(p.tip === 'sdolap' ? 'Serbest tasarımda her sütun ayrı bir modül olur. Yan paneller iki kat olduğu ve modüller birleştirildiği için fiyat yükselebilir.' + (sade ? ' Kapak arkasındaki çekmeceler, pantolon askılığı, eğimli raflar ve farklı kapak açılışları sade hale geldi.' : '') : 'Masa dört kare ayakla açıldı. Ayak modelini aşağıdan değiştirebilirsiniz.'); }
-    else if (b.id === 't-sifir') { kaydet(); duzen.bastan(); p = ornek(p.tip); hepsi(true); }
+    else if (b.id === 't-cevir') { const sade = p.kolon && (p.kolon.some(q => q.kapak.some(z => z.ac)) || k.parcalar.some(s => /Çekmece dikmesi|Pantolon askılığı|Eğimli raf/.test(s.ad))); surumSec('serbest', serbesteCevir(p)); $('[data-surum=serbest]').focus(); scrollTo(0, 0); serbest.not(p.tip === 'sdolap' ? 'Serbest tasarımda her sütun ayrı bir modül olur. Bitişik modüller tek yan panel paylaşır; isterseniz aşağıdan kapatabilirsiniz.' + (sade ? ' Kapak arkasındaki çekmeceler, pantolon askılığı, eğimli raflar ve farklı kapak açılışları sade hale geldi.' : '') : 'Masa dört kare ayakla açıldı. Ayak modelini aşağıdan değiştirebilirsiniz.'); }
+    else if (b.id === 't-egik') egikTavan();
+    else if (b.id === 't-sifir') { kaydet(); duzen.bastan(); kol = 1; p = duvarTasi(p, ornek(p.tip)); hepsi(true); }
   });
-  f.addEventListener('pointerdown', duzen.basla); f.addEventListener('keydown', duzen.tus);
+  f.addEventListener('pointerdown', duzen.basla); f.addEventListener('keydown', duzen.tus); for (const a of ['touchmove', 'contextmenu']) f.addEventListener(a, duzen.dokun, { passive: false });
   f.addEventListener('scroll', e => { if (e.target.classList?.contains('dz-serit')) el.serit = e.target.scrollLeft; }, true);
-  f.addEventListener('toggle', e => { if (e.target.classList.contains('dz-hazir')) duzen.hazirAc(e.target.open); else el.detay = e.target.open; }, true);
+  f.addEventListener('toggle', e => { if (e.target.classList.contains('dz-hazir')) duzen.hazirAc(e.target.open); else if (e.target.classList.contains('kose-dolap')) koseForm.ac(e.target.open); else el.detay = e.target.open; }, true);
+  // Seçili kablo deliği: başka yere dokununca seçim düşer; Delete ve Backspace deliği siler (seçili modülden önce)
+  const birakDelik = e => { if (seciliDelik() && !e.target.closest?.('.kablo, [data-delik], .gecmis')) delikSec(''); };
+  document.addEventListener('pointerdown', birakDelik, true); document.addEventListener('focusin', e => { const q = e.target.closest?.('[data-t]'); if (q) q.dataset.delik ? delikSec(q.dataset.delik) : birakDelik(e); }, true);
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Delete' && e.key !== 'Backspace' || !seciliDelik() || e.repeat || e.ctrlKey || e.altKey || e.metaKey || yuzde || document.querySelector('dialog[open]')) return;
+    const h = e.target; if (!kok.offsetParent || h.isContentEditable || h.closest?.('textarea, select, input:not([type=range], [type=checkbox], [type=radio])')) return;
+    if (kabloSil(kur(p), serbestMi() ? serbest.islem : uygula)) e.preventDefault();
+  }, true);
   addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.altKey && ['z', 'y'].includes(e.key.toLowerCase()) && document.body.dataset.gor === 'tasarla' && e.target.type !== 'text' && e.target.type !== 'number' && !document.querySelector('dialog[open]')) { e.preventDefault(); e.shiftKey || e.key.toLowerCase() === 'y' ? ileriAl() : geri(); } });
 }
 // Boşa düşen veya taşan desenler formda söylenir, tek düğmeyle yerine alınır
-const uyariHtml = () => { const l = desenUyari(p, k); return l.length ? `${l.map(t => `<p class="not">${kac(t)}</p>`).join('')}<button type="button" class="btn bos" data-sigdir="1">Desenleri yüzeye sığdır</button>` : ''; };
+const uyariHtml = () => { const not = l => l.map(t => `<p class="not">${kac(t)}</p>`).join(''), l = desenUyari(p, k); return (l.length ? `${not(l)}<button type="button" class="btn bos" data-sigdir="1">Desenleri yüzeye sığdır</button>` : '') + not(malzemeUyari(p, k)); };
 const kac = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function desenlerSigdir() { kaydet(); desenSigdir(p); hepsi(); }
 function hucreCevir(h) {
   if (yuzde) return; // desen çizerken bölmeler değişmez
   if (serbestMi()) return serbest.bolmeCevir(h);
-  const q = k.hucreler.find(x => x.k === h); if (!p.kolon || !q) return; duzen.sec.c = q.c; duzen.sec.i = q.i; if (asama !== 2) asamaSec(2); form(); gorun(); $('.dz-kutu')?.scrollIntoView({ block: 'start' });
+  const q = k.hucreler.find(x => x.k === h); if (!p.kolon || !q) return; if (p.kosede) kol = q.kol; duzen.sec.c = q.c; duzen.sec.i = q.i; if (asama !== 2) asamaSec(2); form(); gorun(); $('.dz-kutu')?.scrollIntoView({ block: 'start' });
 }
 
 function ucGoster() { // telefonda çizim yerine 3B görünümü öne al
@@ -248,20 +304,77 @@ function acGoster() { // seçilen açılış biçimini hareketle göster
   if (mod !== 'urun' || !Object.keys(k.gruplar).length) return;
   acik = 0; hedefAcik = 1; $('#t-ac').setAttribute('aria-pressed', true); $('#t-ac').textContent = 'Kapakları kapat'; oynat();
 }
-const acDugme = () => ($('#t-insan').hidden = mod === 'cizim', $('#t-giysi').hidden = mod === 'cizim' || p.tip !== 'dolap' || serbestMi(), $('#t-ac').hidden = mod === 'cizim' || !Object.keys(k.gruplar).length);
+const acDugme = () => ($('#t-oda').hidden = mod === 'cizim', $('#t-isik').hidden = mod === 'cizim' || !k.led.length, $('#t-insan').hidden = mod === 'cizim', $('#t-giysi').hidden = mod === 'cizim' || p.tip !== 'dolap' || serbestMi(), $('#t-ac').hidden = mod === 'cizim' || !Object.keys(k.gruplar).length);
 let bekle = 0;
 function hafif() { // Sürgü çekilirken kare başına bir kez yenile
-  if (bekle) return; bekle = requestAnimationFrame(() => { bekle = 0; if (serbestMi()) olculeriYaz(p); model(); fiyatYaz(); if (p.kolon) duzen.semaYaz($('.tas-form')); });
+  if (bekle) return; bekle = requestAnimationFrame(() => { bekle = 0; if (serbestMi()) olculeriYaz(p); model(); fiyatYaz(); if (p.kolon) duzen.semaYaz($('.tas-form')); koseForm.yenile(); });
 }
-function hepsi(yeniTip) { sinirla(); if (p.kolon) duzen.toparla(); $('.tas').classList.toggle('yan', p.tip === 'sdolap'); $('.tas').classList.toggle('ayak-ozel', p.ayakBicim === 'ozel'); model(yeniTip); if (yuzde) { yuzey.ciz(); yuzey.form(); } else if (serbestMi()) { serbest.ciz(); serbest.form(); } else form(); fiyatYaz(); taslakYaz(p, surum); acDugme(); asamaYaz(); $('#t-ipucu').textContent = k.hucreler.length === 0 || yuzde ? 'Döndürmek için sürükleyin' : serbestMi() ? 'Döndürmek için sürükleyin, bölmeyi değiştirmek için dokunun' : 'Döndürmek için sürükleyin, bölüm seçmek için dokunun'; }
+function hepsi(yeniTip) { sinirla(); if (!p.kosede) kol = 1; if (p.kolon) duzen.toparla(); $('.tas').classList.toggle('yan', p.tip === 'sdolap'); $('.tas').classList.toggle('ayak-ozel', p.ayakBicim === 'ozel'); model(yeniTip); if (yuzde) { yuzey.ciz(); yuzey.form(); } else if (serbestMi()) { serbest.ciz(); serbest.form(); } else form(); fiyatYaz(); taslakYaz(p, surum); acDugme(); asamaYaz(); $('#t-ipucu').textContent = k.hucreler.length === 0 || yuzde ? 'Döndürmek için sürükleyin' : serbestMi() ? 'Döndürmek için sürükleyin, bölmeyi değiştirmek için dokunun' : 'Döndürmek için sürükleyin, bölüm seçmek için dokunun'; }
 
 function fiyatYaz() {
   const h = serbestMi() ? serbest.hata() : [];
-  const f = fiyat(p); $('#t-fiyat').textContent = tl(f.toplam); $('#t-sip').disabled = $('#t-sepet').disabled = h.length > 0;
+  const f = fiyat(p); $('#t-fiyat').textContent = tl(f.toplam); toplamFarki(f.toplam); farkPlanla(); $('#t-sip').disabled = $('#t-sepet').disabled = h.length > 0;
   kok.querySelectorAll('.kalem').forEach(e => e.innerHTML = kalemHtml(f)); const n = $('#t-not'); if (n && !serbestMi()) n.textContent = yedek(); if (serbestMi()) serbest.durum();
-  for (const e of kok.querySelectorAll('.t-uyari')) { const u = uyariHtml(); if (e._u !== u) e.innerHTML = e._u = u; } kontrolYaz(); gecmisDugme();
+  for (const e of kok.querySelectorAll('.t-uyari')) { const u = uyariHtml(); if (e._u !== u) e.innerHTML = e._u = u; } kontrolYaz(); duvarim.yenile(); gecmisDugme();
   $('#t-sure').textContent = h.length ? 'Önce uyarıyı giderin' : `Yaklaşık ${sureHafta(p)} haftada teslim`;
   $('#t-cizip').textContent = p.tip === 'smasa' ? 'Üstten görünüş. Kare araları 10 cm.' : 'Önden görünüş. Kare araları 10 cm.';
+}
+
+// --- Fiyat farkı: toplamın yanında, işlemin başındaki fiyata göre ---
+// tabanP: son biten işlemdeki tasarım; fiyatı o anki tarifeyle hesaplanır
+let tabanP = null, tabanF = 0, sonF = 0, basili = false, surukluyor = false, farkSil = 0, duyurIs = 0;
+const farkSifirla = () => { tabanP = null; onbellek.clear(); };
+function birak() { basili = false; setTimeout(() => { if (surukluyor) fiyatYaz(); }); }
+function farkGoster(n, kalici) {
+  const e = $('#t-fark'), y = farkYazi(n); clearTimeout(farkSil);
+  if (y) e.textContent = y; e.classList.toggle('acik', !!y); e.dataset.yon = n > 0 ? 'arti' : 'eksi'; if (!y) e.textContent = '';
+  if (y && !kalici) farkSil = setTimeout(() => { e.classList.remove('acik'); e.textContent = ''; }, 4000);
+}
+const duyur = t => { clearTimeout(duyurIs); duyurIs = setTimeout(() => $('#t-duyur').textContent = t, 100); };
+function toplamFarki(toplam) {
+  if (!tabanP || tabanP.tip !== p.tip) { // açılış, tür veya sürüm değişimi: fark yazılmaz
+    const ilk = !sonF; tabanP = structuredClone(p); sonF = toplam; surukluyor = false; farkGoster(0); if (!ilk) duyur(tl(toplam)); return;
+  }
+  if (basili) { if (!surukluyor) { tabanF = fiyat(tabanP).toplam; surukluyor = true; } sonF = toplam; return farkGoster(toplam - tabanF, true); } // sürerken susar
+  if (!surukluyor && toplam === sonF) { tabanP = structuredClone(p); return; }
+  const n = toplam - (surukluyor ? tabanF : fiyat(tabanP).toplam); tabanP = structuredClone(p); sonF = toplam; surukluyor = false;
+  farkGoster(n); duyur(farkYazi(n) ? `${tl(toplam)}, ${farkYazi(n)}` : tl(toplam));
+}
+// --- Seçmeden önce fark: her seçenek kopyada gerçek seçim koduyla uygulanır; yalnız görünen adımda ve boşta ---
+const onbellek = new Map(); let onAnahtar = '', farkBekle = 0;
+function farkPlanla() { clearTimeout(farkBekle); farkBekle = setTimeout(() => window.requestIdleCallback ? requestIdleCallback(secenekFarklari, { timeout: 500 }) : secenekFarklari(), 120); }
+function secenekUygulama(g) { // kopyada uygulanamayan seçenek için boş döner
+  const [on, alan] = [g.name?.slice(0, 2), g.name?.slice(g.name.indexOf('-') + 1)], v = g.value;
+  if (g.dataset.ayak) return q => serbest.onizle(q, 'ayakbicim', g.dataset.ayak);
+  const ad = { ac: 'acilimUygula', yuz: 'yuzUygula', raf: 'rafUygula', arka: 'arkaUygula', arkahepsi: 'arkaHepsiUygula', led: 'ledUygula', isik: 'isikUygula' };
+  if (on === 'ks') return alan === 'tur' ? q => { q.kosede.tur = v; sinirKurali(q); } : null;
+  if (on === 'dz') return ad[alan] && (q => { kolYap(q, kolNo(), y => duzen[ad[alan]](y, v)); sinirKurali(q); });
+  if (on !== 't-' && on !== 'f-' || alan === 'tip') return null;
+  return q => { serbestMi() ? serbest.onizle(q, alan, v) : hazirSecim(q, alan, v); sinirKurali(q, serbestMi()); };
+}
+function secenekFarklari() {
+  if (basili) return farkPlanla();
+  if (yuzde || !kok.offsetParent) return;
+  const an = JSON.stringify(p) + fiyat(p).toplam; if (an !== onAnahtar) { onAnahtar = an; onbellek.clear(); }
+  let taban; const basla = performance.now();
+  for (const g of $(serbestMi() ? '.ser-form' : '.tas-form').querySelectorAll('input[type=radio], [data-ayak]')) {
+    const kutu = g.dataset.ayak ? g : g.closest('label'); if (!kutu.offsetParent) continue;
+    const uygula = secenekUygulama(g); if (!uygula) continue;
+    const secili = g.checked || g.getAttribute('aria-pressed') === 'true', ad = g.name + g.value + (g.dataset.ayak || '') + (g.dataset.i || '');
+    let y = kutu.querySelector('.fark-sec'); if (!y) { y = document.createElement('small'); y.className = 'fark-sec'; kutu.append(y); }
+    if (!secili && !onbellek.has(ad)) {
+      if (taban !== undefined && performance.now() - basla > 12) return void (farkBekle = setTimeout(secenekFarklari, 16)); // kalanı sonraki dilimde; ekran donmasın
+      try { onbellek.set(ad, farkYazi(secimFarki(p, uygula, taban ??= fiyat(p).toplam))); } catch { onbellek.set(ad, ''); }
+    }
+    const t = secili ? '' : onbellek.get(ad); if (y.textContent !== t) y.textContent = t;
+    if (g.type === 'radio' && g.getAttribute('aria-label')) { y.id = 'fark-' + g.name + '-' + g.value; g.setAttribute('aria-describedby', y.id); }
+  }
+}
+// Fiyat çubuğundan döküme kısa yol: son adım, döküm açık, odak başlıkta
+function dokumAc() {
+  yuzKapat(); asamaSec(4);
+  const d = $(serbestMi() ? '.ser-form' : '.tas-form').querySelector('.kalem').closest('details'); d.open = true;
+  d.scrollIntoView({ block: 'start' }); d.querySelector('summary').focus({ preventScroll: true });
 }
 
 // --- 3B sahne ---
@@ -277,7 +390,7 @@ function sahne() {
   vurgu = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: '#d9331f', transparent: true, opacity: 0.22, depthTest: false })); vurgu.visible = false; vurgu.renderOrder = 9; sc.add(vurgu);
   secim3 = new THREE.LineSegments(new THREE.EdgesGeometry(vurgu.geometry), new THREE.LineBasicMaterial({ color: '#d19e2e', depthTest: false, toneMapped: false })); secim3.visible = false; secim3.renderOrder = 10; sc.add(secim3);
   cizMat = new THREE.LineBasicMaterial({ color: '#dfe7ff', toneMapped: false }); dolgu = new THREE.MeshBasicMaterial({ color: '#1d3f9e', toneMapped: false, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 });
-  olcuCiz = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#d9331f', toneMapped: false })); sc.add(olcuCiz);
+  olcuCiz = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ vertexColors: true, toneMapped: false })); sc.add(olcuCiz);
   olcu = olcuKur($('.olculer'), { cam, tuval, yaz: olcuGir, surukle: duzen.surukle });
   kon = new OrbitControls(cam, tuval); kon.enablePan = false; kon.minPolarAngle = 0.5; kon.maxPolarAngle = Math.PI / 2 - 0.02; kon.enableZoom = true; kon.addEventListener('change', ciz); kon.addEventListener('start', () => kay = 0);
   tuval.style.touchAction = 'pan-y'; // telefonda sayfa dikey kayabilsin
@@ -286,7 +399,7 @@ function sahne() {
   let parmak = 0;
   tuval.addEventListener('pointerdown', e => { parmak = e.isPrimary ? 1 : 2; bx = e.clientX; by = e.clientY; });
   tuval.addEventListener('pointerup', e => { if (!e.button && e.isPrimary && parmak === 1 && Math.hypot(e.clientX - bx, e.clientY - by) < 6) { const h = bul(e); if (h) hucreCevir(h.userData.k); } });
-  tuval.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons || yuzde) return; const h = bul(e); if (h !== secili) { secili = h; vurgu.visible = !!h; if (h) { vurgu.position.copy(h.position); vurgu.scale.copy(h.scale); } tuval.style.cursor = h ? 'pointer' : 'grab'; ciz(); } });
+  tuval.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons || yuzde) return; const h = bul(e); if (h !== secili) { secili = h; vurgu.visible = !!h; if (h) { vurgu.position.copy(h.position); vurgu.rotation.copy(h.rotation); vurgu.scale.copy(h.scale); } tuval.style.cursor = h ? 'pointer' : 'grab'; ciz(); } });
   tuval.addEventListener('pointerleave', () => { secili = null; vurgu.visible = false; ciz(); });
   tuval.addEventListener('keydown', e => { const a = { ArrowLeft: -0.15, ArrowRight: 0.15 }[e.key]; if (a) { e.preventDefault(); const v = cam.position.clone().sub(kon.target).applyAxisAngle(new THREE.Vector3(0, 1, 0), a); cam.position.copy(kon.target).add(v); kon.update(); ciz(); } });
   new ResizeObserver(boyut).observe($('.tas-gor')); baglan();
@@ -297,46 +410,77 @@ function boyut() {
 }
 let sonKadraj = '';
 function kadraj(sifirla) { // Mobilyayı ekrana sığdır, bakış açısını koru
-  const g = p.g / 1000, y = p.y / 1000, d = p.d / 1000, yon = sifirla ? new THREE.Vector3(0.5, 0.28, 1) : cam.position.clone().sub(kon.target); yon.normalize();
+  const ks = p.kosede && konum(p), g = (ks ? ks.duvar1 : p.g) / 1000, y = p.y / 1000, d = (ks ? ks.duvar2 : p.d) / 1000, yon = sifirla ? new THREE.Vector3(ks ? -0.5 * ks.s : 0.5, 0.28, 1) : cam.position.clone().sub(kon.target); yon.normalize();
   const t = Math.tan(cam.fov * Math.PI / 360), dar = innerWidth < 900, en = g * 0.9 + d * 0.6 + (insan ? 1.7 : 0.42), boy = (Math.max(y, insan ? 1.75 : 0) + d * 0.35 + 0.42) * (dar ? 1.22 : 1); // darda üstteki düğmelere pay
   const u = Math.max(boy / 2 / t, en / 2 / t / cam.aspect) * (insan ? 1 : yakin) + d / 2;
-  kon.target.set(0, y / 2 - 0.02 + (dar ? boy * 0.07 : 0), 0); cam.position.copy(kon.target).addScaledVector(yon, u); kon.minDistance = u * 0.5; kon.maxDistance = u * 1.5; kon.update();
+  kon.target.set(ks ? ks.s * (ks.duvar1 - p.g) / 2000 : 0, y / 2 - 0.02 + (dar ? boy * 0.07 : 0), ks ? (ks.duvar2 - p.d) / 2000 : 0); cam.position.copy(kon.target).addScaledVector(yon, u); kon.minDistance = u * 0.5; kon.maxDistance = u * 1.5; kon.update();
+}
+// Teknik görünümde masa tablasının ölçülü kenar kesiti
+function kesitYaz(teknik) {
+  const s = teknik && k.parcalar.find(q => q.kenar); let e = kok.querySelector('.tk-kesit');
+  if (!s) return void e?.remove();
+  if (!e) { e = document.createElement('figure'); e.className = 'tk-kesit'; kok.querySelector('.tas-gor').append(e); }
+  e.innerHTML = `${kesitSvg(s.kenar, s.kal, { olculu: true })}<figcaption>Kenar kesiti: ${kenarOlcuYazi(s.kenar)}, mm</figcaption>`;
 }
 function model(yeniTip) {
   k = kur(p);
   if (grup) { desenSil(grup); temizle(grup); } if (cizgi) temizle(cizgi); kutular.forEach(temizle); kutular = [];
   grup = mobilyaKur(p, k); sc.add(grup); cizgi = null;
-  giysiYaz(); const teknik = mod === 'cizim'; oda.visible = !teknik; oda.userData.yerlestir(p, insan);
+  giysiYaz(); const teknik = mod === 'cizim'; oda.visible = !teknik; oda.userData.yerlestir(p, insan, k);
   if (teknik) {
     grup.traverse(o => { if (o.isMesh) o.material = dolgu; });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(cizgiKur(k), 3)); cizgi = new THREE.LineSegments(g, cizMat); sc.add(cizgi);
   }
-  for (const h of k.hucreler) { const m = new THREE.Mesh(vurgu.geometry, new THREE.MeshBasicMaterial({ visible: false })); m.position.set(h.x / 1000, h.y / 1000, (h.z || 0) / 1000 + 0.004); m.scale.set(h.w / 1000, h.h / 1000, (h.d || p.d) / 1000); m.userData = h; m.updateMatrixWorld(); sc.add(m); kutular.push(m); }
+  for (const h of k.hucreler) { const m = new THREE.Mesh(vurgu.geometry, new THREE.MeshBasicMaterial({ visible: false })); m.position.set(h.x / 1000, h.y / 1000, (h.z || 0) / 1000 + 0.004); m.scale.set(h.w / 1000, h.h / 1000, (h.d || p.d) / 1000); if (h.kol === 2) { const [x, z] = plana(p, 2, h.x, h.z || 0); m.position.set(x / 1000, h.y / 1000, z / 1000); m.rotation.y = konum(p).b; } m.userData = h; m.updateMatrixWorld(); sc.add(m); kutular.push(m); }
   vurgu.visible = false; secili = null;
   desenKur(p, k, grup, teknik);
-  olcuCiz.material.color.set(teknik ? '#ffffff' : '#d9331f');
+  kesitYaz(teknik);
+  if (!teknik) grup.add(ledKur(k, p.isik, isikAcik));
   if (!teknik) Object.values(grup.userData.hareketli).forEach(g => grupAc(g, acik));
-  const a = [p.g, p.y, p.d].join(); if (yeniTip || a !== sonKadraj) { kadraj(yeniTip); sonKadraj = a; }
+  const a = [p.g, p.y, p.d, ...(p.kosede ? [konum(p).duvar1, konum(p).duvar2, p.kosede.yon] : [])].join(); if (p.kosede && !sonKadraj.endsWith(p.kosede.yon) || !p.kosede && /s[ao][gl]$/.test(sonKadraj)) yeniTip = true; if (yeniTip || a !== sonKadraj) { kadraj(yeniTip); sonKadraj = a; }
   gorun();
+}
+// Fotoğrafa yerleştirmek için mobilyanın önden, saydam zeminli ve ölçekli görünüşü (odasız, kapaklar kapalı)
+function onGorsel() {
+  const kk = kur(p), g = mobilyaKur(p, kk), s = new THREE.Scene(), l = new THREE.DirectionalLight('#fff4e4', 2.6);
+  s.environment = sc.environment; s.environmentIntensity = 0.4; s.add(g, l, l.target); desenKur(p, kk, g, false);
+  g.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(g), en = b.max.x - b.min.x, boy = b.max.y - b.min.y;
+  // üstten ve soldan gölgeli ışık: açık raflar ve girintiler önden de seçilsin
+  const yari = Math.max(en, boy) * 0.75; l.target.position.set(0, boy / 2, 0); l.position.set(-yari, boy / 2 + yari * 1.6, yari * 1.4);
+  l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.bias = -0.0004; l.shadow.normalBias = 0.01; l.shadow.radius = 4;
+  Object.assign(l.shadow.camera, { left: -yari * 1.5, right: yari * 1.5, top: yari * 1.5, bottom: -yari * 1.5, near: 0.1, far: yari * 6 }); l.shadow.camera.updateProjectionMatrix();
+  const n = Math.min(1000, 2048 / Math.max(en, boy)), c = new THREE.OrthographicCamera(b.min.x, b.max.x, b.max.y, b.min.y, 0.1, 40); c.position.z = 20;
+  const tv = document.createElement('canvas'); tv.width = Math.round(en * n); tv.height = Math.round(boy * n);
+  r.setPixelRatio(1); r.setSize(tv.width, tv.height, false); r.render(s, c); tv.getContext('2d').drawImage(tuval, 0, 0);
+  l.shadow.map?.dispose(); desenSil(g); temizle(g); boyut(); ciz();
+  return { tuval: tv, enMm: en * 1000, boyMm: boy * 1000 };
 }
 function giysiYaz() { if (giysi) giysiSil(giysi); giysi = null; if (giysili && mod === 'urun' && p.tip === 'dolap' && p.kolon) sc.add(giysi = giysiKur(p, k)); } // yalnız görünüştür; fiyata ve kesime girmez
 // Ölçü çizgileri, etiketler ve seçili sütunun tutamakları
 const duzenMi = () => !!p.kolon && !serbestMi() && !yuzde && asama === 2;
 function olcuYaz() {
-  const g = p.g / 2000, y = p.y / 1000, d = p.d / 2000, f = 0.11, V = (...a) => new THREE.Vector3(...a), sabit = serbestMi(), c = 0.025, n = [], l = [], t = [];
-  const cizgi = (k, ad, v, a, b, ek, ic) => { n.push(a, b); for (const q of [a, b]) n.push(q.clone().add(ek), q.clone().sub(ek)); l.push({ k, ad, v, yer: a.clone().add(b).multiplyScalar(0.5), sabit, ic }); };
-  cizgi('g', 'Genişlik', p.g, V(-g, 0, d + f), V(g, 0, d + f), V(0, 0, c)); cizgi('y', 'Yükseklik', p.y, V(-g - f, 0, d), V(-g - f, y, d), V(c, 0, 0)); cizgi('d', 'Derinlik', p.d, V(g + f, 0, d), V(g + f, 0, -d), V(c, 0, 0));
+  const g = p.g / 2000, y = p.y / 1000, d = p.d / 2000, f = 0.11, V = (...a) => new THREE.Vector3(...a), sabit = yuzde, c = 0.025, n = [], l = [], t = [], rk = [], oz = odaOku();
+  const renkAl = k => new THREE.Color(mod === 'cizim' ? '#ffffff' : (k === 'g' && !p.kosede) || k === 'd' || k === 'd2' ? zeminCizgisi(oz) : k === 'y' || k === 'g' || k === 'g2' ? duvarCizgisi(oz) : KIRMIZI);
+  const cizgi = (k, ad, v, a, b, ek, ic) => { const rc = renkAl(k); for (let j = 0; j < 6; j++) rk.push(rc.r, rc.g, rc.b); n.push(a, b); for (const q of [a, b]) n.push(q.clone().add(ek), q.clone().sub(ek)); l.push({ k, ad, v, yer: a.clone().add(b).multiplyScalar(0.5), sabit, ic }); };
+  if (p.kosede) koseOlcu(cizgi, V, c); else {
+  cizgi('g', 'Genişlik', p.g, V(-g, 0, d + f), V(g, 0, d + f), V(0, 0, c)); cizgi('y', 'Yükseklik', p.y, V(-g - f, 0, d), V(-g - f, y, d), V(c, 0, 0)); cizgi('d', 'Derinlik', p.d, V(g + f, 0, d), V(g + f, 0, -d), V(c, 0, 0)); }
   secim3.visible = false;
   if (duzenMi()) {
-    duzen.toparla(); const { c: C, i } = duzen.sec, Y = yerler(p), D = Math.max(...Y.map(q => q.d)), on = q => (q.d - D / 2) / 1000 + 0.012, q = Y[C], r = q.bol[i], z = on(q), x0 = (q.x - q.w / 2) / 1000, x1 = (q.x + q.w / 2) / 1000, u = q.ay / 2000;
-    if (p.kolon.length > 1) cizgi('w', `${C + 1}. sütunun iç genişliği`, q.w, V(x0, u, z), V(x1, u, z), V(0, c, 0), true);
-    if (q.bol.length > 1) { const x = x0 + (x1 - x0) * 0.34; cizgi('h', 'Seçili bölümün iç yüksekliği', r.h, V(x, r.y / 1000, z), V(x, (r.y + r.h) / 1000, z), V(c, 0, 0), true); }
-    secim3.visible = true; secim3.position.set(q.x / 1000, (r.y + r.h / 2) / 1000, (q.d - D) / 2000 + 0.004); secim3.scale.set(q.w / 1000, r.h / 1000, q.d / 1000);
-    if (!duzen.kapakli()) { q.bol.slice(1).forEach((_, j) => t.push({ tur: 'raf', c: C, i: j, yer: V(x0 + (x1 - x0) * 0.72, (q.bol[j + 1].y - 9) / 1000, z) })); Y.slice(1).forEach((b, j) => { if (j !== C && j !== C - 1) return; const a = Y[j], h = Math.min(a.h, b.h); t.push({ tur: 'dikme', c: j, yer: V((a.x + a.w / 2 + 9) / 1000, (a.ay + (h - a.ay) * 0.5) / 1000, Math.max(on(a), on(b))) }); }); }
+    duzen.toparla(); const { c: C, i } = duzen.sec, P = kolGor(), no = kolNo(), Y = yerler(P), D = Math.max(...Y.map(q => q.d)), yn = no === 2 ? (a => V(a.x, a.y, a.z).applyAxisAngle(V(0, 1, 0), konum(p).b)) : a => a, W = (x, y, z) => { if (no !== 2) return V(x, y, z); const [a, b] = plana(p, 2, x * 1000, z * 1000); return V(a / 1000, y, b / 1000); }, on = q => (q.d - D / 2) / 1000 + 0.012, q = Y[C], r = q.bol[i], z = on(q), x0 = (q.x - q.w / 2) / 1000, x1 = (q.x + q.w / 2) / 1000, u = q.ay / 2000;
+    if (P.kolon.length > 1) cizgi('w', `${C + 1}. sütunun iç genişliği`, q.w, W(x0, u, z), W(x1, u, z), V(0, c, 0), true);
+    if (q.bol.length > 1) { const x = x0 + (x1 - x0) * 0.34; cizgi('h', 'Seçili bölümün iç yüksekliği', r.h, W(x, r.y / 1000, z), W(x, (r.y + r.h) / 1000, z), yn(V(c, 0, 0)), true); }
+    secim3.visible = true; secim3.position.copy(W(q.x / 1000, (r.y + r.h / 2) / 1000, (q.d - D) / 2000 + 0.004)); secim3.rotation.y = no === 2 ? konum(p).b : 0; secim3.scale.set(q.w / 1000, r.h / 1000, q.d / 1000);
+    if (!duzen.kapakli()) { q.bol.slice(1).forEach((_, j) => t.push({ tur: 'raf', c: C, i: j, yer: W(x0 + (x1 - x0) * 0.72, (q.bol[j + 1].y - 9) / 1000, z) })); Y.slice(1).forEach((b, j) => { if (j !== C && j !== C - 1) return; const a = Y[j], h = Math.min(a.h, b.h); t.push({ tur: 'dikme', c: j, yon: yn(V(1, 0, 0)), yer: W((a.x + a.w / 2 + 9) / 1000, (a.ay + (h - a.ay) * 0.5) / 1000, Math.max(on(a), on(b))) }); }); }
   }
-  olcuCiz.geometry.dispose(); olcuCiz.geometry = new THREE.BufferGeometry().setFromPoints(n); olcu.guncelle(l, t);
+  olcuCiz.geometry.dispose(); olcuCiz.geometry = new THREE.BufferGeometry().setFromPoints(n); olcuCiz.geometry.setAttribute('color', new THREE.Float32BufferAttribute(rk, 3)); olcu.guncelle(l, t);
 }
-function olcuGir(a, v) { if (a === 'w' || a === 'h') return duzen.olc(a, v); uygula(q => { q[a] = v; }); } // etikete yazılan değer
+function olcuGir(a, v) { if (serbestMi()) return neden([serbest.olc(a, v)]); if (a === 'w' || a === 'h') return duzen.olc(a, v); uygula(q => { if (a === 'g2' || a === 'd2') q.kosede[a[0]] = v; else q[a] = v; }); }
+// Köşe dolapta iki kolun eni duvar üstünde, derinliği açık uçlarında yazılır
+function koseOlcu(cizgi, V, c) {
+  const K = p.kosede, n = konum(p), s = n.s, m = v => v / 1000, y = m(p.y), x = -s * m(p.g) / 2, z = m(p.d) / 2, X = m(n.xc), u = m(n.z + K.g / 2), f = 0.11;
+  cizgi('g', '1. kolun eni', p.g, V(x, y + 0.07, -z), V(-x, y + 0.07, -z), V(0, 0.025, 0)); cizgi('g2', '2. kolun eni', K.g, V(X, y + 0.07, m(n.z - K.g / 2)), V(X, y + 0.07, u), V(0, 0.025, 0)); cizgi('y', 'Yükseklik', p.y, V(x - s * f, 0, z), V(x - s * f, y, z), V(c, 0, 0));
+  cizgi('d', '1. kolun derinliği', p.d, V(x - s * f, 0, z), V(x - s * f, 0, -z), V(c, 0, 0)); cizgi('d2', '2. kolun derinliği', K.d, V(X - s * m(K.d), 0, u + f), V(X, 0, u + f), V(0, 0, c));
+} // etikete yazılan değer
 function gorun() { // iç düzen adımında kapaklar gizlenir, içerisi görünür
   const gizli = duzenMi() && !duzen.kapakli() && mod === 'urun'; for (const g of Object.values(grup.userData.hareketli)) if (g.userData.tip !== 'cekmece') g.visible = !gizli; $('#t-ac').disabled = gizli && !k.hucreler.some(h => h.tur === 2); olcuYaz(); ciz();
 }
