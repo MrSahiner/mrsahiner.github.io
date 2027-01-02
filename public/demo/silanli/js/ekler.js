@@ -4,6 +4,8 @@
 // Yüzey koordinatı: arkalıkta (x, y), yatay yüzeyde (x, -z); CNC ve çizim de bunu kullanır.
 import { kenarKisa, kenarYazi } from './tabla-kenar.js';
 import { KABLO, LED, ISIK } from './ayar.js';
+import { TABLA_NOT } from './teker.js';
+import { kesonUyari, kesonYazi, kesonOlur } from './keson.js';
 import { icinde } from './serbest-model.js';
 import { dolular, kapladigi } from './desen.js';
 import { kolP, kollu, KOL2 } from './kose.js';
@@ -146,7 +148,7 @@ export const delikYazi = d => { const k = delikKonum(d); return `${d.ad}: Ø${d.
 // Müşteriye ve atölyeye söylenecekler
 export function ekUyari(p, k) {
   if (p.kosede) return [...new Set(kollu(p, k).flatMap(q => ekUyari(...q)))];
-  const l = (k.delikler || []).flatMap(d => d.neden.map(t => `Kablo deliği (${d.ad}): ${t}`));
+  const l = [...kesonUyari(p, k), ...(k.delikler || []).flatMap(d => d.neden.map(t => `Kablo deliği (${d.ad}): ${t}`))];
   if (!ledVar(p)) return l; const ledli = sahipler(p).filter(q => q[1].led);
   if (!k.led.length) return [...l, 'LED takılacak açık ya da kapaklı bölme yok.'];
   if (ledli.some(([key]) => { const b = bolge(p, k, key); return b && raflar(k, b).some(s => s.ad === 'Cam raf'); })) l.push('Cam rafın altına LED profili takılmaz; ışık üstteki ahşap yüzeyden gelir.');
@@ -154,17 +156,20 @@ export function ekUyari(p, k) {
   l.push('Elektrik bağlantısını yetkili elektrikçi yapar.'); // varsayım: atölye şebeke bağlantısı yapmaz
   return l;
 }
+// Seçilmiş tabla kalınlığı; seçilmemişse boş. Çizilen masada kalınlık ayrıca yazıldığı için burada geçmez
+const tablaKalin = p => p.tip === 'masa' || p.tip === 'calisma' ? p.tabla : 0;
+const tablaYazi = p => p.tip === 'smasa' ? p.kalinlik === 36 ? '36 mm, iki kat 18 mm levha yapıştırılabilir; kesim listesinde tek parça yazar' : '' : tablaKalin(p) ? TABLA_NOT[p.tabla] || `${p.tabla} mm` : '';
 // Sipariş özetindeki kısa ifadeler
 export function ekKisa(p, k) {
   const n = k.delikler.filter(d => d.uretim).length, a = sahipler(p).filter(q => q[1].arkaliksiz).length;
   const kh = k.parcalar.find(s => s.kenar)?.kenar;
-  return [kh && kenarKisa(kh), a && (a === sahipler(p).length ? 'arkalıksız' : `${a} bölüm arkalıksız`), n && `${n} kablo deliği`, k.led.length && `raf altı LED (${ISIK[p.isik || 'sicak'].toLocaleLowerCase('tr')})`].filter(Boolean);
+  return [tablaKalin(p) && `${tablaKalin(p)} mm tabla`, p.keson && kesonOlur(p) && 'tekerlekli keson', p.ayak === 'tekerlek' && p.tip !== 'keson' && 'tekerlekli', kh && kenarKisa(kh), a && (a === sahipler(p).length ? 'arkalıksız' : `${a} bölüm arkalıksız`), n && `${n} kablo deliği`, k.led.length && `raf altı LED (${ISIK[p.isik || 'sicak'].toLocaleLowerCase('tr')})`].filter(Boolean);
 }
 // İş emri ve döküm satırları: [ad, değer]
 export function ekSatirlari(p, k) {
   const a = sahipler(p).filter(q => q[1].arkaliksiz);
   const t = ledToplam(k), ll = sahipler(p).filter(q => q[1].led);
   const kh = k.parcalar.find(s => s.kenar)?.kenar;
-  return [...(kh ? [['Tabla kenarı', kenarYazi(kh)]] : []), ...(k.led.length ? [['Raf altı LED', `${ll.map(q => q[2]).join(', ')}; ${ISIK[p.isik || 'sicak'].toLocaleLowerCase('tr')}; ${metre(t.metre)} m profil, ${t.trafo} trafo`]] : []), ...(a.length ? [['Arkalık', a.length === sahipler(p).length ? 'Yok' : `Yok: ${a.map(q => q[2]).join(', ')}`]] : []),
+  return [...(tablaYazi(p) ? [['Tabla levhası', tablaYazi(p)]] : []), ...(p.keson && kesonOlur(p) ? [['Tekerlekli keson', kesonYazi(p)]] : []), ...(kh ? [['Tabla kenarı', kenarYazi(kh)]] : []), ...(k.led.length ? [['Raf altı LED', `${ll.map(q => q[2]).join(', ')}; ${ISIK[p.isik || 'sicak'].toLocaleLowerCase('tr')}; ${metre(t.metre)} m profil, ${t.trafo} trafo`]] : []), ...(a.length ? [['Arkalık', a.length === sahipler(p).length ? 'Yok' : `Yok: ${a.map(q => q[2]).join(', ')}`]] : []),
     ...k.delikler.map((d, i) => [`Kablo deliği ${i + 1}`, delikYazi(d) + (d.uretim ? '' : ' (üretime geçmiyor)')])];
 }

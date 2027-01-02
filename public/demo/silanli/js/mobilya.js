@@ -3,11 +3,13 @@
 // Eksenler: x sağa, y yukarı, z öne. Orijin zeminin ortası.
 import { FIYAT, MALZEME, BICAK } from './ayar.js';
 import { kenarHesap } from './tabla-kenar.js';
-import { serbestMasa, serbestDolap, icNokta, icinde } from './serbest-model.js';
+import { serbestMasa, serbestDolap, icNokta, icinde, asili } from './serbest-model.js';
 import { kulpKoy, KULP } from './kulp.js';
 import { dolapKur } from './dolap.js';
 import { koseKur, kollu, koseOzet, KOL_AD } from './kose.js';
 import { ekKur, ekUyari, ekKisa, ledToplam } from './ekler.js';
+import { katla, tablaAciklik, devrilme, tekerMi } from './teker.js';
+import { kesonEkle } from './keson.js';
 import { dolular, desenFiyat, desenAdi, yeniDesen, yuzeySinir, merkezi, kopyaYerleri, kapladigi, DESEN_SINIR } from './desen.js';
 
 export const T = 18;
@@ -23,6 +25,7 @@ export const TIPLER = { // sıra tür seçimindeki sıradır: salon, yatak odas�
   vestiyer: { ad: 'Vestiyer', g: [600, 2400], y: [1700, 2600], d: [300, 650], sutun: [1, 4] },
   ayakkabilik: { ad: 'Ayakkabılık', g: [400, 2400], y: [450, 2400], d: [250, 450], sutun: [1, 4] },
   calisma:  { ad: 'Çalışma masası', g: [900, 2600], y: [600, 850], d: [450, 800], sutun: [2, 4] },
+  keson:    { ad: 'Keson', g: [300, 600], y: [400, 700], d: [350, 700], sutun: [1, 2] },
   masa:     { ad: 'Masa', g: [900, 2600], y: [450, 780], d: [600, 1100] },
 };
 
@@ -49,8 +52,12 @@ export const ORNEKLER = {
     [[473, [['ayakkabi', 914, 4]], [[0, 0]]], [473, [['ayakkabi', 914, 4]], [[0, 0]]]]),
   calisma: sutunlu('calisma', 1600, 750, 600, { malzeme: 'mese', kapakMalzeme: 'mese', kapak: 'duz', kulp: 'siyah', ayak: 'metal' },
     [[1066, [['bos', 564]], [], 1], [480, [['cekmece', 564, 3]]]]),
+  keson: sutunlu('keson', 400, 550, 500, { malzeme: 'mese', kapakMalzeme: 'mese', kapak: 'duz', kulp: 'siyah', ayak: 'tekerlek' }, [[364, [['cekmece', 439, 3]]]]),
   masa: { tip: 'masa', g: 1800, y: 750, d: 900, malzeme: 'mese', masaAyak: 'dort', kose: 60, yazi: '' },
 };
+
+// Yeni başlanan tasarım. Masanın 36 mm tablası iki kat levha olarak yazılır; tabla alanı olmayan eski masa da 36 mm'dir ama kesim listesinde tek parçadır
+export const yeniOrnek = tip => ({ ...structuredClone(ORNEKLER[tip]), ...(tip === 'masa' && { tabla: 36 }) });
 
 export const KAPAKLAR = { duz: 'Düz', cerceve: 'Çerçeveli', yivli: 'Yivli', dalga: 'Dalga', baklava: 'Baklava', ayna: 'Aynalı', camSeffaf: 'Cam, saydam', camBuzlu: 'Cam, buzlu' };
 export const CNC_KAPAK = Object.fromEntries(Object.entries(KAPAKLAR).slice(0, 5)); // çekmece önüne yalnız bunlar
@@ -248,8 +255,8 @@ const yuvarlak = (w, d, r) => {
 };
 
 function masa(p) {
-  const { g: W, y: H, d: D } = p, t = 36, s = [], h = H - t;
-  s.push({ ad: 'Tabla', sekil: yuvarlak(W, D, p.kose), eksen: 'y', kal: t, pah: 3, b: [W, t, D], p: [0, H - t / 2, 0], m: 'govde', damar: 'x', sekilli: p.kose >= 2 });
+  const { g: W, y: H, d: D } = p, t = p.tabla || 36, s = [], h = H - t;
+  s.push({ ad: 'Tabla', sekil: yuvarlak(W, D, p.kose), eksen: 'y', kal: t, pah: 3, b: [W, t, D], p: [0, H - t / 2, 0], m: 'govde', damar: 'x', sekilli: p.kose >= 2, ...(p.tabla === 36 && { kat: 2 }) });
   const kh = kenarHesap(p, s[0].sekil, t); if (kh) s[0].kenar = kh;
   const a = p.masaAyak;
   if (a === 'dort') {
@@ -313,7 +320,7 @@ export function kur(p) {
   const f = { masa, bank, altigen, yatak, smasa: serbestMasa, sdolap: serbestDolap }[p.tip] || (p.kolon ? dolapKur : kasa); // kasa: sütun ve sıra sayılı eski tasarımlar
   const k = f(p); // yuz: desen işlenebilen yüzler { yuzey, grup?, x, y, w, h, n: yüzün dış konumu, sekil? }
   k.yuz = [...Object.entries(k.gruplar).filter(q => q[1].pan && !q[1].ic).map(([grup, g]) => ({ yuzey: 'on', grup, ...g.pan, n: g.n, ...(camAyna(grupYuzu(p, g)) && { yasak: true }) })), ...(k.yuz || [])]; // yasak: cama ve aynaya CNC işlenmez
-  return ekKur(p, k);
+  return kesonEkle(p, ekKur(p, k)); // keson sonra eklenir: LED ve kablo deliği yalnız masanın parçalarına bakar
 }
 
 export const malz = (p, m) => MALZEME[m] ? m : m === 'kapak' ? p.kapakMalzeme || p.malzeme : m === 'arka' && MALZEME[p.malzeme].arkalik ? p.malzeme : m === 'arka' || m === 'ic' ? 'kayin' : p.malzeme; // arkalık gövdeyle aynı yüzeyli 8 mm levha
@@ -323,12 +330,12 @@ export const arkalikEn = p => MALZEME[malz(p, 'arka')].plaka.en - 20; // bundan 
 export function bantYeri(p, s) {
   if (s.masif || !MALZEME[malz(p, s.m)].bant || /Arkalık|yanı$|arkası$|tabanı$|arkalık|Baza|bazası|Kepenk/.test(s.ad)) return '';
   if (/^Köşe L/.test(s.ad)) return s.sekil ? 'İç köşe, iki kenar' : 'Ön kenar';
-  return /kapak$|önü$|dolgusu$|^Cam çerçeve/i.test(s.ad) || p.tip === 'calisma' && s.ad === 'Üst tabla' ? 'Dört kenar' // masa tablasının her kenarı görünür
+  return /kapak$|önü$|dolgusu$|^Cam çerçeve/i.test(s.ad) || p.tip === 'calisma' && s.ad === 'Üst tabla' && !s.keson ? 'Dört kenar' // masa tablasının her kenarı görünür
     : s.ad === 'Tabla' ? 'Bütün çevre' : /Kayıt|kiriş/.test(s.ad) ? '' : 'Ön kenar';
 }
 
 // Köşe dolapta parçanın adı kolunu da söyler; düz dolapta ad değişmez
-export const kolAdi = s => s.kol ? `${s.ad} (${KOL_AD[s.kol]})` : s.ad;
+export const kolAdi = s => s.kol ? `${s.ad} (${KOL_AD[s.kol]})` : s.keson ? `${s.ad} (keson)` : s.ad;
 // Aynı ölçülü parçaları birleştirilmiş kesim listesi. boy: damar yönü.
 export function kesimListesi(p) {
   const L = new Map();
@@ -341,8 +348,10 @@ export function kesimListesi(p) {
       const q = x.sekil.map(([a, b]) => x.eksen === 'z' ? [b, a] : [a, -b]), m0 = Math.min(...q.map(c => c[0])), m1 = Math.min(...q.map(c => c[1]));
       o.yol = q.map(([a, b]) => [Math.round(a - m0), Math.round(b - m1)]);
     }
-    const k = Object.values(o).join('|');
-    L.has(k) ? L.get(k).adet++ : L.set(k, { ...o, adet: 1 });
+    for (const q of (katla(x) || [[o.ad, 0]]).map(([ad, kat]) => kat ? { ...o, ad, kal: o.kal / 2, bant: kat === 1 ? o.bant : '' } : o)) { // iki kat tablanın bandı yapıştırmadan sonra bir kez çekilir
+      const k = Object.values(q).join('|');
+      L.has(k) ? L.get(k).adet++ : L.set(k, { ...q, adet: 1 });
+    }
   }
   return [...L.values()].sort((a, b) => a.malzeme.localeCompare(b.malzeme, 'tr') || b.kal - a.kal || b.boy - a.boy);
 }
@@ -401,12 +410,14 @@ export function yerlestir(liste) {
 }
 export const yerlesim = p => yerlestir(kesimListesi(p));
 
+const tablaMi = (p, s) => !s.keson && (s.ad === 'Tabla' || p.tip === 'calisma' && s.ad === 'Üst tabla');
+const tekerTutar = l => Math.round(FIYAT.ayak.tekerlek / 4 * l.filter(tekerMi).length); // panelde dört tekerleğin fiyatı yazar, fazlası oranlanır
 export function fiyat(p) {
   const k = kur(p), kalem = { Malzeme: 0, 'Kapak ve çekmece': 0, 'Ayak ve kulp': 0, 'Proje ve hazırlık': FIYAT.taban };
   for (const s of k.parcalar) {
     if (s.sus || s.m === 'metal') continue;
     const [a, b] = [...s.b].sort((x, y) => y - x), kal = Math.min(...s.b);
-    kalem.Malzeme += a * b / 1e6 * (s.arkalik || s.m === 'arka' || s.m === 'ic' ? FIYAT.arkalikM2 : MALZEME[malz(p, s.m)].m2 * (kal > 30 ? 1.7 : 1));
+    kalem.Malzeme += a * b / 1e6 * (s.arkalik || s.m === 'arka' || s.m === 'ic' ? FIYAT.arkalikM2 : MALZEME[malz(p, s.m)].m2 * (tablaMi(p, s) ? kal > 30 ? FIYAT.tabla.ciftKat : kal === 30 && p.tip !== 'smasa' ? FIYAT.tabla.otuzKat : 1 : kal > 30 ? 1.7 : 1)); // çizilen masada 30 mm eskiden beri tek levha fiyatınadır
   }
   for (const g of Object.values(k.gruplar)) {
     kalem['Kapak ve çekmece'] += g.tip === 'cekmece' ? FIYAT.cekmece + FIYAT.cekmeceYuzey[g.islem] : FIYAT.kapak[g.yuzey || p.kapak];
@@ -417,7 +428,8 @@ export function fiyat(p) {
   if (fark) kalem['Donanım kalitesi'] = fark;
   for (const [a, b] of Object.entries(k.aksesuar || {})) kalem[a] = b;
   if (k.ek) for (const [a, b] of Object.entries(k.ek)) kalem[a] = (kalem[a] || 0) + b;
-  else kalem['Ayak ve kulp'] += p.tip === 'masa' ? FIYAT.masaAyak[p.masaAyak] : (FIYAT.ayak[p.ayak] || 0) * (k.kollar?.length || 1); // varsayım: her kol ve köşe birimi için bir ayak takımı
+  else kalem['Ayak ve kulp'] += p.tip === 'masa' ? FIYAT.masaAyak[p.masaAyak] : p.ayak === 'tekerlek' ? tekerTutar(k.parcalar.filter(s => !s.keson)) : (FIYAT.ayak[p.ayak] || 0) * (k.kollar?.length || 1); // varsayım: her kol ve köşe birimi için bir ayak takımı
+  if (k.parcalar.some(s => s.keson)) kalem['Ayak ve kulp'] += tekerTutar(k.parcalar.filter(s => s.keson));
   const kh = k.parcalar.find(s => s.kenar)?.kenar; if (kh?.w) kalem['Kenar işleme'] = kh.boy / 1000 * FIYAT.kenarIslem[kh.bicim];
   for (const [pk, kk] of kollu(p, k)) for (const it of dolular(pk)) { if (desenTasma(pk, it, kk) > 0.97) continue; const a = it.tur === 'yazi' ? 'CNC yazı' : 'CNC desen'; kalem[a] = (kalem[a] || 0) + desenFiyat(it); } // parçaya düşmeyen desen işlenmez, ücreti de alınmaz
   const delik = k.delikler.filter(d => d.uretim).length; if (delik) kalem['Kablo deliği'] = delik * FIYAT.kablo;
@@ -462,7 +474,19 @@ export function malzemeUyari(p, k = kur(p)) {
   if (p.kosede) return [...new Set(kollu(p, k).flatMap(q => malzemeUyari(...q)))];
   const ince = m => !MALZEME[malz(p, m)].oyma, on = gr => k.parcalar.some(s => s.grup === gr && /kapak$|önü$|^Cam çerçeve/i.test(s.ad) && ince(s.m)), d = dolular(p).filter(it => desenTasma(p, it, k) <= 0.97);
   const oyuk = Object.entries(k.gruplar).some(([gr, g]) => grupYuzu(p, g) !== 'duz' && !camAyna(grupYuzu(p, g)) && on(gr)) || d.some(it => it.yuzey === 'on' ? k.yuz.some(y => y.grup && !y.yasak && on(y.grup)) : ince('govde'));
-  return [...(oyuk ? ['Suntalam ve MDF lamın yüzeyi ince kaplamadır, oyulan yerde levhanın içi görünür; oymalı yüzeyde ahşap ya da lake daha iyi sonuç verir.'] : []), ...camUyari(p, k), ...arkaUyari(p), ...ekUyari(p, k)];
+  return [...(oyuk ? ['Suntalam ve MDF lamın yüzeyi ince kaplamadır, oyulan yerde levhanın içi görünür; oymalı yüzeyde ahşap ya da lake daha iyi sonuç verir.'] : []), ...camUyari(p, k), ...arkaUyari(p), ...tekerUyari(p, k), ...tablaUyari(p), ...ekUyari(p, k)];
+}
+// Tekerlekli mobilyada devrilme; serbest dolapta yalnız yere basan gövde tabandır, duvara asılan modül sayılmaz
+function tekerUyari(p, k) {
+  if (p.ayak !== 'tekerlek' || !k.parcalar.some(s => tekerMi(s) && !s.keson)) return [];
+  if (!p.moduller) return [devrilme(p)].filter(Boolean);
+  const yer = p.moduller.filter(m => m.y <= 0), ust = p.moduller.filter(m => !asili(p, m)), x = a => Math.min(...a.map(m => m.x)), t = { g: Math.max(...yer.map(m => m.x + m.g)) - x(yer), d: Math.max(...yer.map(m => m.d)), y: Math.max(...ust.map(m => m.y + Math.max(m.h, m.h2))) };
+  return [devrilme(t), p.moduller.some(m => asili(p, m)) && 'Duvara asılan modüllere tekerlek takılmaz; tekerlek yalnız yere basan modüllerin altındadır.'].filter(Boolean);
+}
+// Kirişsiz masada (metal, çapraz ayak) tablanın ayaklar arasında taşıyabileceği açıklık kalınlığa bağlıdır. Kalınlığı seçilmemiş eski masada uyarı yoktur
+function tablaUyari(p) {
+  if (p.tip !== 'masa' || !p.tabla || p.masaAyak === 'dort') return []; const a = p.g - (p.masaAyak === 'metal' ? 440 : 480), u = tablaAciklik(p.tabla);
+  return a > u ? [`Ayakların arası ${cm(a)} cm; ${cm(p.tabla)} cm kalınlığında tabla ${cm(u)} cm’den geniş açıklıkta ağır yükte sarkabilir. ${p.tabla < 36 ? 'Daha kalın tabla ya da' : 'Daha kısa masa ya da'} dört ayak seçin.`] : [];
 }
 // Arkalıksız bölüm: yüksek ya da geniş mobilya sallanır. Varsayım: 120 cm üstü yükseklik ya da 80 cm üstü genişlik
 const arkaUyari = p => (p.kolon || p.moduller)?.some(q => q.arkaliksiz) && (p.y > 1200 || p.g > 800) ? ['Arkalıksız gövde sallanabilir; bu ölçüde mobilya duvara sabitlenmeli.'] : [];
@@ -493,4 +517,4 @@ export function yaziDesen(p, yazi) { // kısa yoldan yazılan yazı
 export const tl = k => new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 }).format(k / 100);
 export const cm = mm => (mm / 10).toLocaleString('tr-TR', { maximumFractionDigits: 1 });
 export const olcu = p => p.kosede ? `${koseOzet(p)}, ${cm(p.y)} cm yüksek, ${p.kosede.d === p.d ? cm(p.d) : `${cm(p.d)} ve ${cm(p.kosede.d)}`} cm derin` : `${cm(p.g)} × ${cm(p.y)} × ${cm(p.d)} cm`;
-export function sureHafta(p) { return 3 + (kollu(p).reduce((t, q) => t + dolular(q[0]).length, 0) > 3 ? 1 : 0) + (p.tip === 'masa' ? 0 : Math.ceil(Object.keys(kur(p).gruplar).length / 5)); }
+export function sureHafta(p) { return 3 + (kollu(p).reduce((t, q) => t + dolular(q[0]).length, 0) > 3 ? 1 : 0) + (p.tip === 'masa' && !p.keson ? 0 : Math.ceil(Object.keys(kur(p).gruplar).length / 5)); }

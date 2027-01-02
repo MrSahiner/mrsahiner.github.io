@@ -2,7 +2,8 @@
 // Ölçüler mm. Koordinatlar parçanın sol alt köşesinden başlar, yüze karşıdan bakılır, y yukarıdır.
 import { kenarYazi, bicak } from './tabla-kenar.js';
 import { MALZEME } from './ayar.js';
-import { kur, malz, KAPAKLAR, cekmeceYuzeyi, bantYeri, camAyna, grupYuzu } from './mobilya.js';
+import { kur, malz, KAPAKLAR, cekmeceYuzeyi, bantYeri, camAyna, grupYuzu, kolAdi } from './mobilya.js';
+import { katla } from './teker.js';
 import { icinde } from './serbest-model.js';
 import { desenYolu, kopyaYerleri, merkezi, dolular, desenAdi, yaziFont } from './desen.js';
 
@@ -88,10 +89,12 @@ export function cncParcalar(p) {
       if (cerceve) { const icinde = (x, y) => x > x0 && x < x1 && y > y0 && y < y1; delikler.splice(0, Infinity, ...delikler.filter(q => icinde(q.x, q.y))); yollar.splice(0, Infinity, ...yollar.filter(q => icinde(q.yol.reduce((t, v) => t + v[0], 0) / q.yol.length, q.yol.reduce((t, v) => t + v[1], 0) / q.yol.length))); } }
     for (const d of k.delikler) if (d.uretim && d.parca === s) delikler.push({ x: d.x, y: d.y, cap: d.cap, derin: 0, ad: 'Kablo geçiş deliği', arka: false });
     const yer = q => [y2(q[0] - x0), y2(q[1] - y0)];
-    const o = { ad: s.ad, en: y2(x1 - x0), boy: y2(y1 - y0), kal, malzeme: MALZEME[malz(p, s.m)].ad, bant: bantYeri(p, s), dis: dis.map(yer), yollar: yollar.map(q => ({ ...q, yol: q.yol.map(yer) })), yazilar, delikler: delikler.map(q => { const [x, y] = yer([q.x, q.y]); return { ...q, x, y }; }), islem: '', uyari: [...new Set(uyari)] };
+    const o = { ad: s.keson ? kolAdi(s) : s.ad, en: y2(x1 - x0), boy: y2(y1 - y0), kal, malzeme: MALZEME[malz(p, s.m)].ad, bant: bantYeri(p, s), dis: dis.map(yer), yollar: yollar.map(q => ({ ...q, yol: q.yol.map(yer) })), yazilar, delikler: delikler.map(q => { const [x, y] = yer([q.x, q.y]); return { ...q, x, y }; }), islem: '', uyari: [...new Set(uyari)] };
     if (g) { const st = s.ad === 'Çekmece önü' ? g.islem || cekmeceYuzeyi(p) : g.yuzey || p.kapak; if (st && st !== 'duz') o.islem = `Yüzey: ${KAPAKLAR[st].toLocaleLowerCase('tr')}`; }
     if (s.kenar?.w) { o.kenar = `Kenar işlemi: ${kenarYazi(s.kenar)}, ${Math.round(s.kenar.boy)} mm çevre, ${bicak(s.kenar)}; atölye bıçağına göre doğrulanır`; o.islem = [o.islem, `Kenar: ${kenarYazi(s.kenar)}`].filter(Boolean).join(', '); } // dış hat değişmez
-    const a = JSON.stringify(o); L.has(a) ? L.get(a).adet++ : L.set(a, { id: 'p' + (L.size + 1), ...o, adet: 1 });
+    for (const [ad, kat] of katla(s) || [[o.ad, 0]]) { const q = !kat ? o : { ...o, ad, kal: kal / 2, ...(kat === 2 && { bant: '', yollar: [], yazilar: [], uyari: [] }) }; ekle(q); } // alt kata yalnız boydan boya delik açılır; kenar profili yapıştırmadan sonra işlenir
+  }
+  function ekle(o) { const a = JSON.stringify(o); L.has(a) ? L.get(a).adet++ : L.set(a, { id: 'p' + (L.size + 1), ...o, adet: 1 });
   }
   return [...L.values()].sort((a, b) => (b.yollar.length + b.yazilar.length > 0) - (a.yollar.length + a.yazilar.length > 0));
 }

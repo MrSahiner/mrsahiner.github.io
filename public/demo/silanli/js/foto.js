@@ -1,7 +1,8 @@
 // "Odanızda görün": telefonda kamerayla (ar.js) ya da oda fotoğrafında, gerçek boyutlu 3B model.
 // Fotoğraf yalnız bellekte durur: gönderilmez, saklanmaz, tasarıma ve siparişe girmez.
 import * as THREE from 'three';
-import { odaModel, ciziciKur, isikKur, temasGolge, golgeYuzeyi } from './model3.js';
+import { odaModel, renkYenile, ciziciKur, isikKur, temasGolge, golgeYuzeyi } from './model3.js';
+import { renkUygula, renkAyni, renkSerit, renkIsaretle, renkGoster, boyaOku } from './renk.js';
 import { kodla } from './dogrula.js';
 import { izdus, zemine, yaklasik, ufuk, coz, boyPayi, odakPiksel, exifOdak, duvarUzak } from './poz.js';
 
@@ -22,9 +23,10 @@ const HTML = `<div class="foto-ust"><h2>Odanızda görün</h2><button type="butt
   ${[0, 1, 2, 3].map(uc).join('')}<canvas class="foto-buyutec" width="240" height="240" aria-hidden="true" hidden></canvas></div><p class="foto-rozet" role="status"></p></div>
 <p class="foto-bilgi" role="status"></p>
 <div class="foto-adim" data-adim="yer" hidden>
-  <div class="foto-dugme"><button type="button" class="btn bos" data-don="-1" aria-label="Sola döndür">↺</button><button type="button" class="btn bos" data-don="1" aria-label="Sağa döndür">↻</button><button type="button" class="btn bos" data-yasla>Duvara yasla</button><button type="button" class="btn bos" data-panel="egim" aria-expanded="false">Eğim</button><button type="button" class="btn bos" data-panel="isik" aria-expanded="false">Işık</button></div>
+  <div class="foto-dugme"><button type="button" class="btn bos" data-don="-1" aria-label="Sola döndür">↺</button><button type="button" class="btn bos" data-don="1" aria-label="Sağa döndür">↻</button><button type="button" class="btn bos" data-yasla>Duvara yasla</button><button type="button" class="btn bos" data-panel="egim" aria-expanded="false">Eğim</button><button type="button" class="btn bos" data-panel="isik" aria-expanded="false">Işık</button><button type="button" class="btn bos" data-panel="renk" aria-expanded="false">Renk</button></div>
   <div class="foto-panel" data-icerik="egim" hidden>${surgu('ufuk', 'Ufuk (göz hizası)', 5, 95, 42)}${surgu('yatik', 'Yana yatma', -12, 12, 0, 0.5)}${surgu('yuk', 'Çekim yüksekliği', 60, 220, 150, 5)}<p class="kucuk">Kesik çizgi göz hizanızdır: raf, kapı üstü gibi yatay çizgiler uzaklaştıkça ona yaklaşır.</p></div>
   <div class="foto-panel" data-icerik="isik" hidden>${surgu('yon', 'Işığın yönü', -90, 90, -35)}${surgu('parlak', 'Parlaklık', 40, 150, 100)}</div>
+  <div class="foto-panel foto-renk" data-icerik="renk" hidden></div>
   <div class="foto-dugme"><button type="button" class="btn" data-ayarla>Gerçek boyuta ayarla</button><button type="button" class="btn bos" data-kaydet>Görüntüyü kaydet</button></div></div>
 <div class="foto-adim" data-adim="isaret" hidden>
   <div class="foto-dugme" role="group" aria-label="Ne işaretlenecek">${Object.entries(ISARET).map(([k, q]) => `<button type="button" class="btn bos" data-isaret="${k}" aria-pressed="false">${q[0]}</button>`).join('')}</div><p class="foto-ne"></p>
@@ -45,10 +47,11 @@ function isikOku(resim) {
   return { parlak: sinir(0.42 + ort * 0.9, 0.5, 1.25), yon: (sag > sol ? 1 : -1) * sinir(Math.round(Math.abs(sag - sol) / (sag + sol + 1e-6) * 220), 28, 60), renk: new THREE.Color().setRGB(...r.map(v => 0.45 + 0.55 * v / m), THREE.SRGBColorSpace) };
 }
 
-// tasarimAl(): { p, acik, isik } — o anki görünüş
-export function fotoAc(kok, tasarimAl) {
+// tasarimAl(): { p, acik, isik } — o anki görünüş. renkBitti(secim): pencere kapanınca, denenen renk farklıysa
+export function fotoAc(kok, tasarimAl, renkBitti) {
   const dl = document.createElement('dialog'); dl.className = 'foto-pencere'; dl.setAttribute('aria-label', 'Odanızda görün'); dl.innerHTML = HTML;
-  const $ = s => dl.querySelector(s), $$ = s => [...dl.querySelectorAll(s)], tasarim = tasarimAl(), alan = $('.foto-alan'), sahne = $('.foto-sahne'), resim = $('.foto-resim'), mobi = $('.foto-mobilya'), uclar = $$('.foto-uc'), lup = $('.foto-buyutec'), bilgi = t => $('.foto-bilgi').textContent = t || '';
+  const $ = s => dl.querySelector(s), $$ = s => [...dl.querySelectorAll(s)], alan = $('.foto-alan'), sahne = $('.foto-sahne'), resim = $('.foto-resim'), mobi = $('.foto-mobilya'), uclar = $$('.foto-uc'), lup = $('.foto-buyutec'), bilgi = t => $('.foto-bilgi').textContent = t || '';
+  let tasarim = tasarimAl(), uzNo = 0; const ilkRenk = tasarim.p;
   let W = 0, H = 0, adim = 'sec', isaretTur = 'kapi', acikMi = true, f0 = 0, odakVar = false, yukNo = 0, uzIs = null, uzAdres = '', destek = null, arada = false;
   let ucl = [], kam, duvar = null, cozum = null, yer = [0, -3], aci = 0, isikD = {}, egim = { ufuk: 42, yatik: 0, yuk: 1.5 };
   let r, sc, cam, model, isik, temas, zemin, perde, istek = 0; const kes = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
@@ -191,26 +194,38 @@ export function fotoAc(kok, tasarimAl) {
   arDugme.onclick = async () => {
     if (destek.tur === 'ios') {
       if (uzAdres) return destek.m.hizliBakis(dl, uzAdres); if (uzIs) return; arDugme.disabled = true; arYaz('Model hazırlanıyor, birkaç saniye sürebilir…');
-      uzIs = new Promise(c => setTimeout(c, 60)).then(() => import('./usdz.js')).then(m => m.usdzUret(tasarim)).then(b => { if (!acikMi) return; uzAdres = URL.createObjectURL(b); arYaz('Model hazır. Açılınca telefonu zemine doğru gezdirin.'); arDugme.textContent = 'Kamerada göster'; }, () => { uzIs = null; if (acikMi) arYaz('Model hazırlanamadı. Fotoğraf yolunu deneyin.'); }).finally(() => arDugme.disabled = false);
+      const no = uzNo; uzIs = new Promise(c => setTimeout(c, 60)).then(() => import('./usdz.js')).then(m => m.usdzUret(tasarim)).then(b => { if (!acikMi || no !== uzNo) return; uzAdres = URL.createObjectURL(b); arYaz('Model hazır. Açılınca telefonu zemine doğru gezdirin.'); arDugme.textContent = 'Kamerada göster'; }, () => { if (no !== uzNo) return; uzIs = null; if (acikMi) arYaz('Model hazırlanamadı. Fotoğraf yolunu deneyin.'); }).finally(() => arDugme.disabled = false);
       return;
     }
     // Açık pencere en üst katmandadır ve kameranın önünü kapatır: oturum boyunca kapatılır, sonra geri açılır
-    arada = true; dl.close(); let sonuc = { yazi: destek.yazi }; try { await destek.m.arAc(document.body, tasarim); } catch (e) { sonuc = destek.m.arHatasi(e); } arada = false; if (!acikMi) return; if (dl.isConnected) { dl.showModal(); arGoster(sonuc); arDugme.focus({ preventScroll: true }); }
+    arada = true; dl.close(); let sonuc = { yazi: destek.yazi }; try { await destek.m.arAc(document.body, tasarim, boya); } catch (e) { sonuc = destek.m.arHatasi(e); } arada = false; if (!acikMi) return; if (dl.isConnected) { dl.showModal(); arGoster(sonuc); arDugme.focus({ preventScroll: true }); }
   };
 
+  // --- Renk: model yeniden kurulur, yeri değişmez. Tasarımın kendisi değişmez ---
+  function boya(c) {
+    const p = renkUygula(tasarim.p, c); if (renkAyni(p, tasarim.p)) return; tasarim = { ...tasarim, p };
+    if (model) model = renkYenile(model, tasarim);
+    uzNo++; uzIs = null; if (uzAdres) { URL.revokeObjectURL(uzAdres); uzAdres = ''; } // hazır iPhone modeli eski renktedir
+    if (destek?.tur === 'ios') { arDugme.textContent = 'Kamerayı aç'; arDugme.disabled = false; arYaz(destek.yazi); }
+    const ch = $('[data-ar-chrome]'); if (!ch.hidden) kodla(p).then(k => ch.href = destek.m.chromeAdresi(location.href.split('#')[0] + '#t=' + k));
+    renkIsaretle(dl, p); ciz();
+  }
+  const renkPanel = $('[data-icerik=renk]'); renkPanel.innerHTML = renkSerit(tasarim.p); renkIsaretle(dl, tasarim.p);
+  renkPanel.onclick = e => { const b = e.target.closest('[data-boya]'); if (b) boya(boyaOku(b)); };
   $$('[data-sec]').forEach(b => b.onclick = () => $(`[data-girdi="${b.dataset.sec}"]`).click()); $('[data-baska]').onclick = () => { bilgi(''); git('sec'); };
   $$('[data-girdi]').forEach(i => i.onchange = () => { yukle(i.files[0]); i.value = ''; });
   $$('[data-don]').forEach(b => b.onclick = () => dondur(b.dataset.don * 15 * RAD)); $('[data-yasla]').onclick = yasla; $('[data-dibi]').onclick = dibiUygula; $('[data-uygula]').onclick = uygula; $('[data-kaydet]').onclick = kaydet;
   $$('[data-vazgec]').forEach(b => b.onclick = () => { bilgi(''); git('yer'); }); $('[data-ayarla]').onclick = () => { bilgi(''); git0(); };
   function git0() { if (ucl.length !== 4) ilkUc(); isaretSec(isaretTur); git('isaret'); uclar[0].focus({ preventScroll: true }); lup.hidden = true; }
   $$('[data-isaret]').forEach(b => b.onclick = () => isaretSec(b.dataset.isaret)); $('#foto-yer').onchange = () => { isaretAlan(); ilkUc(); arayuz(); };
-  $$('[data-panel]').forEach(b => b.onclick = () => { panelAc(b.getAttribute('aria-expanded') === 'true' ? '' : b.dataset.panel); boyutla(); });
+  $$('[data-panel]').forEach(b => b.onclick = () => { panelAc(b.getAttribute('aria-expanded') === 'true' ? '' : b.dataset.panel); boyutla(); renkGoster(dl); });
   $$('[data-surgu]').forEach(s => s.oninput = () => { const a = s.dataset.surgu, v = +s.value; if (a === 'yon') isikD.yon = v; else if (a === 'parlak') isikD.parlak = v / 100; else { const px = tabanPx(); egim[a] = a === 'yuk' ? v / 100 : v; yaklasikKur(); if (!pikseleKoy(px)) ilkYer(); arayuz(); } ciz(); }); // mobilya fotoğraftaki yerinde kalır
   function birak() { // bellek ve ekran kartı kaynakları bırakılır
     if (!acikMi) return; acikMi = false; boyut.disconnect(); cancelAnimationFrame(istek); if (uzAdres) URL.revokeObjectURL(uzAdres);
     if (r) { temas.userData.birak(); zemin.userData.birak(); perde.userData.birak(); isik.birak(); model.userData.birak(); r.dispose(); r.forceContextLoss(); r = null; } resim.width = mobi.width = lup.width = 0; dl.remove();
+    if (!renkAyni(ilkRenk, tasarim.p)) renkBitti?.({ govde: tasarim.p.malzeme, kapak: tasarim.p.kapakMalzeme });
   }
   $('[data-kapat]').onclick = () => { dl.close(); birak(); }; // kapandı olayı gecikebilir, beklenmez
   const boyut = new ResizeObserver(boyutla); dl.addEventListener('close', () => { if (!arada && !dl.open) birak(); }); arayuz(); kok.append(dl); dl.showModal(); boyut.observe(alan);
-  dl.foto = { ciz: ciz3, durum: () => ({ adim, kam, duvar, yer: [...yer], aci, ucl, olcu: model && { ...model.userData }, rms: cozum?.rms, W, H }), bellek: () => r?.info.memory, model: () => model, koy: (x, z, a = 0) => { yer = [x, z]; aci = a; ciz3(); } }; // denemeler için
+  dl.foto = { ciz: ciz3, durum: () => ({ adim, kam, duvar, yer: [...yer], aci, ucl, olcu: model && { ...model.userData }, rms: cozum?.rms, W, H }), bellek: () => r?.info.memory, model: () => model, renk: () => tasarim.p, koy: (x, z, a = 0) => { yer = [x, z]; aci = a; ciz3(); } }; // denemeler için
 }

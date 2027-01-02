@@ -63,7 +63,8 @@ export const FIYAT = {
   cekmece: 125000,      // ray dahil
   kulp: { gizli: 0, siyah: 14000, pirinc: 19000, ince: 16000, yay: 17000, halka: 24000, kabuk: 21000, deri: 15000, ahsap: 12000, oyuk: 9000, boydan: 32000 },
   cekmeceYuzey: { duz: 0, cerceve: 15000, yivli: 26000, dalga: 32000, baklava: 35000 }, // çekmece önündeki işleme farkı
-  ayak: { baza: 0, metal: 160000, ahsap: 120000 },
+  ayak: { baza: 0, metal: 160000, ahsap: 120000, tekerlek: 64000 }, // tekerlek: dört tekerlek, ikisi frenli; örnek
+  tabla: { otuzKat: 1.5, ciftKat: 1.7 }, // kalın tablanın 18 mm levha fiyatına göre çarpanı: 30 mm ayrı levha (örnek), iki kat 18 mm ve daha kalını
   masaAyak: { dort: 180000, metal: 320000, capraz: 260000 },
   yazi: 60000,          // CNC yazı, adet
   desen: { motif: 45000, cizim: 75000, metre: 3500, dolgu: 35000 }, // hazırlık + kesici yolunun metresi + renkli dolgu

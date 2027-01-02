@@ -1,5 +1,6 @@
 // Atölye paneli: siparişler, yapılan işler, teklif istekleri ve fiyatlar
-import { siparisler, siparisGecerli, onayGecerli, durumYaz, siparisSil, siparisGuncelle, kesinGonder, kalemTasarim, ekIsler, isEkle, isGuncelle, isSil, teklifler, teklifYaz, teklifSil } from './depo.js';
+import { siparisler, siparisGecerli, onayGecerli, durumYaz, siparisSil, siparisGuncelle, kesinGonder, kalemTasarim, ekIsler, isEkle, isGuncelle, isSil, teklifler, teklifYaz, teklifSil, yorumOnay, yorumSil } from './depo.js';
+import { numuneTemiz, yorumTemiz, yildiz, TESLIM } from './guven.js';
 import * as KAYIT from './liste.js';
 import { onResim } from './resim.js';
 import { temizKayit, temizTasarim } from './dogrula.js';
@@ -101,6 +102,13 @@ function kesinDurum(x) {
   if (q.cevap === 'degisiklik') return `<p class="not kotu">Müşteri değişiklik istedi (${tarih(q.cevapTarih)}): ${k(q.mesaj || 'Mesaj yazılmamış.')}</p>`;
   return `${yeniden}<p class="not">Cevap bekleniyor. ${k(tl(q.tutar))}, gönderim tarihi ${tarih(q.tarih)}.</p>`;
 }
+const yorumBekliyor = x => !!x.yorum?.izin && x.yorum.onay === undefined && x.durum === 4;
+function yorumHtml(x) {
+  const y = x.yorum; if (!y) return '';
+  const hal = !y.izin ? 'Yayın izni yok, sitede gösterilemez.' : y.onay === true ? (x.durum === 4 ? 'Ana sayfada yayında.' : 'Onaylı; sipariş “Teslim edildi” olmadığı için sitede görünmüyor.') : y.onay === false ? 'Gizli.' : 'Onay bekliyor.';
+  return `<section class="yon-yorum"><h3>Müşteri yorumu</h3><p class="yorum-puan" role="img" aria-label="5 üzerinden ${y.puan} puan">${yildiz(y.puan)}</p><p class="yorum-metni">${k(y.metin)}</p><p class="kucuk">${k(y.ad)}, ${tarih(y.tarih)}</p>${y.foto ? `<img src="${k(y.foto)}" alt="${k(y.ad)} tarafından eklenen fotoğraf">` : ''}<p class="not">${hal}</p>
+    <div class="yon-dugmeler">${y.izin && y.onay !== true ? '<button type="button" class="btn" id="yon-yorum-onay">Yorumu onayla</button>' : ''}${y.onay === true ? '<button type="button" class="btn bos" id="yon-yorum-gizle">Yorumu gizle</button>' : ''}<button type="button" class="btn bos yon-tehlike" id="yon-yorum-sil">Yorumu sil</button></div></section>`;
+}
 const bugunToplam = x => x.kalemler.reduce((t, q) => t + fiyat(q.tasarim).toplam * (Number(q.adet) || 1), 0);
 
 function siparisBolumu(el) {
@@ -122,7 +130,7 @@ function siparisBolumu(el) {
       <span><b>${k(x.no)}</b> ${k(x.musteri.ad)}</span><span>${k(tl(x.toplam))}</span>
       <span class="soluk">${k(x.kalemler.map(q => `${q.adet > 1 ? q.adet + ' adet ' : ''}${tipAdi(q.tasarim)}, ${olcu(q.tasarim)}`).join('; '))}</span>
       <span class="soluk">${k(DURUMLAR[x.durum])}, ${tarih(x.tarih)}</span>
-      ${x.tasarimDegisti && !x.kesin || x.kesin && x.kesin.cevap !== 'onay' ? `<b class="yon-bekle${x.kesin?.cevap ? ' yon-degisik' : ''}">${cevapYazi(x)}</b>` : ''}</button></li>`).join('')
+      ${x.tasarimDegisti && !x.kesin || x.kesin && x.kesin.cevap !== 'onay' ? `<b class="yon-bekle${x.kesin?.cevap ? ' yon-degisik' : ''}">${cevapYazi(x)}</b>` : ''}${yorumBekliyor(x) ? '<b class="yon-bekle">Yorum onay bekliyor</b>' : ''}</button></li>`).join('')
       || `<li class="soluk yon-bos">${hepsi.length ? 'Aramanıza veya seçtiğiniz duruma uyan sipariş yok.' : 'Henüz sipariş yok.'}</li>`;
     el.querySelector('#yon-adet').textContent = aranan || durum !== '' ? `${hepsi.length} siparişten ${s.length} tanesi gösteriliyor.` : '';
   }
@@ -155,6 +163,8 @@ function siparisBolumu(el) {
         <div class="yon-dugmeler"><button type="button" class="btn bos yon-tehlike" id="yon-onaysiz-al">Onaysız üretime al</button>
           <button type="button" class="btn bos" id="yon-onaysiz-vazgec">Vazgeç</button></div>
       </div>
+      ${yorumHtml(x)}
+      <p class="kucuk" role="status" id="yon-yorum-bilgi"></p>
       <h3>Ölçü sonrası kesin fiyat</h3>
       ${kesinDurum(x)}
       <form class="yon-kesin" novalidate>
@@ -174,6 +184,12 @@ function siparisBolumu(el) {
       <section class="yon-kalem yon-butun" aria-label="Bütün sipariş"></section>
       <button type="button" class="btn bos yon-sil">Siparişi sil</button>
       <p class="hata" role="alert" id="yon-sil-bilgi"></p>`;
+
+    const yorumIs = (tamam, mesaj, hata) => tamam ? yeniden('#yon-yorum-bilgi', mesaj) : void (ayr.querySelector('#yon-yorum-bilgi').textContent = hata);
+    const yOnay = ayr.querySelector('#yon-yorum-onay'), yGizle = ayr.querySelector('#yon-yorum-gizle'), yKaldir = ayr.querySelector('#yon-yorum-sil');
+    if (yOnay) yOnay.onclick = () => yorumIs(yorumOnay(x.no, true), 'Yorum onaylandı.', 'Yorum onaylanamadı.');
+    if (yGizle) yGizle.onclick = () => yorumIs(yorumOnay(x.no, false), 'Yorum gizlendi.', 'Yorum gizlenemedi.');
+    if (yKaldir) ikiAsamali(yKaldir, () => yorumIs(yorumSil(x.no), 'Yorum silindi.', 'Yorum silinemedi.'));
 
     x.kalemler.forEach((q, i) => {
       const bolum = ayr.querySelector(`[data-kalem="${i}"]`);
@@ -221,7 +237,7 @@ function siparisBolumu(el) {
     const kisisel = ayr.querySelector('.yon-kisisel');
     if (kisisel) ikiAsamali(kisisel, () => {
       const S = 'Silindi';
-      const tamam = siparisGuncelle(x.no, y => ({ musteri: { ad: S, telefon: S, ilce: S, not: S }, randevu: undefined, ...(y.kesin && { kesin: { ...y.kesin, not: '', mesaj: '' } }) }));
+      const tamam = siparisGuncelle(x.no, y => ({ musteri: { ad: S, telefon: S, ilce: S, not: S }, randevu: undefined, yorum: undefined, ...(y.kesin && { kesin: { ...y.kesin, not: '', mesaj: '' } }) }));
       if (!tamam) { ayr.querySelector('#yon-musteri-bilgi').textContent = 'Kişisel bilgiler silinemedi.'; return; }
       yeniden('#yon-musteri-bilgi', 'Kişisel bilgiler silindi.');
     });
@@ -564,11 +580,11 @@ function teklifBolumu(el, sayacYaz) {
     kutu.innerHTML = l.length ? `<ul>${l.map((t, i) => `<li>
       <div><h3>${k(t.ad)}</h3>
         <p class="kucuk">${t.okundu ? '<span class="soluk">Okundu</span>' : '<b class="yon-yeni">Okunmadı</b>'}, ${tarih(t.tarih)}</p></div>
-      ${tanim([['Telefon', t.telefon], [t.tasarim ? 'Soru' : 'Not', t.not]])}
+      ${t.numune ? `<p><b>Renk numunesi</b></p>${tanim([['Telefon', t.telefon], ['İlçe', t.numune.ilce], ['Renkler', t.numune.renkler.map(m => MALZEME[m].ad).join(', ')], ['Teslim', TESLIM[t.numune.teslim]], ['Durum', t.numune.verildi ? 'Verildi' : 'Verilmedi']])}` : tanim([['Telefon', t.telefon], [t.tasarim ? 'Soru' : 'Not', t.not]])}
       ${t.tasarim ? `<div class="uzman-ozet"><div class="uzman-resim">${onResim(t.tasarim)}</div><p><b>Uzman incelemesi: ${k(tipAdi(t.tasarim))}</b><br>${olcu(t.tasarim)}<br>${t.tutar === undefined ? '' : `Gönderildiğinde <strong>${tl(t.tutar)}</strong><br>`}${t.tutar === fiyat(t.tasarim).toplam ? '' : `Güncel fiyat <strong>${tl(fiyat(t.tasarim).toplam)}</strong>`}</p></div>${t.tasarim.duvar ? `<p class="kucuk">${duvarKisa(t.tasarim)}</p>` : ''}
       <div class="yon-dugmeler"><button type="button" class="btn" data-ac="${i}">Tasarımı aç</button></div>` : ''}
       ${/^data:image\//.test(t.foto) ? `<img src="${k(t.foto)}" alt="${k(t.ad)} tarafından gönderilen fotoğraf">` : ''}
-      <div class="yon-dugmeler">${t.okundu ? '' : `<button type="button" class="btn bos" data-oku="${k(t.id)}">Okundu olarak işaretle</button>`}
+      <div class="yon-dugmeler">${t.numune && !t.numune.verildi ? `<button type="button" class="btn" data-verildi="${k(t.id)}">Numune verildi</button>` : ''}${t.okundu ? '' : `<button type="button" class="btn bos" data-oku="${k(t.id)}">Okundu olarak işaretle</button>`}
         <button type="button" class="btn bos yon-tehlike" data-sil="${k(t.id)}">İsteği sil</button></div></li>`).join('')}</ul>`
       : '<p class="soluk">Henüz teklif isteği yok.</p>';
     kutu.querySelectorAll('[data-ac]').forEach(b => b.onclick = () => dispatchEvent(new CustomEvent('sln-tasarim-ac', { detail: l[+b.dataset.ac].tasarim })));
@@ -576,6 +592,12 @@ function teklifBolumu(el, sayacYaz) {
       const tamam = teklifYaz(b.dataset.oku, { okundu: true });
       ciz(); baslik.focus();
       bilgi.textContent = tamam ? 'İstek okundu olarak işaretlendi.' : 'İşaret kaydedilemedi.';
+    });
+    kutu.querySelectorAll('[data-verildi]').forEach(b => b.onclick = () => {
+      const t = teklifler().find(q => q.id === b.dataset.verildi);
+      const tamam = !!t?.numune && teklifYaz(t.id, { okundu: true, numune: { ...t.numune, verildi: true } });
+      ciz(); baslik.focus();
+      bilgi.textContent = tamam ? 'Numune verildi olarak işaretlendi.' : 'İşaret kaydedilemedi.';
     });
     kutu.querySelectorAll('[data-sil]').forEach(b => ikiAsamali(b, () => {
       const tamam = teklifSil(b.dataset.sil);
@@ -593,8 +615,8 @@ const nesne = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const resim = v => typeof v === 'string' && /^data:image\//.test(v);
 // Bilinen anahtarlar ve her birinin beklenen biçimi
 const YEDEK = {
-  'sln-siparis': v => dizi(v) && v.every(x => siparisGecerli(x) && onayGecerli(x.onay) && [undefined, true, false].includes(x.tasarimDegisti)),
-  'sln-teklif': v => dizi(v) && v.every(t => (!t.foto || resim(t.foto)) && (t.tasarim === undefined || !!temizTasarim(t.tasarim)) && (t.tutar === undefined || Number.isFinite(t.tutar))),
+  'sln-siparis': v => dizi(v) && v.every(x => siparisGecerli(x) && onayGecerli(x.onay) && (x.yorum === undefined || !!yorumTemiz(x.yorum)) && [undefined, true, false].includes(x.tasarimDegisti)),
+  'sln-teklif': v => dizi(v) && v.every(t => (!t.foto || resim(t.foto)) && (t.tasarim === undefined || !!temizTasarim(t.tasarim)) && (t.tutar === undefined || Number.isFinite(t.tutar)) && (t.numune === undefined || !!numuneTemiz(t.numune))),
   'sln-isler': v => dizi(v) && v.every(i => resim(i.cizim) && resim(i.foto)),
   'sln-sepet': dizi, 'sln-tarife': nesne, 'sln-taslak': nesne, 'sln-serbest': nesne, 'sln-tur': nesne,
   'sln-no': v => Number.isFinite(v),
@@ -681,7 +703,8 @@ const SABIT_AD = {
   kablo: [4, 'Kablo geçiş deliği ve kapağı, adet'],
   ledMetre: [4, 'LED profil, metre'], ledTrafo: [4, 'LED trafosu, adet'],
   sekilliKesim: [7, 'Şekilli kesim, parça başına'], 'kenarIslem.ust-pah': [7, 'Tabla kenarı, üstten pah, metre'], 'kenarIslem.ust-yuvarlak': [7, 'Tabla kenarı, üstten yuvarlatma, metre'], 'kenarIslem.alt-pah': [7, 'Tabla kenarı, alttan pah, metre'], modul: [7, 'Modül birleştirme, modül başına'], duvar: [7, 'Duvara asma, modül başına'],
-  'ayak.baza': [3, 'Baza'], 'ayak.metal': [3, 'Metal mobilya ayağı'], 'ayak.ahsap': [3, 'Ahşap mobilya ayağı'],
+  'ayak.baza': [3, 'Baza'], 'ayak.metal': [3, 'Metal mobilya ayağı'], 'ayak.ahsap': [3, 'Ahşap mobilya ayağı'], 'ayak.tekerlek': [3, 'Dört tekerlek, ikisi frenli (fazlası oranla eklenir)'],
+  'tabla.otuzKat': [0, '30 mm tabla çarpanı (18 mm levhaya göre)'], 'tabla.ciftKat': [0, '36 mm, iki kat tabla çarpanı (18 mm levhaya göre)'],
   'masaAyak.dort': [3, 'Masa, dört ahşap ayak'], 'masaAyak.metal': [3, 'Masa, metal ayak'], 'masaAyak.capraz': [3, 'Masa, çapraz ayak'],
   'serbestAyak.kare': [5, 'Kare ayak, adet'], 'serbestAyak.yuvarlak': [5, 'Yuvarlak ayak, adet'], 'serbestAyak.konik': [5, 'Konik ayak, adet'],
   'serbestAyak.tambur': [5, 'Tambur ayak, adet'], 'serbestAyak.firkete': [5, 'Firkete ayak, adet'], 'serbestAyak.profil': [5, 'Profilli ayak, adet'],
@@ -701,7 +724,7 @@ function fiyatAdi(yol) {
   if (a === 'acilim') return [4, ACILIM[b] || b];
   return [{ ayak: 3, masaAyak: 3, serbestAyak: 5, desen: 6 }[a] ?? 7, `Diğer ayar (${yol})`];
 }
-const carpanMi = yol => yol.endsWith('.govdeKat');
+const carpanMi = yol => /\.(govdeKat|otuzKat|ciftKat)$/.test(yol);
 const girisYazi = (yol, v) => String(carpanMi(yol) ? v : v / 100).replace('.', ',');
 // "1250", "1250,50" ve "1.250,50" yazımlarını kabul eder; hatada metin döner
 function sayiCoz(ham) {

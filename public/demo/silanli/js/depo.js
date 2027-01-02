@@ -1,6 +1,8 @@
 // Demo verisi tarayıcıda (localStorage) tutulur. Gerçek sürümde bu dosyanın yerini sunucu API'si alır.
 import { ORNEKLER, fiyat } from './mobilya.js';
 import { temizTasarim } from './dogrula.js';
+import { sigarTemiz } from './sigar.js';
+import { numuneTemiz, yorumTemiz } from './guven.js';
 const oku = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch { return v; } };
 const dizi = k => { const v = oku(k, []); return Array.isArray(v) ? v.filter(q => q && typeof q === 'object') : []; }; // bozuk kayıt sayfayı kırmasın
 const yaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
@@ -28,13 +30,14 @@ const yeni = s => { if (s.kalemler) return s; const { tasarim, ...d } = s, k = [
 // onay: { tarih, kalemler: [{ tasarim, adet }] } müşterinin onayladığı çizimlerin kopyası; tasarimDegisti: onaydan sonra tasarım değişti
 export const onayGecerli = o => o === undefined || !!o && typeof o.tarih === 'string' && Array.isArray(o.kalemler) && o.kalemler.every(q => !!temizTasarim(q?.tasarim));
 const onayOku = ({ onay, ...x }) => onay && onayGecerli(onay) ? { ...x, onay: { tarih: onay.tarih, kalemler: onay.kalemler.map(q => ({ tasarim: temizTasarim(q.tasarim), adet: q.adet })) } } : x;
+const yorumOku = ({ yorum, ...x }) => { const y = yorumTemiz(yorum); return y ? { ...x, yorum: y } : x; };
 // Okunamayan kayıt paneli ve takibi kırmasın; yedek yüklerken de aynı kural geçerlidir
 export const siparisGecerli = x => !!x && typeof x.no === 'string' && /^SL-\d+$/.test(x.no) && !!x.musteri && typeof x.musteri === 'object' && Number.isInteger(x.durum) && x.durum >= 0 && x.durum <= 4
   && (x.kalemler === undefined ? !!temizTasarim(x.tasarim) : Array.isArray(x.kalemler) && x.kalemler.some(q => temizTasarim(q?.tasarim)));
 export function siparisler() {
   let s = oku('sln-siparis', null); if (!Array.isArray(s)) { s = ORNEK_SIPARIS().map(yeni); yaz('sln-siparis', s); return s; }
   s = s.filter(siparisGecerli); if (s.some(x => !x.kalemler)) { s = s.map(yeni); yaz('sln-siparis', s); }
-  return s.map(onayOku).map(x => ({ ...x, kalemler: x.kalemler.map(q => ({ ...q, tasarim: temizTasarim(q?.tasarim) })).filter(q => q.tasarim) }));
+  return s.map(onayOku).map(yorumOku).map(x => ({ ...x, kalemler: x.kalemler.map(q => ({ ...q, tasarim: temizTasarim(q?.tasarim) })).filter(q => q.tasarim) }));
 }
 // liste: [{ tasarim, adet }]. Silinen siparişin numarası yeniden kullanılmaz.
 export function siparisEkle(musteri, liste, ek = {}) {
@@ -43,6 +46,15 @@ export function siparisEkle(musteri, liste, ek = {}) {
   return yaz('sln-no', sira) && yaz('sln-siparis', [y, ...s]) ? y : null; // önce numara: yarım kalırsa sipariş iki kez yazılmaz
 }
 export const siparisGuncelle = (no, o) => yaz('sln-siparis', siparisler().map(x => x.no === no ? { ...x, ...(typeof o === 'function' ? o(x) : o) } : x));
+// Yorum yalnız teslim edilmiş siparişe, bir kez yazılır. { yorum } ya da { hata } döner ('yer': alan dolu)
+export function yorumYaz(no, ham) {
+  const s = siparisler().find(x => x.no === no), yorum = yorumTemiz({ ...ham, onay: undefined });
+  if (!s || s.durum !== 4 || !yorum) return { hata: 'Bu sipariş için şu an yorum gönderilemiyor.' };
+  if (s.yorum) return { hata: 'Bu sipariş için yorum zaten gönderilmiş.' };
+  return (!yorum.foto || fotoYeri(yorum)) && siparisGuncelle(no, { yorum }) ? { yorum } : { hata: 'yer' };
+}
+export const yorumOnay = (no, onay) => siparisGuncelle(no, x => x.yorum?.izin ? { yorum: { ...x.yorum, onay } } : {});
+export const yorumSil = no => siparisGuncelle(no, { yorum: undefined });
 export const durumYaz = (no, durum) => siparisGuncelle(no, { durum });
 // Atölye kesin fiyatı gönderir; müşteri takip sayfasından onaylar veya değişiklik ister
 export const kesinGonder = (no, tutar, not = '') => siparisGuncelle(no, x => ({ durum: Math.max(1, x.durum), kesin: { tutar, not, tarih: new Date().toISOString(), cevap: null } }));
@@ -57,6 +69,10 @@ export const kalemTasarim = (no, i, tasarim) => { const t = temizTasarim(tasarim
 export function siparisBul(no, son4) { const n = String(no).replace(/\D/g, ''), t = String(son4).replace(/\D/g, ''); return n && t.length === 4 ? siparisler().find(x => x.no.slice(3) === n && String(x.musteri.telefon).replace(/\D/g, '').endsWith(t)) || null : null; }
 export function siparisSil(no) { yaz('sln-no', Math.max(oku('sln-no', 0), ...siparisler().map(x => +x.no.slice(3)))); return yaz('sln-siparis', siparisler().filter(x => x.no !== no)); }
 
+// “Evime girer mi?” ölçüleri (mm); yalnız bu cihazda durur, tasarıma ve paylaşıma girmez
+export const sigarOku = () => sigarTemiz(oku('sln-sigar', {}));
+export const sigarYaz = o => yaz('sln-sigar', sigarTemiz(o));
+
 // Sepet: [{ id, tasarim, adet }]
 export const sepet = () => dizi('sln-sepet').map(q => ({ ...q, tasarim: temizTasarim(q.tasarim) })).filter(q => q.tasarim);
 export const sepetYaz = l => yaz('sln-sepet', l);
@@ -64,7 +80,8 @@ export const sepeteEkle = p => yaz('sln-sepet', [...sepet(), { id: 's' + Date.no
 
 // Teklif istekleri: { id, tarih, ad, telefon, not, foto? (data URL), okundu, tasarim?, tutar? }
 // tasarim ve tutar (kuruş, gönderildiği günkü fiyat) "Uzman incelesin" isteğinde bulunur; not o zaman sorudur
-const teklifOku = ({ tasarim, tutar, ...t }) => { const d = tasarim && temizTasarim(tasarim); return d ? { ...t, tasarim: d, ...(Number.isFinite(tutar) && { tutar }) } : t; };
+// numune: renk numunesi isteği (biçimi guven.js'te)
+const teklifOku = ({ tasarim, tutar, numune, ...t }) => { const d = tasarim && temizTasarim(tasarim), n = numuneTemiz(numune); return { ...t, ...(n && { numune: n }), ...(d && { tasarim: d, ...(Number.isFinite(tutar) && { tutar }) }) }; };
 const YIL = 365 * 864e5; // aydınlatma metnindeki süre: bir yılı dolan istek silinir
 export function teklifler() { const l = dizi('sln-teklif'), y = l.filter(t => !(Date.now() - new Date(t.tarih) > YIL)); if (y.length !== l.length) yaz('sln-teklif', y); return y.map(teklifOku); }
 export const teklifEkle = t => (!t.foto || fotoYeri(t)) && yaz('sln-teklif', [{ id: 't' + Date.now(), tarih: new Date().toISOString(), okundu: false, ...t }, ...teklifler()]);

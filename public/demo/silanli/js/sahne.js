@@ -171,9 +171,10 @@ export function mobilyaKur(p, k) {
   if (k.kollar) { const kok = new THREE.Group(); kok.userData.kollar = k.kollar.map(q => yerine(mobilyaKur(q.p, q.k), q.yer)); kok.add(...kok.userData.kollar); kok.userData.hareketli = Object.assign({}, ...kok.userData.kollar.map(g => g.userData.hareketli)); return kok; }
   const kok = new THREE.Group(), kova = {};
   sayac = 0;
-  for (const s of k.parcalar) (kova[`${s.grup || ''}|${parcaMalzeme(p, s.m)}`] ??= []).push(parcaGeo(s));
+  for (const s of k.parcalar) (kova[`${s.grup || ''}|${parcaMalzeme(p, s.m)}`] ??= []).push([s, parcaGeo(s)]);
   const hareketli = {};
-  for (const [ad, gs] of Object.entries(kova)) {
+  for (const [ad, l] of Object.entries(kova)) {
+    const gs = l.map(q => q[1]); let bas = 0; const aralik = l.map(([s, g]) => { const n = g.attributes.position.count, q = [s, bas, n]; bas += n; return q; }); // birleşen ağda her parçanın yeri; iç görünüm parçaları buradan ayırır
     const [gr, m] = ad.split('|'), geo = mergeGeometries(gs); gs.forEach(g => g.dispose());
     let ust = kok;
     if (gr) {
@@ -181,7 +182,7 @@ export function mobilyaKur(p, k) {
       if (!ust) { ust = hareketli[gr] = new THREE.Group(); const b = k.gruplar[gr]; if (b.x !== undefined) ust.position.set(mm(b.x), mm(b.y || 0), mm(b.z)); ust.userData = b; kok.add(ust); }
       if (k.gruplar[gr].x !== undefined) geo.translate(-ust.position.x, -ust.position.y, -ust.position.z);
     }
-    const me = new THREE.Mesh(geo, malzeme(m)); me.castShadow = me.receiveShadow = !me.material.transparent; ust.add(me);
+    const me = new THREE.Mesh(geo, malzeme(m)); me.castShadow = me.receiveShadow = !me.material.transparent; me.userData.aralik = aralik; ust.add(me);
   }
   for (const d of k.delikler || []) if (d.uretim) for (const q of delikAglari(d)) kok.add(q);
   kok.userData.hareketli = hareketli;
@@ -192,7 +193,7 @@ function delikAglari(d) {
   const kn = d.parca.kenar, altPah = kn?.bicim === 'alt-pah' && d.parca.sekil.some((a, i, l) => { const b = l[(i + 1) % l.length], x = b[0] - a[0], y = b[1] - a[1], t = Math.max(0, Math.min(1, ((d.x - a[0]) * x + (d.y - a[1]) * y) / (x * x + y * y || 1))); return Math.hypot(d.x - a[0] - x * t, d.y - a[1] - y * t) < kn.w + d.cap * 0.6; }); // alttaki halka pahlı yüzeyde boşta kalmasın
   const r = mm(d.cap / 2), X = mm(d.x), yat = d.yuz === 'ust', kal = yat ? d.parca.sekil ? d.parca.kal : d.parca.b[1] : 8;
   return (altPah ? [0] : [0, 1]).map(i => {
-    const g = new THREE.Group(), yon = i ? -1 : 1;
+    const g = new THREE.Group(), yon = i ? -1 : 1; g.userData.delik = true;
     g.add(new THREE.Mesh(new THREE.CircleGeometry(r, 32), malzeme('oyuk')), new THREE.Mesh(new THREE.RingGeometry(r * 0.82, r * 1.14, 32), malzeme('metal')));
     g.children[1].position.z = 0.0004;
     if (yat) { g.rotation.x = -Math.PI / 2 * yon; g.position.set(X, mm(d.n - (i ? kal : 0)) + yon * 0.0008, mm(-d.y)); }
