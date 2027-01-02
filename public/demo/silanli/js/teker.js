@@ -29,5 +29,6 @@ export const TABLA = { 18: '18 mm', 30: '30 mm', 36: '36 mm' };
 export const TABLA_NOT = { 30: '30 mm ayrı levhadır', 36: '36 mm, iki kat 18 mm levha yapıştırılır' };
 // Tablanın ağır yükte sarkmadan geçebileceği açıklık. Varsayım: 18 mm’de 100 cm; kalınlığın 0,75. kuvvetiyle artar
 export const tablaAciklik = t => Math.round(1000 * (t / 18) ** 0.75 / 10) * 10;
+export const tablaSarkar = (a, t) => a > tablaAciklik(t) ? `Ayakların arası ${cm(a)} cm; ${cm(t)} cm kalınlığında tabla ${cm(tablaAciklik(t))} cm’den geniş açıklıkta ağır yükte sarkabilir.` : '';
 // 36 mm seçilmişse parça iki kat levhadır
 export const katla = s => s.kat === 2 ? [[`${s.ad}, üst kat`, 1], [`${s.ad}, alt kat`, 2]] : null;

@@ -3,6 +3,7 @@
 import { FIRMA } from './ayar.js';
 import { tipAdi, olcu } from './mobilya.js';
 import { ayir, SIRA } from './ayir.js';
+import { SABIT_PARCA } from './saglamlik.js';
 import { izdusum, donanim } from './cizim.js';
 import { profil, kayma } from './ayak.js';
 import { birlesmeSirasi } from './kose.js';
@@ -88,7 +89,8 @@ export function adimlar(p, N, kalem) {
     for (const { e, parca } of q.parcalar) { for (const a of parca) { const s = m.get(a.etiket); s ? s.adet++ : m.set(a.etiket, { etiket: a.etiket, no: a.no, r: a.r, adet: 1 }); } if (!parca.length && e.ana && e.s.m !== 'metal' && e.s.ad !== 'kulp') h.set(e.s.ad, (h.get(e.s.ad) || 0) + 1); }
     q.satirlar = [...m.values()].sort((a, b) => a.no - b.no || a.etiket.localeCompare(b.etiket)); q.hazir = [...h]; q.donanim = [];
   });
-  for (const d of don) { const adi = k.parcalar.find(s => s.m === 'metal' && (s.ad === d.ad || s.ad === 'Ayak' && d.ad === 'Metal ayak')), ist = adi ? A.parcalar.find(e => e.s.ad === adi.ad).sira : /Kablo/.test(d.ad) ? (k.delikler.find(q => q.uretim)?.yuz === 'ust' ? 4 : 5) : DONANIM.find(q => q[0].test(d.ad))?.[1] ?? 9; (l.find(q => q.i >= ist) || l.at(-1)).donanim.push(d); }
+  for (const d of don) { const adi = k.parcalar.find(s => s.m === 'metal' && (s.ad === d.ad || s.ad === 'Ayak' && d.ad === 'Metal ayak')), ist = adi ? A.parcalar.find(e => e.s.ad === adi.ad).sira : /Kablo/.test(d.ad) ? (k.delikler.find(q => q.uretim)?.yuz === 'ust' ? 4 : 5) : DONANIM.find(q => q[0].test(d.ad))?.[1] ?? 9; if (d.ad !== SABIT_PARCA.ad) (l.find(q => q.i >= ist) || l.at(-1)).donanim.push(d); }
+  const sabit = don.filter(d => d.ad === SABIT_PARCA.ad); if (sabit.length) l.push({ no: l.length + 1, ad: 'Duvara sabitleme', i: SIRA.length, parcalar: [], satirlar: [], hazir: [], donanim: sabit, yazi: 'Mobilya yerine konup terazisine getirildikten sonra, devrilmesin diye duvara sabitlenir. Bağlantının modelini ve yerini duvara göre marangoz seçer.' });
   return l;
 }
 const camMi = s => s.m === 'ayna' ? 'ayna' : /^cam/.test(s.m) ? 'cam' : '';
@@ -111,7 +113,7 @@ export function montajHtml(N, no, kalem) {
   ${/[A-Z]/.test(N.parcalar.filter(a => a.kalem === kalem).map(a => a.harf).join('')) ? '<p>Harf, ölçüsü aynı ama deliği ya da deseni farklı parçaları ayırır (7A, 7B).</p>' : ''}
   <figure class="mf-genel">${ayrikResim(p, k, l)}<figcaption>Parçaları ayrılmış görünüş</figcaption></figure>
   ${p.kosede ? `<h2>Köşede birleştirme sırası</h2><ol>${birlesmeSirasi(p).map(t => `<li>${kac(t)}</li>`).join('')}</ol>` : ''}
-  ${l.map((a, j) => `<section class="mf-adim"><h2>${a.no}. adım: ${a.ad}</h2><div class="mf-cizim">${adimResmi(p, k, l, j)}</div>
+  ${l.map((a, j) => `<section class="mf-adim"><h2>${a.no}. adım: ${a.ad}</h2>${a.parcalar.length ? `<div class="mf-cizim">${adimResmi(p, k, l, j)}</div>` : `<p>${kac(a.yazi)}</p>`}
     ${a.satirlar.length ? parcaTablosu(a.satirlar) : ''}
     ${a.hazir.length ? `<p><b>Hazır gelen:</b> ${a.hazir.map(([b, n]) => `${kac(b)}, ${n} adet`).join('; ')}</p>` : ''}
     ${a.donanim.length ? `<p><b>Donanım:</b> ${a.donanim.map(d => `${kac(d.ad)}${d.olcu ? ` ${kac(d.olcu)}` : ''}, ${d.adet} adet`).join('; ')}</p>` : ''}</section>`).join('')}

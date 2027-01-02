@@ -25,6 +25,7 @@ import { icGorKur } from './ic-gor.js';
 import { baslaAc } from './basla.js';
 import { fotoAc } from './foto.js';
 import { renkUygula, renkAyni, renkAdi, renkStil, sasirt, modulRengiVar, SASIRT_HTML } from './renk.js';
+import { SABIT_NOT } from './saglamlik.js';
 import { yeniDuzen, duzelt, ayakKoy, yerler, dolapUyari, duvaraSabit } from './dolap.js';
 import { duzenKur } from './duzen.js';
 import { kolP, kolYap, kolCanli, konum, plana } from './kose.js';
@@ -121,7 +122,18 @@ function surumYaz() {
 // --- İçinde ne var? Form yerine parça listesi gelir, oda gizlenir; kapanınca model baştan kurulur ---
 const icte = () => !!icg?.acik;
 function icAc() { yuzKapat(); if (mod !== 'urun') return; oynuyor++; acik = hedefAcik; kay = 0; icg.ac(); surumYaz(); ucGoster(); boyut(); model(); icg.basla(); if (innerWidth < 900) scrollTo(0, 0); }
-function icKapat(odak) { if (!icte()) return; icg.kapat(); surumYaz(); ucGoster(); model(); boyut(); icg.geriYukle(); ciz(); if (odak) $('#t-icg').focus({ preventScroll: true }); }
+// Dar ekranda açılır menüler: seçince, dışına dokununca ya da Esc ile kapanır. Geniş ekranda düğmeler hep açıkta durur (ek.css)
+function menuKapat(odak) { const m = $('.acilir.acik'); if (!m) return; const b = m.querySelector('.acilir-ac'); m.classList.remove('acik'); b.setAttribute('aria-expanded', false); if (odak) b.focus({ preventScroll: true }); }
+function menuKur() {
+  kok.addEventListener('click', e => {
+    const b = e.target.closest?.('.acilir-ac'), m = b?.parentElement, ac = m && !m.classList.contains('acik'), secim = e.target.closest?.('.acilir.acik .acilir-ic :is(button,a)');
+    if (b || secim) menuKapat(!!secim); // pencere kapanınca odak menü düğmesine dönsün diye odak önce oraya gider
+    if (ac) { m.classList.add('acik'); b.setAttribute('aria-expanded', true); }
+  }, true);
+  addEventListener('pointerdown', e => { if (!e.target.closest?.('.acilir.acik')) menuKapat(); }, true);
+  kok.addEventListener('keydown', e => { if (e.key === 'Escape' && $('.acilir.acik')) { e.stopPropagation(); menuKapat(true); } }, true);
+}
+function icKapat(odak) { if (!icte()) return; icg.kapat(); surumYaz(); ucGoster(); model(); boyut(); icg.geriYukle(); ciz(); if (odak) { const b = $('#t-icg'); (b.offsetWidth ? b : $('.tas-ust .acilir-ac')).focus({ preventScroll: true }); } }
 const gozYaz = () => kok.querySelectorAll('[data-goz-sec]').forEach(b => b.setAttribute('aria-pressed', b.dataset.gozSec === $('.tas').dataset.goz));
 
 function iskelet() {
@@ -130,10 +142,10 @@ function iskelet() {
   <div class="tas-sahne"><div class="ikili goz" role="group" aria-label="Alan"><button data-goz-sec="sekil">Şekli çiz</button><button data-goz-sec="uc">3B gör</button></div>
   <div class="tas-gor"><canvas tabindex="0" aria-label="Mobilyanın üç boyutlu görünümü. Döndürmek için sürükleyin; ok tuşlarıyla da döner."></canvas>
     <div class="olculer"></div>
-    <div class="tas-ust"><div class="ikili" role="group" aria-label="Görünüm"><button data-mod="urun" aria-pressed="true">Ürün</button><button data-mod="cizim" aria-pressed="false">Teknik çizim</button></div><button class="cip" id="t-ac" aria-pressed="false">Kapakları aç</button><button class="cip" id="t-oda" aria-haspopup="dialog">Oda rengi</button><button class="cip" id="t-icg" aria-pressed="false">İçini gör</button></div><button class="cip" id="t-giysi" aria-pressed="true">Örnek giysiler</button>
-    <button class="cip" id="t-insan" aria-pressed="false">İnsan boyu</button><button class="cip" id="t-isik" aria-pressed="true" hidden>Işığı kapat</button><p class="ipucu" id="t-ipucu"></p><div class="neden" id="t-neden" role="status"></div></div>
+    <div class="tas-ust"><div class="ikili" role="group" aria-label="Görünüm"><button data-mod="urun" aria-pressed="true">Ürün</button><button data-mod="cizim" aria-pressed="false">Teknik çizim</button></div><button class="cip" id="t-ac" aria-pressed="false">Kapakları aç</button><div class="acilir"><button type="button" class="cip acilir-ac" aria-expanded="false" aria-controls="t-gor-menu">Görünüm</button><div class="acilir-ic" id="t-gor-menu"><button class="cip" id="t-icg" aria-pressed="false">İçini gör</button><button class="cip" id="t-oda" aria-haspopup="dialog">Oda rengi</button><button class="cip" id="t-insan" aria-pressed="false">İnsan boyu</button><button class="cip" id="t-isik" aria-pressed="true" hidden>Işığı kapat</button><button class="cip" id="t-giysi" aria-pressed="true">Örnek giysiler</button></div></div></div>
+    <p class="ipucu" id="t-ipucu"></p><div class="neden" id="t-neden" role="status"></div></div>
   <div class="tas-ciz"><svg tabindex="-1" aria-label="Çizim alanı"></svg><p class="ipucu" id="t-cizip"></p><div class="neden" id="c-neden" aria-hidden="true"></div></div><div class="tas-ciz tas-yuz" hidden><svg tabindex="-1" aria-label="Desen ve kulp çizim alanı"></svg></div></div>
-  <div class="tas-pan"><div class="tas-kayit"><div role="group" aria-label="Tasarımı sakla"><button type="button" class="btn bos" id="t-kaydet">Kaydet</button><button type="button" class="btn bos" id="t-liste">Tasarımlarım</button><button type="button" class="btn bos" id="t-uzman">Uzman incelesin</button></div><button type="button" class="btn bos foto-ac" id="t-foto" aria-haspopup="dialog">Odanızda görün</button><a class="btn bos wa-sor" id="t-wa" target="_blank" rel="noopener">${waNumara() ? 'WhatsApp’tan sor' : 'WhatsApp’tan gönder'}</a><p class="soluk kucuk" id="t-wa-not"></p><p class="kucuk" id="t-kayit-bilgi" role="status"></p></div><nav class="adimlik" aria-label="Tasarım adımları"></nav><div class="tas-form"></div><div class="tas-form ser-form" hidden></div><div class="tas-form yuz-form" hidden></div><div class="tas-form icg-form" hidden></div>
+  <div class="tas-pan"><div class="tas-kayit"><button type="button" class="btn bos foto-ac" id="t-foto" aria-haspopup="dialog">Odanızda görün</button><div class="acilir"><button type="button" class="btn bos acilir-ac" aria-expanded="false" aria-controls="t-kayit-menu">Kaydet, gönder</button><div class="acilir-ic" id="t-kayit-menu" role="group" aria-label="Tasarımı sakla ve gönder"><button type="button" class="btn bos" id="t-kaydet">Kaydet</button><button type="button" class="btn bos" id="t-liste">Tasarımlarım</button><a class="btn bos wa-sor" id="t-wa" target="_blank" rel="noopener">${waNumara() ? 'WhatsApp’tan sor' : 'WhatsApp’tan gönder'}</a><button type="button" class="btn bos" id="t-uzman">Uzman incelesin</button><p class="soluk kucuk" id="t-wa-not"></p></div></div><p class="kucuk" id="t-kayit-bilgi" role="status"></p></div><nav class="adimlik" aria-label="Tasarım adımları"></nav><div class="tas-form"></div><div class="tas-form ser-form" hidden></div><div class="tas-form yuz-form" hidden></div><div class="tas-form icg-form" hidden></div>
   <div class="tas-sonraki"><button type="button" class="btn bos"></button></div>
   <div class="tas-son" data-asama="4"><h2>Tasarımı sakla veya paylaş</h2><div class="ikili2"><button class="btn bos" id="t-sepet">Sepete ekle</button><button class="btn bos" id="t-paylas">Bağlantıyı paylaş</button><button class="btn bos" id="t-yazdir">Yazdır veya PDF al</button></div><button type="button" class="metin" id="t-glb" aria-describedby="t-glb-not">Mimarınız için 3B dosya indirin (GLB)</button><p class="soluk kucuk" id="t-glb-not">Gerçek ölçüdedir. Renkler düzdür; CNC yazı, desen ve kablo deliği bu dosyada görünmez.</p><p class="kucuk" id="t-son-bilgi" role="status"></p></div></div>
   <div class="tas-alt"><div><span class="soluk kucuk" id="t-sure"></span><span class="fiyat-satir"><strong id="t-fiyat"></strong><small id="t-fark" aria-hidden="true"></small></span><button type="button" class="metin dahil-ac" id="t-dahil" aria-expanded="false" aria-controls="t-dahil-kutu">Neler dahil?</button><span class="gizli" id="t-duyur" role="status"></span></div><button type="button" class="metin" id="t-nasil">Nasıl oluştu?</button><button class="btn" id="t-sip">Sipariş ver</button><div class="dahil-kutu" id="t-dahil-kutu" role="region" aria-labelledby="dahil-bas" hidden></div></div></div>`;
@@ -146,6 +158,7 @@ function iskelet() {
   $('.adimlik').onclick = e => { const b = e.target.closest('button'); if (b) asamaSec(+b.dataset.no, true); };
   $('.tas-sonraki button').onclick = () => { asamaSec(asama + 1, true); $('.adimlik [aria-current]').focus({ preventScroll: true }); };
   $('#t-nasil').onclick = dokumAc;
+  menuKur();
   dahilKur();
   kok.addEventListener('click', e => e.target.closest?.('[data-numune-sec]') && gonder.numune(structuredClone(p)));
   addEventListener('storage', e => (e.key === null || e.key === 'sln-tarife') && waYaz());
@@ -228,7 +241,7 @@ function adimla(al, ver, ad) {
 }
 // Yazı ve sayı kutusunda form yeniden çizilmez; yalnız düğmelerin durumu güncellenir
 const gecmisDugme = () => { for (const a of ['t', 'f', 'z']) { const g = $(`#${a}-geri`), i = $(`#${a}-ileri`); if (g) g.disabled = !gecmis.length; if (i) i.disabled = !ileri.length; } };
-export const gecmisHtml = (a, g, i) => `<div class="gecmis" role="group" aria-label="Geçmiş"><button type="button" class="btn bos" id="${a}-geri" ${g ? '' : 'disabled'}>Geri al</button><button type="button" class="btn bos" id="${a}-ileri" ${i ? '' : 'disabled'}>İleri al</button></div>`;
+export const gecmisHtml = (a, g, i) => `<div class="gecmis" role="group" aria-label="Geçmiş"><button type="button" class="btn bos" id="${a}-geri" ${g ? '' : 'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3"/></svg><span>Geri al</span></button><button type="button" class="btn bos" id="${a}-ileri" ${i ? '' : 'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 5 5-5 5M20 10H10a5 5 0 0 0 0 10h3"/></svg><span>İleri al</span></button></div>`;
 function degis(f, alan) { kaydet(alan); f(p); neden(sinirla()); hepsi(); }
 // Dolap işlemi: olmazsa nedeni görünür ve geçmişe boş adım yazılmaz
 function uygula(f, alan) {
@@ -305,9 +318,9 @@ function form() {
   if (p.kolon) { const s = $('.tas-form .dz-serit'); if (s) s.scrollLeft = el.serit || 0; duzen.semaYaz($('.tas-form')); } kontrolYaz();
   if (ok) { const h = $(ok); (h && !h.disabled ? h : $('.dz-b[aria-pressed=true]'))?.focus({ preventScroll: true }); }
 }
-const yedek = () => yedekNotu(k, p.kolon?.some(q => q.kapak.some(z => z.ac)) ? '' : p.acilim);
+const yedek = () => yedekNotu(k);
 // Kullanışlılık ve sağlamlık uyarıları; seçim müşterinindir
-const kontrolYaz = () => { const l = p.kolon ? dolapUyari(p) : [], h = (p.kosede ? koseForm.uyariHtml() : l.map(t => `<p class="not dikkat">${t}</p>`).join('')) + (duvaraSabit(p) && p.ayak !== 'tekerlek' ? '<p class="not">Bu dolap yüksek ve sığ. Devrilmesin diye montajda duvara sabitlenir.</p>' : ''); for (const e of kok.querySelectorAll('.t-kontrol')) if (e._u !== h) e.innerHTML = e._u = h; };
+const kontrolYaz = () => { const l = p.kolon ? dolapUyari(p) : [], h = (p.kosede ? koseForm.uyariHtml() : l.map(t => `<p class="not dikkat">${t}</p>`).join('')) + (duvaraSabit(p) && p.ayak !== 'tekerlek' ? `<p class="not">${SABIT_NOT}</p>` : ''); for (const e of kok.querySelectorAll('.t-kontrol')) if (e._u !== h) e.innerHTML = e._u = h; };
 function baglan() {
   const f = $('.tas-form');
   f.addEventListener('input', e => {

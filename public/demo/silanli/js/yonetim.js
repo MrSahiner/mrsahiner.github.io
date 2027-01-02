@@ -89,6 +89,9 @@ function ikiAsamali(dugme, uygula, onayYazisi = 'Silmeyi onayla') {
   dugme.onblur = geri;
 }
 
+// Stoktan kalan levha kullanan sipariş silinirken bilinmesi gereken
+const stokNotu = no => { const n = stok().liste.filter(t => t.kullanim?.no === no).length; return n ? `<p class="kucuk">Bu siparişte stoktan ${n} kalan levha kullanılıyor. Sipariş silinince stokta boşa çıkar; levhayı kestiyseniz stoktan da silin.</p>` : ''; };
+
 // Telefonu arama ve WhatsApp biçimine çevirir: 0(5xx), 90, 0090 veya başsız yazım
 function telefonBag(ham) {
   let r = String(ham ?? '').replace(/\D/g, '').replace(/^00/, '');
@@ -157,7 +160,7 @@ function siparisBolumu(el) {
       <p>Sipariş tarihi ${tarih(x.tarih)}, toplam <b>${k(tl(x.toplam))}</b></p>
       <h3>Müşteri</h3>${tanim([['Ad', m.ad], ['Telefon', m.telefon], ['İlçe', m.ilce], ['Not', m.not], ['Yerinde ölçü', randevuYazi(x.randevu) || 'Randevu yok']])}
       ${telefonBag(m.telefon)}
-      ${silinmis ? '' : '<button type="button" class="btn bos yon-tehlike yon-kisisel">Kişisel bilgileri sil</button>'}
+      ${silinmis && !x.sigar ? '' : '<button type="button" class="btn bos yon-tehlike yon-kisisel">Kişisel bilgileri sil</button>'}
       <p class="kucuk" role="status" id="yon-musteri-bilgi"></p>
       <div class="alan"><label for="yon-durum">Durum</label>
         <select id="yon-durum">${DURUMLAR.map((d, i) => `<option value="${i}"${i === x.durum ? ' selected' : ''}>${k(d)}</option>`).join('')}</select></div>
@@ -187,7 +190,7 @@ function siparisBolumu(el) {
       <section class="yon-kalem yon-atolye" aria-label="Atölye dosyaları"></section>
       ${x.kalemler.map((_, i) => `<section class="yon-kalem" data-kalem="${i}"></section>`).join('')}
       <section class="yon-kalem yon-butun" aria-label="Bütün sipariş"></section>
-      <button type="button" class="btn bos yon-sil">Siparişi sil</button>
+      ${stokNotu(x.no)}<button type="button" class="btn bos yon-sil">Siparişi sil</button>
       <p class="hata" role="alert" id="yon-sil-bilgi"></p>`;
 
     const yorumIs = (tamam, mesaj, hata) => tamam ? yeniden('#yon-yorum-bilgi', mesaj) : void (ayr.querySelector('#yon-yorum-bilgi').textContent = hata);
@@ -228,8 +231,8 @@ function siparisBolumu(el) {
 
     ayr.querySelector('.yon-kesin').onsubmit = e => {
       e.preventDefault();
-      const giris = ayr.querySelector('#yon-kesin-tutar'), v = sayiCoz(giris.value.replace(/tl|₺/gi, ''));
-      const mesaj = typeof v === 'string' ? v : v > 0 ? '' : 'Tutar sıfırdan büyük olmalı.';
+      const giris = ayr.querySelector('#yon-kesin-tutar'), v = sayiCoz(giris.value);
+      const mesaj = typeof v === 'string' ? v : !(v > 0) ? 'Tutar sıfırdan büyük olmalı.' : v > TARIFE_SINIR.kesin ? `En çok ${sayi(TARIFE_SINIR.kesin)} TL yazılabilir.` : '';
       ayr.querySelector('#yon-kesin-hata').textContent = mesaj;
       giris.setAttribute('aria-invalid', !!mesaj);
       if (mesaj) return giris.focus();
@@ -243,10 +246,11 @@ function siparisBolumu(el) {
     };
     const kisisel = ayr.querySelector('.yon-kisisel');
     if (kisisel) ikiAsamali(kisisel, () => {
-      const S = 'Silindi';
-      const tamam = siparisGuncelle(x.no, y => ({ musteri: { ad: S, telefon: S, ilce: S, not: S }, randevu: undefined, yorum: undefined, ...(y.kesin && { kesin: { ...y.kesin, not: '', mesaj: '' } }) }));
+      const S = 'Silindi', son = String(x.musteri.telefon).replace(/\D/g, '').slice(-10), istek = son.length === 10 ? teklifler().filter(t => String(t.telefon).replace(/\D/g, '').endsWith(son)).length : 0;
+      const yazili = x.kalemler.some(q => dolular(q.tasarim).some(d => d.tur === 'yazi'));
+      const tamam = siparisGuncelle(x.no, y => ({ musteri: { ad: S, telefon: S, ilce: S, not: S }, randevu: undefined, yorum: undefined, sigar: undefined, ...(y.kesin && { kesin: { ...y.kesin, not: '', mesaj: '' } }) }));
       if (!tamam) { ayr.querySelector('#yon-musteri-bilgi').textContent = 'Kişisel bilgiler silinemedi.'; return; }
-      yeniden('#yon-musteri-bilgi', 'Kişisel bilgiler silindi.');
+      yeniden('#yon-musteri-bilgi', ['Kişisel bilgiler silindi.', yazili && 'Mobilyaya kazınacak yazı tasarımın parçasıdır, silinmedi.', istek && `Aynı telefonla gönderilmiş ${istek} istek var; onları teklif isteklerinden ayrıca silin.`].filter(Boolean).join(' '));
     });
     ikiAsamali(ayr.querySelector('.yon-sil'), () => {
       if (!siparisSil(x.no)) { ayr.querySelector('#yon-sil-bilgi').textContent = 'Sipariş silinemedi.'; return; }
@@ -727,13 +731,33 @@ function fiyatAdi(yol) {
 }
 const carpanMi = yol => /\.(govdeKat|otuzKat|ciftKat)$/.test(yol);
 const girisYazi = (yol, v) => String(carpanMi(yol) ? v : v / 100).replace('.', ',');
-// "1250", "1250,50" ve "1.250,50" yazımlarını kabul eder; hatada metin döner
-function sayiCoz(ham) {
-  let m = ham.replace(/\s/g, '');
+// "1250", "1250,50", "1.250,50" ve "1.250 TL" yazımlarını kabul eder; hatada metin döner
+// carpan: katsayı alanı. Orada "1.700" hem 1,7 hem 1700 okunabilir, bu yüzden reddedilir
+export function sayiCoz(ham, carpan = false) {
+  let m = String(ham).replace(/\s|tl|₺/gi, '');
   if (!m) return 'Bir değer yazın.';
   if (m.startsWith('-')) return 'Değer negatif olamaz.';
+  if (carpan && /^\d+[.,]\d{3,}$/.test(m)) return `“${m}” iki türlü okunabilir. Ondalığı virgülle ve en çok iki haneyle yazın, örneğin 1,7.`;
   if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(m)) m = m.replace(/\./g, '');
   return /^\d+([.,]\d{1,2})?$/.test(m) ? Number(m.replace(',', '.')) : 'Yalnızca sayı yazın, örneğin 1250 veya 1250,50.';
+}
+
+// Varsayım: TL alanında en çok 1.000.000, kesin fiyatta 100.000.000; çarpan 0,5 ile 5 arası
+export const TARIFE_SINIR = { tl: 1e6, kesin: 1e8, carpan: [0.5, 5] };
+// Formdaki metinleri denetler. l: tarifeListe() satırları, yazilan: aynı sırada metinler.
+// Dönen: { hata: { sıra: metin }, yeni: { yol: değer }, sifir: [yeni 0 yazılan satırların sırası] }. Değişmeyen alan sınanmaz: eski kayıtlı tarife bozulmaz
+export function tarifeDene(l, yazilan) {
+  const hata = {}, yeni = {}, sifir = [];
+  l.forEach((t, i) => {
+    const c = carpanMi(t.yol), ayni = yazilan[i].trim() === girisYazi(t.yol, t.deger), v = ayni ? 0 : sayiCoz(yazilan[i], c), [a, u] = TARIFE_SINIR.carpan;
+    if (typeof v === 'string') { hata[i] = v; return; }
+    const deger = ayni ? t.deger : c ? v : Math.round(v * 100);
+    if (deger !== t.deger && c && (v < a || v > u)) { hata[i] = `Çarpan ${sayi(a, 1)} ile ${u} arasında olmalı.`; return; }
+    if (deger !== t.deger && !c && v > TARIFE_SINIR.tl) { hata[i] = `En çok ${sayi(TARIFE_SINIR.tl)} TL yazılabilir.`; return; }
+    if (deger === 0 && t.deger !== 0 && t.ilk !== 0) sifir.push(i);
+    if (deger !== t.ilk) yeni[t.yol] = deger; // yalnızca örnek fiyattan farklı olanlar saklanır
+  });
+  return { hata, yeni, sifir };
 }
 
 function fiyatBolumu(el, degisti) {
@@ -749,35 +773,42 @@ function fiyatBolumu(el, degisti) {
             <input id="yon-f${t.i}" data-yol="${k(t.yol)}" inputmode="decimal" autocomplete="off" value="${girisYazi(t.yol, t.deger)}" aria-describedby="yon-f${t.i}-hata">
             <span class="hata" id="yon-f${t.i}-hata"></span></div>`).join('')}</div></fieldset>` : '';
         }).join('')}
+        <div id="yon-sifir" hidden><p class="not kotu" role="alert" id="yon-sifir-metin"></p>
+          <div class="yon-dugmeler"><button type="button" class="btn bos yon-tehlike" id="yon-sifir-kaydet">0 TL olarak kaydet</button>
+            <button type="button" class="btn bos" id="yon-sifir-vazgec">Vazgeç</button></div></div>
         <div class="yon-dugmeler"><button class="btn">Fiyatları kaydet</button>
           <button type="button" class="btn bos" id="yon-ornek">Örnek fiyatlara dön</button></div>
         <p role="status" id="yon-tarife-bilgi"></p>
       </form>`;
     const form = el.querySelector('form'), bilgi = el.querySelector('#yon-tarife-bilgi');
     bilgi.textContent = mesaj;
-    form.onsubmit = e => {
-      e.preventDefault();
-      bilgi.textContent = ''; bilgi.className = '';
-      const yeni = {};
+    const sifirKutu = el.querySelector('#yon-sifir'), alan = i => el.querySelector('#yon-f' + i);
+    form.oninput = () => { sifirKutu.hidden = true; }; // onaydan sonra değişen değer yeniden sorulur
+    el.querySelector('#yon-sifir-kaydet').onclick = () => kaydet(true);
+    el.querySelector('#yon-sifir-vazgec').onclick = () => { sifirKutu.hidden = true; el.querySelector('form .yon-dugmeler > .btn:not([type])').focus(); };
+    form.onsubmit = e => { e.preventDefault(); kaydet(false); };
+    function kaydet(sifirOnayli) {
+      bilgi.textContent = ''; bilgi.className = ''; sifirKutu.hidden = true;
+      const { hata, yeni, sifir } = tarifeDene(l, l.map(t => alan(t.i).value));
       let ilkHatali;
       for (const t of l) {
-        const g = el.querySelector('#yon-f' + t.i), v = sayiCoz(g.value), hatali = typeof v === 'string';
-        el.querySelector(`#yon-f${t.i}-hata`).textContent = hatali ? v : '';
-        g.setAttribute('aria-invalid', hatali);
-        if (hatali) { ilkHatali ||= g; continue; }
-        // Yalnızca örnek fiyattan farklı olanlar saklanır
-        const deger = carpanMi(t.yol) ? v : Math.round(v * 100);
-        if (deger !== t.ilk) yeni[t.yol] = deger;
+        el.querySelector(`#yon-f${t.i}-hata`).textContent = hata[t.i] || '';
+        alan(t.i).setAttribute('aria-invalid', !!hata[t.i]);
+        if (hata[t.i]) ilkHatali ||= alan(t.i);
       }
       if (ilkHatali) {
         bilgi.className = 'hata'; bilgi.textContent = 'Fiyatlar kaydedilmedi. İşaretli alanları düzeltin.';
         return ilkHatali.focus();
       }
+      if (sifir.length && !sifirOnayli) {
+        el.querySelector('#yon-sifir-metin').textContent = `Şunlar 0 TL olacak ve fiyata eklenmeyecek: ${sifir.map(i => l[i].b[1]).join(', ')}.`;
+        sifirKutu.hidden = false; return el.querySelector('#yon-sifir-kaydet').focus();
+      }
       if (!tarifeYaz(yeni)) { bilgi.className = 'hata'; bilgi.textContent = 'Fiyatlar kaydedilemedi.'; return; }
       degisti();
       ciz('Fiyatlar kaydedildi.');
-      el.querySelector('form .btn').focus();
-    };
+      el.querySelector('form .yon-dugmeler > .btn:not([type])').focus();
+    }
     ikiAsamali(el.querySelector('#yon-ornek'), () => {
       if (!tarifeYaz({})) { bilgi.className = 'hata'; bilgi.textContent = 'Örnek fiyatlara dönülemedi.'; return; }
       degisti();

@@ -2,7 +2,7 @@
 // Ölçüler mm. Koordinatlar parçanın sol alt köşesinden başlar, yüze karşıdan bakılır, y yukarıdır.
 import { kenarYazi, bicak } from './tabla-kenar.js';
 import { MALZEME } from './ayar.js';
-import { kur, malz, KAPAKLAR, cekmeceYuzeyi, bantYeri, camAyna, grupYuzu, kolAdi } from './mobilya.js';
+import { kur, malz, CERCEVE, KAPAKLAR, cekmeceYuzeyi, bantYeri, camAyna, grupYuzu, kolAdi } from './mobilya.js';
 import { katla } from './teker.js';
 import { icinde } from './serbest-model.js';
 import { desenYolu, kopyaYerleri, merkezi, dolular, desenAdi, yaziFont } from './desen.js';
@@ -44,12 +44,24 @@ function kulpIsle(g, yol, delik) {
     else if (q.model === 'kabuk') for (const i of [-1, 1]) del(X + i * b * 0.3, q.hy + b * 0.1); else if (q.model === 'halka') del(X, q.hy + b / 2 - 4); else if (q.model !== 'boydan') del(X, q.hy);
   }
 }
-function menteseIsle(g, x0, x1, y0, y1, delik, raflar = []) { // 35 mm menteşe yuvası, arka yüzden 13 mm derin
+const YUVA_ARA = 40, EK_UZAK = 17.5 + 20; // varsayım: iki yuvanın merkezi en az 40 mm aralıklı; yuvanın kenarı cam çerçevenin ek yerinden en az 20 mm uzakta
+// ekler: cam çerçevede dikey ve yatay parçanın birleştiği yerler (x)
+function menteseIsle(g, x0, x1, y0, y1, delik, raflar = [], ekler = [], uyari = []) { // 35 mm menteşe yuvası, arka yüzden 13 mm derin
   const y = g.pan, cok = (a, n) => [...Array(n).keys()].map(i => a[0] + (a[1] - a[0]) * i / (n - 1)), pay = v => Math.max(20, Math.min(100, v * 0.2)), del = (x, Y) => delik.push({ x, y: Y, cap: 35, derin: 13, ad: 'Menteşe yuvası', arka: true });
   const boy = g.mh || y1 - y0; // eğimli kapakta menteşe kenarının boyu
-  const bos = Y => raflar.every(r => Math.abs(Y - r) >= 33.9), kaydir = Y => bos(Y) ? Y : [...raflar.flatMap(r => [r - 34, r + 34])].filter(v => v >= y0 + 20 && v <= y1 - 20 && bos(v)).sort((a, b) => Math.abs(a - Y) - Math.abs(b - Y))[0] ?? Y; // menteşe tablası rafa denk gelmesin
-  if (g.tip === 'kapak' && !g.x0Kat) for (const Y of cok([y0 + pay(boy), y0 + boy - pay(boy)], boy > 1800 ? 4 : boy > 900 ? 3 : 2).map(kaydir)) del(g.yon < 0 ? x0 + 22.5 : x1 - 22.5, Y);
-  else if (g.tip === 'devrik') for (const X of cok([x0 + pay(y.w), x1 - pay(y.w)], y.w > 900 ? 3 : 2)) del(X, g.yon < 0 ? y1 - 22.5 : y0 + 22.5);
+  const bos = Y => raflar.every(r => Math.abs(Y - r) >= 33.9), sikisik = l => l.some((v, i) => i && Math.abs(v - l[i - 1]) < YUVA_ARA);
+  // menteşe tablası rafa denk gelmesin; kaydırılan yuva öncekine yaklaşmasın
+  const kaydir = (l, Y) => { const uzak = v => l.every(q => Math.abs(q - v) >= YUVA_ARA); l.push(bos(Y) ? Y : raflar.flatMap(r => [r - 34, r + 34]).filter(v => v >= y0 + 20 && v <= y1 - 20 && bos(v) && uzak(v)).sort((a, b) => Math.abs(a - Y) - Math.abs(b - Y))[0] ?? Y); return l; };
+  const yakin = l => { if (sikisik(l)) uyari.push('İki menteşe yuvası birbirine çok yakın, yerlerini elle ayarlayın.'); return l; };
+  if (g.tip === 'kapak' && !g.x0Kat) {
+    const ilk = cok([y0 + pay(boy), y0 + boy - pay(boy)], boy > 1800 ? 4 : boy > 900 ? 3 : 2), kay = ilk.reduce(kaydir, []), l = yakin(sikisik(kay) ? ilk : kay);
+    if (!l.every(bos)) uyari.push('Menteşe yuvası rafa denk geliyor, yerini elle ayarlayın.');
+    for (const Y of l) del(g.yon < 0 ? x0 + 22.5 : x1 - 22.5, Y);
+  } else if (g.tip === 'devrik') {
+    const uzak = v => ekler.every(e => Math.abs(v - e) >= EK_UZAK - 1e-6), kenar = v => Math.min(v - x0, x1 - v), fark = (a, b) => Math.abs(a - b) < 0.01 ? 0 : a - b;
+    const ekten = X => { if (uzak(X)) return X; const v = ekler.flatMap(e => [e - EK_UZAK, e + EK_UZAK]).filter(v => kenar(v) >= 20 && uzak(v)).sort((a, b) => fark(Math.abs(a - X), Math.abs(b - X)) || kenar(a) - kenar(b))[0]; if (v === undefined) uyari.push('Menteşe yuvası çerçevenin ek yerine denk geliyor, yerini elle ayarlayın.'); return v ?? X; };
+    for (const X of yakin(cok([x0 + pay(y.w), x1 - pay(y.w)], y.w > 900 ? 3 : 2).map(ekten))) del(X, g.yon < 0 ? y1 - 22.5 : y0 + 22.5);
+  }
 }
 
 // Parça parça dış hat ve işlem: [{ s, kat, o }]; aynı parçalar birleştirilmez (parça numarası ve plaka dosyası kullanır)
@@ -83,10 +95,11 @@ export function cncHam(p, k = kur(p)) {
       }
     }
     if (g && s.ad !== 'Kepenk çıtası' && s.ad !== 'Kepenk tutamağı') { kulpIsle(g, yollar, delikler); // yeni modelde bir kapak birkaç bölümü örtebilir, arkasındaki rafların ön kenarı menteşeden kaçırılır
-      const raflar = p.kolon ? k.parcalar.filter(q => /^(Raf|Cam raf|Eğimli raf)$/.test(q.ad) && Math.abs(q.p[0] - g.pan.x) < (q.b[0] + g.pan.w) / 2).map(q => q.p[1] - Math.sin(q.r?.[0] || 0) * q.b[2] / 2) : [];
+      const raflar = p.kolon ? k.parcalar.filter(q => /^(Raf|Cam raf|Eğimli raf)$/.test(q.ad) && q.kol === s.kol && Math.abs(q.p[0] - g.pan.x) < (q.b[0] + g.pan.w) / 2).map(q => q.p[1] - Math.sin(q.r?.[0] || 0) * q.b[2] / 2) : [];
       // Cam kapağın çerçevesinde delikler bütün kapağa göre bulunur, her parçaya kendi üstüne düşen kalır
       const cerceve = s.ad.startsWith('Cam çerçeve'), [a0, a1, b0, b1] = cerceve ? [g.pan.x - g.pan.w / 2, g.pan.x + g.pan.w / 2, g.pan.y - g.pan.h / 2, g.pan.y + g.pan.h / 2] : [x0, x1, y0, y1];
-      menteseIsle(g, a0, a1, b0, b1, delikler, raflar);
+      menteseIsle(g, a0, a1, b0, b1, delikler, raflar, cerceve ? [a0 + CERCEVE, a1 - CERCEVE] : [], uyari);
+      if (g.tip === 'kat' || g.acilim === 'katlanir') uyari.push('Kanat arası menteşenin yuvası dosyada yok, yeri elle işaretlenir.');
       if (cerceve) { const icinde = (x, y) => x > x0 && x < x1 && y > y0 && y < y1; delikler.splice(0, Infinity, ...delikler.filter(q => icinde(q.x, q.y))); yollar.splice(0, Infinity, ...yollar.filter(q => icinde(q.yol.reduce((t, v) => t + v[0], 0) / q.yol.length, q.yol.reduce((t, v) => t + v[1], 0) / q.yol.length))); } }
     for (const d of k.delikler) if (d.uretim && d.parca === s) delikler.push({ x: d.x, y: d.y, cap: d.cap, derin: 0, ad: 'Kablo geçiş deliği', arka: false });
     const yer = q => [y2(q[0] - x0), y2(q[1] - y0)];

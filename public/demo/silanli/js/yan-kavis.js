@@ -139,10 +139,12 @@ export function kavisUydur(yk, sonuc) {
 export const engelYazi = (q, yer = 0) => q.ne === 'Derinlik' ? `Kavisin hiçbir noktası dolabın ${cm(q.ister)} cm derinliğine ulaşmıyor. En geniş noktayı sonuna kadar öne çekin ya da dolabın derinliğini azaltın.`
   : q.ne === 'kose' ? 'Köşe dolapta yan panel kavisli yapılmıyor.' : q.ne === 'masa' ? 'Çalışma masasında yan panel kavisli yapılmıyor.' : q.ne === 'egik' ? 'Üstü eğimli modülde yan panel kavisli yapılmıyor.' : q.ne === 'birlik' ? 'Birleşik gövdede yan panel kavisli yapılmıyor.'
   : `${q.ne} yerden ${cm(Math.round(q.a + yer))}–${cm(Math.round(q.b + yer))} cm arasında, orada ${cm(Math.round(q.ister))} cm derinlik ister; kavis ${cm(Math.round(q.kalan))} cm bırakıyor.`;
-export const kavisUyari = k => (k.kavis || []).filter(q => q.engel.length).map(q => `Yan panel kavisi${q.ad ? ` (${q.ad})` : ''} şu an uygulanmıyor, paneller düz hesaplandı. ${q.engel.slice(0, 2).map(e => engelYazi(e, q.yer)).join(' ')}`);
+export const kavisUyari = k => (k.kavis || []).filter(q => q.engel.length).map(q => `Yan panel kavisi${q.ad ? ` (${q.ad})` : ''} şu an uygulanmıyor, paneller düz hesaplandı, şekilli kesim ücreti eklenmedi. ${q.engel.slice(0, 2).map(e => engelYazi(e, q.yer)).join(' ')}`);
 // İş emri ve yazdırma satırı: yerden yükseklik ve orada kalan derinlik
+const fark = l => l[0][1] < l.at(-1)[1] - 50; // üstü altından derin
+export const kavisSabit = k => (k.kavis || []).some(q => !q.engel.length && (fark(q.sol) || fark(q.sag)));
 export function kavisSatirlari(k) {
-  return (k.kavis || []).map(q => { const ol = l => l.map(([y, d]) => `${cm(y + (q.yer || 0))} → ${cm(d)}`).join('; '), fark = l => l[0][1] < l.at(-1)[1] - 50;
+  return (k.kavis || []).map(q => { const ol = l => l.map(([y, d]) => `${cm(y + (q.yer || 0))} → ${cm(d)}`).join('; ');
     return ['Yan panel kavisi', `${q.ad ? q.ad + ': ' : ''}${q.engel.length ? `uygulanmadı, paneller düz. ${engelYazi(q.engel[0], q.yer)}` : `${q.bicim}. Yerden yükseklik → derinlik (cm): ${esit(q.sol, q.sag) ? ol(q.sol) : `sol ${ol(q.sol)}; sağ ${ol(q.sag)}`}${fark(q.sol) || fark(q.sag) ? '. Üstü altından derin, duvara sabitlenecek' : ''}`}`]; });
 }
 // Sütunlu dolabın c. parçasına düşen eğri (serbest tasarıma çevirirken): t0, t1 yan paneller arasındaki yer, uc: modül boyunun dolap boyuna oranı

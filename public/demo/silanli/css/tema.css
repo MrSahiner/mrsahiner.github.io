@@ -47,8 +47,7 @@ h1,h2{font-stretch:120%;font-weight:780}
 .tas-form{padding-bottom:20px}.tas-sonraki{padding:0 var(--px) 110px}}
 @media (max-height:520px) and (min-width:560px) and (max-width:1099px){.tas{grid-template-columns:minmax(0,1fr) minmax(290px,42%)}.tas-pan{overflow-y:auto}.adimlik,.tas.serbest .adimlik{top:0}.adimlik button{min-height:44px}.tas-sonraki{padding:0 16px 20px}}
 .tas-gor .ipucu{right:auto;padding:5px 10px;background:rgb(255 255 255/.86);color:#121a33}.tas-gor.cizim .ipucu{background:none;color:#dfe7ff}
-#t-insan{position:absolute;right:16px;bottom:14px}.tas:not(.serbest) #t-ipucu{max-width:calc(100% - 178px)}#t-giysi{position:absolute;right:16px;bottom:72px}#t-isik{position:absolute;right:16px;bottom:72px}#t-giysi:not([hidden])~#t-isik{bottom:130px}.tas.serbest .tas-gor:has(#t-isik:not([hidden])) .ipucu{max-width:calc(100% - 162px)}
-@media (max-width:899px){#t-insan{right:10px;bottom:10px;min-height:44px}#t-isik,#t-giysi:not([hidden])~#t-isik{right:10px;bottom:62px;min-height:44px}#t-giysi{right:auto;left:10px;bottom:10px;min-height:44px}}
+.tas:not(.serbest) #t-ipucu{max-width:calc(100% - 178px)}
 
 /* 3B ölçü etiketleri, tutamaklar ve neden yazısı */
 .olculer button::after{content:"";position:absolute;inset:-10px -8px}.olculer button:hover{background:#b3240f}.olculer button:disabled{pointer-events:none}.olculer button:focus-visible{outline-color:#121a33}
