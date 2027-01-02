@@ -31,9 +31,3 @@ export const KIRMIZI = '#d9331f';
 export const cizgiRengi = arka => karsitlik(KIRMIZI, arka) >= 4 ? KIRMIZI : karsitlik('#ffffff', arka) > karsitlik('#121a33', arka) ? '#ffffff' : '#121a33';
 export const duvarCizgisi = t => t.duvar === VARSAYILAN.duvar ? KIRMIZI : cizgiRengi(t.duvar);
 export const zeminCizgisi = t => t.zemin === VARSAYILAN.zemin ? KIRMIZI : cizgiRengi(ZEMINLER[t.zemin].gorunen);
-
-// --- Fotoğraf ölçeği ---
-// a, b: işaretlenen uçlar (piksel); cm: gerçek uzunluk. Dönen: milimetre başına piksel, geçersizse 0
-export function olcek(a, b, cm) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), v = Number(cm); return L >= 2 && v > 0 && v < 5000 ? L / (v * 10) : 0; }
-// 1 piksellik işaretleme kaymasının cm karşılığı: uzunlukCm, boyu px olan işaretten ölçekleniyor
-export const hataPayi = (uzunlukCm, px) => px > 0 ? uzunlukCm / px : 0;

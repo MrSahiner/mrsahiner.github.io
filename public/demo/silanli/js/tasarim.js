@@ -105,7 +105,7 @@ function iskelet() {
     <div class="tas-ust"><div class="ikili" role="group" aria-label="Görünüm"><button data-mod="urun" aria-pressed="true">Ürün</button><button data-mod="cizim" aria-pressed="false">Teknik çizim</button></div><button class="cip" id="t-ac" aria-pressed="false">Kapakları aç</button><button class="cip" id="t-oda" aria-haspopup="dialog">Oda rengi</button></div><button class="cip" id="t-giysi" aria-pressed="true">Örnek giysiler</button>
     <button class="cip" id="t-insan" aria-pressed="false">İnsan boyu</button><button class="cip" id="t-isik" aria-pressed="true" hidden>Işığı kapat</button><p class="ipucu" id="t-ipucu"></p><div class="neden" id="t-neden" role="status"></div></div>
   <div class="tas-ciz"><svg tabindex="-1" aria-label="Çizim alanı"></svg><p class="ipucu" id="t-cizip"></p><div class="neden" id="c-neden" aria-hidden="true"></div></div><div class="tas-ciz tas-yuz" hidden><svg tabindex="-1" aria-label="Desen ve kulp çizim alanı"></svg></div></div>
-  <div class="tas-pan"><div class="tas-kayit"><div role="group" aria-label="Tasarımı sakla"><button type="button" class="btn bos" id="t-kaydet">Kaydet</button><button type="button" class="btn bos" id="t-liste">Tasarımlarım</button><button type="button" class="btn bos" id="t-uzman">Uzman incelesin</button></div><button type="button" class="btn bos foto-ac" id="t-foto" aria-haspopup="dialog">Oda fotoğrafında gör</button><p class="kucuk" id="t-kayit-bilgi" role="status"></p></div><nav class="adimlik" aria-label="Tasarım adımları"></nav><div class="tas-form"></div><div class="tas-form ser-form" hidden></div><div class="tas-form yuz-form" hidden></div>
+  <div class="tas-pan"><div class="tas-kayit"><div role="group" aria-label="Tasarımı sakla"><button type="button" class="btn bos" id="t-kaydet">Kaydet</button><button type="button" class="btn bos" id="t-liste">Tasarımlarım</button><button type="button" class="btn bos" id="t-uzman">Uzman incelesin</button></div><button type="button" class="btn bos foto-ac" id="t-foto" aria-haspopup="dialog">Odanızda görün</button><p class="kucuk" id="t-kayit-bilgi" role="status"></p></div><nav class="adimlik" aria-label="Tasarım adımları"></nav><div class="tas-form"></div><div class="tas-form ser-form" hidden></div><div class="tas-form yuz-form" hidden></div>
   <div class="tas-sonraki"><button type="button" class="btn bos"></button></div>
   <div class="tas-son" data-asama="4"><h2>Tasarımı sakla veya paylaş</h2><div class="ikili2"><button class="btn bos" id="t-sepet">Sepete ekle</button><button class="btn bos" id="t-paylas">Bağlantıyı paylaş</button><button class="btn bos" id="t-yazdir">Yazdır veya PDF al</button></div><p class="kucuk" id="t-son-bilgi" role="status"></p></div></div>
   <div class="tas-alt"><div><span class="soluk kucuk" id="t-sure"></span><span class="fiyat-satir"><strong id="t-fiyat"></strong><small id="t-fark" aria-hidden="true"></small></span><span class="gizli" id="t-duyur" role="status"></span></div><button type="button" class="metin" id="t-nasil">Nasıl oluştu?</button><button class="btn" id="t-sip">Sipariş ver</button></div></div>`;
@@ -123,7 +123,7 @@ function iskelet() {
   $('#t-sip').onclick = () => gonder.siparis(structuredClone(p));
   kok.addEventListener('click', e => e.target.closest?.('[data-rehber]') && rehberAc($('.tas')));
   $('#t-oda').onclick = () => renkAc($('.tas'), t => { oda.userData.boya(t); olcuYaz(); ciz(); });
-  $('#t-foto').onclick = () => fotoAc($('.tas'), onGorsel);
+  $('#t-foto').onclick = () => fotoAc($('.tas'), () => ({ p: structuredClone(p), acik: acik * acik * (3 - 2 * acik), isik: isikAcik }));
   $('#t-sepet').onclick = () => { $('#t-son-bilgi').innerHTML = gonder.sepet(structuredClone(p)) ? 'Sepete eklendi. <a href="#sepet">Sepete gidin</a>' : 'Sepete eklenemedi: tarayıcı veri saklamaya izin vermiyor.'; };
   $('#t-kaydet').onclick = () => gonder.kaydet(kayitBag()); $('#t-liste').onclick = () => gonder.liste(kayitBag()); $('#t-uzman').onclick = () => gonder.uzman(structuredClone(p));
   $('#t-paylas').onclick = () => gonder.paylas(structuredClone(p)); $('#t-yazdir').onclick = () => gonder.yazdir(structuredClone(p));
@@ -439,21 +439,6 @@ function model(yeniTip) {
   if (!teknik) Object.values(grup.userData.hareketli).forEach(g => grupAc(g, acik));
   const a = [p.g, p.y, p.d, ...(p.kosede ? [konum(p).duvar1, konum(p).duvar2, p.kosede.yon] : [])].join(); if (p.kosede && !sonKadraj.endsWith(p.kosede.yon) || !p.kosede && /s[ao][gl]$/.test(sonKadraj)) yeniTip = true; if (yeniTip || a !== sonKadraj) { kadraj(yeniTip); sonKadraj = a; }
   gorun();
-}
-// Fotoğrafa yerleştirmek için mobilyanın önden, saydam zeminli ve ölçekli görünüşü (odasız, kapaklar kapalı)
-function onGorsel() {
-  const kk = kur(p), g = mobilyaKur(p, kk), s = new THREE.Scene(), l = new THREE.DirectionalLight('#fff4e4', 2.6);
-  s.environment = sc.environment; s.environmentIntensity = 0.4; s.add(g, l, l.target); desenKur(p, kk, g, false);
-  g.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(g), en = b.max.x - b.min.x, boy = b.max.y - b.min.y;
-  // üstten ve soldan gölgeli ışık: açık raflar ve girintiler önden de seçilsin
-  const yari = Math.max(en, boy) * 0.75; l.target.position.set(0, boy / 2, 0); l.position.set(-yari, boy / 2 + yari * 1.6, yari * 1.4);
-  l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.bias = -0.0004; l.shadow.normalBias = 0.01; l.shadow.radius = 4;
-  Object.assign(l.shadow.camera, { left: -yari * 1.5, right: yari * 1.5, top: yari * 1.5, bottom: -yari * 1.5, near: 0.1, far: yari * 6 }); l.shadow.camera.updateProjectionMatrix();
-  const n = Math.min(1000, 2048 / Math.max(en, boy)), c = new THREE.OrthographicCamera(b.min.x, b.max.x, b.max.y, b.min.y, 0.1, 40); c.position.z = 20;
-  const tv = document.createElement('canvas'); tv.width = Math.round(en * n); tv.height = Math.round(boy * n);
-  r.setPixelRatio(1); r.setSize(tv.width, tv.height, false); r.render(s, c); tv.getContext('2d').drawImage(tuval, 0, 0);
-  l.shadow.map?.dispose(); desenSil(g); temizle(g); boyut(); ciz();
-  return { tuval: tv, enMm: en * 1000, boyMm: boy * 1000 };
 }
 function giysiYaz() { if (giysi) giysiSil(giysi); giysi = null; if (giysili && mod === 'urun' && p.tip === 'dolap' && p.kolon) sc.add(giysi = giysiKur(p, k)); } // yalnız görünüştür; fiyata ve kesime girmez
 // Ölçü çizgileri, etiketler ve seçili sütunun tutamakları
