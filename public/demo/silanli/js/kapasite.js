@@ -2,6 +2,7 @@
 // Bölüm büyüdükçe (en, boy, derinlik) sayı azalmaz: eşyanın türünü bölümün türü belirler, ölçü yalnız sığıp sığmadığını ve adedi belirler.
 import { BOLUM, secenek, SECENEK, kolDer } from './dolap.js';
 import { bolmeler, egik } from './serbest-model.js';
+import { kur } from './mobilya.js';
 
 const T = 18;
 // Varsayımlar (mm). Bütün sayılar buradan gelir
@@ -31,10 +32,11 @@ const ciftler = (w, d, kat) => d - V.ic < V.ciftDerin ? yok(`Ayakkabı için iç
 const kitaplar = (w, a, n) => a < V.kitapBoy - 0.5 ? yok(`Kitap için raf arası en az ${cm(V.kitapBoy)} cm olmalı.`) : olan('kitap', kac(w, V.kitapKalin) * n, `en ${cm(w)} cm, ${n} göz`, 'Göz çok dar.');
 const tisortler = (w, a, n) => olan('tisort', kac(w, V.yiginEn) * kac(Math.min(a, V.yiginBoy), V.tisort) * n, `en ${cm(w)} cm, ${n} göz, göz yüksekliği ${cm(a)} cm`, `Katlı yığın için en az ${cm(V.yiginEn)} cm en gerekir.`);
 
+const kavisDer = (p, k, b) => kur(p).hucreler?.find(h => h.k === `${k.id}-${b.id}`)?.dar || kolDer(p, k); // kavisli yanda bölümde kalan en dar derinlik
 // Hazır dolapta bir bölüm: { ne, n, olcu } | { neden } | null (bu bölüm için hesap yapılmaz)
 export function bolumKapasite(p, k, b) {
   if (k.diz || p.tip === 'tv' || p.tip === 'konsol') return null;
-  const w = k.w, h = b.h, d = kolDer(p, k), ic = BOLUM[b.t].ic;
+  const w = k.w, h = b.h, d = p.yanKavis ? kavisDer(p, k, b) : kolDer(p, k), ic = BOLUM[b.t].ic;
   if (ic === 'aski') return aski(b.t === 'elbise' ? 'elbise' : 'gomlek', w, h, d);
   if (ic === 'pantolon') {
     const s = secenek(b), enaz = SECENEK.pantolon[s].enaz;

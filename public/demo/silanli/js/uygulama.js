@@ -498,7 +498,7 @@ async function yonlendir() {
   $('meta[name=description]')?.setAttribute('content', bilgi.aciklama);
   if (!altta || s !== gor) {
     $$('[data-sayfa]').forEach(e => e.hidden = e.dataset.sayfa !== s);
-    document.body.dataset.gor = s;
+    document.body.dataset.gor = s; delete document.documentElement.dataset.dogrudan;
     if (BOLUM.includes(h)) $('#' + h).scrollIntoView(); else scrollTo(0, 0);
     if (s === 'ana') { anaFiyat(); anaYorumlar($('#yorumlar')); }
     if (s === 'isler') islerCiz();
@@ -509,6 +509,7 @@ async function yonlendir() {
   if (altta) requestAnimationFrame(() => { $('#' + h).scrollIntoView(); if (h === 'teklif') $('#teklif h3')?.focus({ preventScroll: true }); });
   if (s === 'tasarla' && !altta) {
     try {
+      if (!arac) window.aracOnYukle?.(); // dosyalar zincirleme değil, birlikte insin
       arac ??= await import('./tasarim.js');
       if (no !== sira) return;
       const p = bekleyen; bekleyen = null;

@@ -71,17 +71,18 @@ export function giysiKur(p, k) {
 // Bir bölümün içeriği. Raf ve boru yerleri parça listesinden okunur
 function doldur(p, k, h, isler) {
   const kl = p.kolon[h.c], b = kl.bol[h.i], x = h.x, y0 = h.y - h.h / 2, y1 = h.y + h.h / 2, z = h.z || 0, kp = kapakBul(kl, h.i);
-  const arka = z - h.d / 2 + 12, on = z + h.d / 2 - (kp && (kp.ac || p.acilim) === 'surgu' ? 75 : 45), orta = (arka + on) / 2; // kapağa ve arkalığa değmeyen derinlik
+  const arka = z - h.d / 2 + 12, on = z - h.d / 2 + (h.dar || h.d) - (kp && (kp.ac || p.acilim) === 'surgu' ? 75 : 45), orta = (arka + on) / 2; // kapağa ve arkalığa değmeyen derinlik
   const parca = ad => k.parcalar.filter(s => (s.ad === ad || ad === 'Raf' && s.ad === 'Cam raf') && Math.abs(s.p[0] - x) < h.w / 2 && s.p[1] > y0 && s.p[1] < y1 && Math.abs(s.p[2] - z) < h.d / 2).sort((a, b) => a.p[1] - b.p[1] || a.p[0] - b.p[0]);
+  const bz = h.dar ? z - h.d / 2 + h.dar / 2 : z; // boru kalan derinliğin ortasındadır
   const sira = j => h.c * 2 + h.i * 3 + j, renk = j => RENK[(h.c * 2 + h.i * 3 + j * 5) % 6], oyna = j => (sira(j) * 7 % 5) / 4; // konumdan gelen sabit dizi
   const ekle = (...l) => isler.push(l.map(o => ({ ...o, h })));
   // Yan yana n tane, aralık gap; ortalanmış x konumları
   const dizi = (n, gap) => [...Array(n).keys()].map(i => x + (i - (n - 1) / 2) * gap);
   const asili = (boru, tur, boy, en, kal, gap) => { // tur(j): [geometri, boy]
     const ust = boru - 50, yer = ust - y0 - 15, n = Math.floor((h.w - 20) / gap); if (yer < 200 || en < 120) return;
-    dizi(n, gap).forEach((xi, j) => { const [g, L] = tur(j); ekle({ tur: g, p: [xi, ust, z], s: [kal * (0.85 + 0.15 * oyna(j + 2)), Math.min(L, yer), en * (0.9 + 0.1 * oyna(j))], renk: renk(j) }, { tur: 'kanca', p: [xi, boru, z] }); });
+    dizi(n, gap).forEach((xi, j) => { const [g, L] = tur(j); ekle({ tur: g, p: [xi, ust, bz], s: [kal * (0.85 + 0.15 * oyna(j + 2)), Math.min(L, yer), en * (0.9 + 0.1 * oyna(j))], renk: renk(j) }, { tur: 'kanca', p: [xi, boru, bz] }); });
   };
-  const omuz = Math.min(440, 2 * Math.min(on - z, z - arka) - 10);
+  const omuz = Math.min(440, 2 * Math.min(on - bz, bz - arka) - 10);
   if (b.t === 'ceket' || b.t === 'elbise') {
     const [boru] = parca('Askı borusu'); if (!boru) return;
     asili(boru.p[1], j => b.t === 'ceket' ? ['ceket', 900 + 80 * oyna(j + 1)] : sira(j) % 3 ? ['elbise', 1300 + 150 * oyna(j + 1)] : ['ceket', 1300 + 100 * oyna(j)], 0, omuz, b.t === 'ceket' ? 58 : 66, b.t === 'ceket' ? 82 : 92);

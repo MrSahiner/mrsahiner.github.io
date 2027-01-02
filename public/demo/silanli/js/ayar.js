@@ -88,6 +88,7 @@ export const KABLO = { cap: 60, caplar: [35, 60, 80], kenar: 40, enCok: 6 };
 export const LED = { pay: 20, trafoMetre: 5, renk: { sicak: '#ffc27a', soguk: '#cfe4ff' } };
 export const ISIK = { sicak: 'Sıcak ışık', soguk: 'Soğuk ışık' };
 export const BICAK = 10; // plakada parçalar arasındaki kesici payı
+export const KALAN_ENAZ = { kisa: 300, uzun: 600 }; // varsayım: bundan küçük artık levha stoğa değmez (mm); atölye panelden değiştirir
 export const DURUMLAR = ['Yeni sipariş', 'Ölçü ve onay', 'Üretimde', 'Montaja hazır', 'Teslim edildi'];
 
 // Panelden değiştirilen fiyatlar bu tarayıcıda saklanır ve açılışta yukarıdakilerin üzerine yazılır.

@@ -11,6 +11,7 @@ import { MOTIF, FONT, DESEN_RENK, DESEN_SINIR, YUZEY, yeniKimlik } from './desen
 import { temizDuvar, duvarli } from './duvar.js';
 import { kesonOlur, kesonSuz } from './keson.js';
 import { TABLA } from './teker.js';
+import { kavisSuz } from './yan-kavis.js';
 import { LIM, SECENEK, bolumler, sayili, uygunSayi, duzelt } from './dolap.js';
 import { KOSE, KOSE_TIP, KOL2 } from './kose.js';
 
@@ -71,7 +72,7 @@ export function temizTasarim(ham) {
     if (kasa) {
       const O = ORNEKLER[t.tip]; for (const a of ['g', 'y', 'd']) s[a] = Math.round(say(t[a], ...kasa[a], O[a]));
       if (masa) Object.assign(s, { masaAyak: sec(t.masaAyak, MASA_AYAK, 'dort'), kose: say(t.kose, 0, 400, 60) });
-      else if (t.kolon !== undefined) { s.kolon = kolonSuz(t.kolon, t.tip); if (!s.kolon) return null; if (t.kosede !== undefined && KOSE_TIP.includes(t.tip)) { s.kosede = koseSuz(t.kosede, t.tip); if (!s.kosede || s.kolon.some(k => k.id >= KOL2)) return null; } duzelt(s); if (s.y > kasa.y[1]) return null; } // bölümler türün en büyük boyuna sığmıyor
+      else if (t.kolon !== undefined) { s.kolon = kolonSuz(t.kolon, t.tip); if (!s.kolon) return null; if (t.kosede !== undefined && KOSE_TIP.includes(t.tip)) { s.kosede = koseSuz(t.kosede, t.tip); if (!s.kosede || s.kolon.some(k => k.id >= KOL2)) return null; } duzelt(s); if (s.y > kasa.y[1]) return null; const yk = t.tip !== 'calisma' && kavisSuz(t.yanKavis); if (yk) s.yanKavis = yk; } // bölümler türün en büyük boyuna sığmıyor
       else if (O.kolon) return null; // yeni türlerde sıra sayılı eski model yoktur
       else { s.sutun = Math.round(say(t.sutun, ...kasa.sutun, O.sutun)); s.sira = Math.round(say(t.sira, ...kasa.sira, O.sira)); s.hucre = Object.fromEntries(Object.entries(nesne(t.hucre)).filter(q => /^\d-\d$/.test(q[0])).map(([k, v]) => [k, hucre(v)])); }
     } else if (masa) {
@@ -83,7 +84,7 @@ export function temizTasarim(ham) {
       s.ayakBicim = t.ayakBicim === 'ozel' && s.ayakOzel ? 'ozel' : sec(t.ayakBicim, AYAK_MODEL, 'konik');
     } else {
       if (!Array.isArray(t.moduller) || !t.moduller.length || t.moduller.length > 14) return null; const L = SINIR;
-      s.moduller = t.moduller.map(m => { const raf = (Array.isArray(m.raf) ? m.raf : []).filter(v => v > 0 && v < 1).slice(0, 16).sort((a, b) => a - b), h = say(m.h, ...L.mh, 900); return bos({ x: say(m.x, -hepsi, 9000, 0), y: say(m.y, 0, L.y, 0), g: say(m.g, m.birlik ? DILIM : L.mg[0], L.mg[1], 450), h, h2: say(m.h2, ...L.mh, h), d: say(m.d, ...L.md, 400), raf, hucre: [...Array(raf.length + 1).keys()].map(i => hucre(m.hucre?.[i])), egimli: m.egimli === true || undefined, aski: m.aski === true || undefined, camRaf: m.camRaf === true || undefined, led: m.led === true || undefined, arkaliksiz: m.arkaliksiz === true || undefined, kablo: kablo(m.kablo), malzeme: sec(m.malzeme, MALZEME), kapakMalzeme: sec(m.kapakMalzeme, MALZEME), acilim: sec(m.acilim, ACILIM), kapakYuz: sec(m.kapakYuz, KAPAK_TEK), birlik: Number.isInteger(m.birlik) && m.birlik > 0 && m.birlik < 99 ? m.birlik : undefined }); }); birlikDuzelt(s);
+      s.moduller = t.moduller.map(m => { const raf = (Array.isArray(m.raf) ? m.raf : []).filter(v => v > 0 && v < 1).slice(0, 16).sort((a, b) => a - b), h = say(m.h, ...L.mh, 900); return bos({ x: say(m.x, -hepsi, 9000, 0), y: say(m.y, 0, L.y, 0), g: say(m.g, m.birlik ? DILIM : L.mg[0], L.mg[1], 450), h, h2: say(m.h2, ...L.mh, h), d: say(m.d, ...L.md, 400), raf, hucre: [...Array(raf.length + 1).keys()].map(i => hucre(m.hucre?.[i])), egimli: m.egimli === true || undefined, aski: m.aski === true || undefined, camRaf: m.camRaf === true || undefined, led: m.led === true || undefined, arkaliksiz: m.arkaliksiz === true || undefined, kablo: kablo(m.kablo), malzeme: sec(m.malzeme, MALZEME), kapakMalzeme: sec(m.kapakMalzeme, MALZEME), acilim: sec(m.acilim, ACILIM), kapakYuz: sec(m.kapakYuz, KAPAK_TEK), yanKavis: kavisSuz(m.yanKavis), birlik: Number.isInteger(m.birlik) && m.birlik > 0 && m.birlik < 99 ? m.birlik : undefined }); }); birlikDuzelt(s);
     }
     if (t.tip === 'sdolap' && t.tekPanel === true) s.tekPanel = true;
     const dv = duvarli(s) && temizDuvar(t.duvar); if (dv) s.duvar = dv; if (!kasa) olculeriYaz(s); if (dv) s.duvar = temizDuvar(s.duvar); // duvar bilgisi bozuksa yalnız o atılır

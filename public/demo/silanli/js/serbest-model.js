@@ -8,6 +8,7 @@ import { BOLUM, kapakBul } from './dolap.js';
 import { degmeler, dilimKur, birlesikOzet, birlesikDenet, kolUzat, kolKapat, bagli, enazG } from './birlesik.js';
 import { ayakR, tabanR, govdeMi, ayakFiyat, ayakParca } from './ayak.js';
 import { kenarHesap } from './tabla-kenar.js';
+import { kavisKur, kavisAdi, kavisAyna, kavisDilim, yuzUydur } from './yan-kavis.js';
 import { sekilYol, kesisiyor, bicimNeden, kavisli, kavKoy } from './kenar.js';
 
 export const SINIR = { masaG: 2700, masaD: 1400, masaMin: 400, g: 3600, y: 2600, mg: [240, 1250], mh: [200, 2600], md: [200, 650], bolme: 120 };
@@ -100,9 +101,11 @@ export function ortakYan(p) {
   const l = p.moduller, y = l.map(() => ({})); if (!p.tekPanel) return y;
   const renk = m => m.malzeme || p.malzeme, tepe = (m, i) => m.y + (egik(m) ? (i < 0 ? m.h : m.h2) - T / Math.cos(Math.atan2(m.h2 - m.h, m.g)) : m.h); // i: modülün hangi yanı
   const orter = (n, m, i) => !egik(m) && renk(n) === renk(m) && n.d >= m.d && n.y + ayakPay(p, n) <= m.y + ayakPay(p, m) && tepe(n, i) >= m.y + m.h - 0.5;
+  // Kavisli yan ancak komşunun yanı da aynı eğriyse paylaşılır. Engeli olan modülde kavis uygulanmaz, yanı düz sayılır
+  const eg = new Map(), egri = (m, yn) => { if (!m.yanKavis) return ''; if (!eg.has(m)) eg.set(m, !egik(m) && !m.birlik && !modulKur(p, m, 0, true).kavis.engel.length); const e = eg.get(m) && (m.yanKavis.iki || m.yanKavis[yn]); return e ? JSON.stringify([e, m.y, m.h, m.d]) : ''; };
   const D = degmeler(p), ic = (i, yn) => D.some(c => (yn < 0 ? c.j : c.i) === i), ayni = (i, j) => D.some(c => c.i === i && c.j === j);
   l.forEach((a, i) => l.forEach((b, j) => {
-    if (i === j || ayni(i, j) || Math.abs(a.x + a.g - b.x) > 0.5 || a.y >= ust(b) - 1 || b.y >= ust(a) - 1) return;
+    if (i === j || ayni(i, j) || Math.abs(a.x + a.g - b.x) > 0.5 || a.y >= ust(b) - 1 || b.y >= ust(a) - 1 || egri(a, 'sag') !== egri(b, 'sol')) return;
     if (!ic(j, -1) && orter(a, b, 1) && y[i].sag === undefined) y[j].sol = i; else if (!ic(i, 1) && orter(b, a, -1) && y[j].sol === undefined) y[i].sag = j;
   }));
   return y;
@@ -148,24 +151,26 @@ function modulKur(p, m, mi, solda, yan = {}) {
     if (p.ayak === 'baza') for (const z of [d / 2 - 40, -d / 2 + 30]) s.push(kutu('Baza', g - 4, 70, T, 0, 35, z, { damar: 'x' }));
     else { const mt = p.ayak === 'metal', k = mt ? 22 : 44; for (const i of [-1, 1]) for (const j of [-1, 1]) p.ayak === 'tekerlek' ? tekerKoy(s, i * (g / 2 - 45), j * (d / 2 - 50)) : s.push(kutu('Ayak', k, ay, k, i * (g / 2 - 45), ay / 2, j * (d / 2 - 50), { m: mt ? 'metal' : 'govde', masif: true })); }
   }
-  return { s, gruplar, hucreler };
+  const kavis = m.yanKavis && { bicim: kavisAdi(m.yanKavis), ...(e ? { engel: [{ ne: 'egik' }] } : kavisKur(m.yanKavis, { parcalar: s, gruplar, hucreler }, { alt: ay, ust: m.h, x0: sol - g / 2, x1: g / 2 - sag, d, der: () => d, z0: -d / 2, ayakIc: 50 })) };
+  return { s, gruplar, hucreler, ...(kavis && { kavis }) };
 }
 export function serbestDolap(p) {
   const parcalar = [], gruplar = {}, hucreler = [], yuz = [], x0 = Math.min(...p.moduller.map(m => m.x)), x1 = Math.max(...p.moduller.map(m => m.x + m.g)), D = Math.max(...p.moduller.map(m => m.d));
-  const yan = ortakYan(p), ozet = p.moduller.some(m => m.birlik) && birlesikOzet(p); let yerde = 0, duvar = 0, sekilli = 0;
+  const yan = ortakYan(p), ozet = p.moduller.some(m => m.birlik) && birlesikOzet(p); let yerde = 0, duvar = 0, sekilli = 0; const kavis = [];
   p.moduller.forEach((m, i) => {
     const dx = m.x + m.g / 2 - (x0 + x1) / 2, dz = (m.d - D) / 2, k = ozet && m.birlik ? dilimKur(p, i, ozet, dx <= 0) : modulKur(p, m, i, dx <= 0, yan[i]); // sırtlar duvarda hizalı
     for (const s of k.s) { s.p = [s.p[0] + dx, s.p[1] + m.y, s.p[2] + dz]; if (m.malzeme && s.m === 'arka') { s.arkalik = true; s.m = MALZEME[m.malzeme].arkalik ? m.malzeme : 'kayin'; } else if (m.malzeme && s.m === 'govde') s.m = m.malzeme; if (m.kapakMalzeme && s.m === 'kapak') s.m = m.kapakMalzeme; if (s.sekilli) sekilli++; parcalar.push(s); }
     for (const [a, g] of Object.entries(k.gruplar)) { if ('x' in g) { g.x += dx; g.z += dz; } if ('x0' in g) g.x0 += dx; if ('y' in g) g.y += m.y; if (g.pan) { g.pan = { ...g.pan, x: g.pan.x + dx, y: g.pan.y + m.y }; g.n += dz; } if (g.kulp) { g.kulp.hx += dx; g.kulp.hy += m.y; } gruplar[a] = g; }
     for (const h of k.hucreler) { h.x += dx; h.y += m.y; h.z = dz; hucreler.push(h); }
-    for (const [yuzey, i, kenar, h] of [['sag', 1, m.x + m.g - x1, m.h2], ['sol', -1, m.x - x0, m.h]]) if (Math.abs(kenar) < 2) { const ay = ayakPay(p, m); yuz.push({ yuzey, x: -i * dz, y: m.y + (ay + h) / 2, w: m.d, h: h - ay, n: (x1 - x0) / 2 }); }
+    for (const [yuzey, i, kenar, h] of [['sag', 1, m.x + m.g - x1, m.h2], ['sol', -1, m.x - x0, m.h]]) if (Math.abs(kenar) < 2) { const ay = ayakPay(p, m); yuz.push({ yuzey, x: -i * dz, y: m.y + (ay + h) / 2, w: m.d, h: h - ay, n: (x1 - x0) / 2 }); if (k.kavis?.sekilli) yuz.push(yuzUydur(yuz.pop(), k.s.find(s => s.ad === 'Yan panel' && s.sekil && Math.abs(s.p[0] - dx - i * (m.g - T) / 2) < 1))); }
+    if (m.yanKavis) kavis.push({ i, ad: `${i + 1}. modül`, yer: m.y, ...(k.kavis || { engel: [{ ne: 'birlik' }] }), ...(k.kavis?.z0 !== undefined && { z0: k.kavis.z0 + dz }) });
     if (!m.y) yerde++; if (asili(p, m)) duvar++;
   });
   frenle(parcalar);
   const ek = { 'Ayak ve kulp': p.ayak === 'tekerlek' ? Math.round(FIYAT.ayak.tekerlek / 4 * parcalar.filter(tekerMi).length) : yerde * FIYAT.ayak[p.ayak] * 0.6, 'Modül birleştirme': govdeSay(p, yan) * FIYAT.modul };
   if (sekilli) ek['Şekilli CNC kesim'] = sekilli * FIYAT.sekilliKesim;
   if (duvar) ek['Duvar bağlantısı'] = duvar * FIYAT.duvar;
-  return { parcalar, gruplar, hucreler, yuz, ek };
+  return { parcalar, gruplar, hucreler, yuz, ek, ...(kavis.length && { kavis }) };
 }
 
 // Dış ölçüleri tasarımdan hesaplar (p.g, p.y, p.d)
@@ -308,7 +313,7 @@ export function hizaBul(l, q) {
   return [...L.values()];
 }
 // Modülleri x ekseninde çevirir: dizilişleri ve eğimleri ters döner. e: çevirme ekseninin iki katı
-export const aynaModul = (m, e) => ({ ...structuredClone(m), x: e - m.x - m.g, h: m.h2, h2: m.h, ...(m.kablo && { kablo: m.kablo.map(q => ({ ...q, u: 1 - q.u })) }) });
+export const aynaModul = (m, e) => ({ ...structuredClone(m), x: e - m.x - m.g, h: m.h2, h2: m.h, ...(m.kablo && { kablo: m.kablo.map(q => ({ ...q, u: 1 - q.u })) }), ...(m.yanKavis && { yanKavis: kavisAyna(m.yanKavis) }) });
 // Bütün dolabı istenen dış ölçüye oranlar. Sınıra gelince en yakın ölçüde durur ve nedenini döndürür
 export function toplamOlcekle(p, a, v) {
   const l = p.moduller, L = SINIR, ad = { g: 'genişlik', y: 'yükseklik', d: 'derinlik' }[a], x0 = Math.min(...l.map(m => m.x)), eski = a === 'g' ? Math.max(...l.map(m => m.x + m.g)) - x0 : a === 'y' ? Math.max(...l.map(ust)) : Math.max(...l.map(m => m.d));
@@ -366,6 +371,9 @@ function kolonModulleri(p) {
     const S = sutunlar[c], ac = k.kapak[0] && (k.kapak[0].ac || genel), yuz = k.kapak.find(q => q.yuz)?.yuz; // modülde tek açılış olur: ilk kapağınki
     return M(xs[c], 0, xs[c + 1] - xs[c], S.h, der(k), S.raf, S.bolme.map(q => q.tur), { ...(S.bol.some(s => s.ic === 'aski' || s.ic === 'pantolon') && { aski: true }), ...(yuz && { kapakYuz: yuz }), ...(k.cam && { camRaf: true }), ...(k.arkaliksiz && { arkaliksiz: true }), ...(k.led && { led: true }), ...(k.kablo && { kablo: structuredClone(k.kablo) }), ...(ac && ac !== genel && { acilim: ac }) });
   });
+  if (p.yanKavis) { // kavis her modüle kendi payıyla geçer, komşu yanlar aynı eğride kalır
+    const ay = ayakBoyu(p.ayak), ic = p.g - 2 * T; let x = -T / 2; p.kolon.forEach((k, c) => { const t = x / ic; x += k.w + T; const e = kavisDilim(p.yanKavis, Math.max(0, t), Math.min(1, x / ic), (moduller[c].h - ay) / (p.y - ay)); if (e) moduller[c].yanKavis = e; });
+  }
   return { moduller, kulpOzel: p.kulpOzel && kulpTasi(p, sutunlar) };
 }
 // Eski sütun ve sıra sayılı model

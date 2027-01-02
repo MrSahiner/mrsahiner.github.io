@@ -2,6 +2,7 @@
 addEventListener('load', function () {
   setTimeout(function () {
     if (document.body.dataset.gor) return;
+    document.documentElement.removeAttribute('data-dogrudan');
     var p = document.createElement('p');
     p.className = 'js-yok';
     p.setAttribute('role', 'alert');

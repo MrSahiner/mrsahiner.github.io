@@ -12,6 +12,7 @@ import * as B from './birlesik.js';
 import * as K from './kenar.js';
 import { ayakR, govdeMi, kopyaAyak } from './ayak.js';
 import { ayakCizer } from './ayak-cizer.js';
+import { kavisCizer } from './kavis-cizer.js';
 import { uc, yaziYeri } from './aralik.js';
 
 const kac = s => String(s).replace(/[&"<]/g, c => ({ '&': '&amp;', '"': '&quot;', '<': '&lt;' })[c]);
@@ -44,6 +45,9 @@ export function serbestKur(svg, form, d) {
   const govde = i => B.govdeL(d.p.moduller, i), secL = () => sec?.t === 'modul' ? sec.l || govde(sec.i) : [], secYap = q => { const l = [...new Set(q.flatMap(govde))], i = q.at(-1); sec = q.length ? { t: 'modul', i, ...(l.length > govde(i).length && { l }) } : null; }, tekMi = () => sec?.t === 'modul' && !sec.l;
   const yapisma = () => sikistir(12 * (bak?.s || 5), [8, 90]); // yapışma uzaklığı ekranda hep aynı kalır, yakınlaşınca ince ayar yapılır
   const ayakC = ayakCizer(form, { get p() { return d.p; }, kaydet: a => kayit(a), hafif: d.hafif, hepsi() { S.ayaklariSigdir(d.p); d.hepsi(); } });
+  const esler = m => d.p.moduller.filter(q => q !== m && q.y === m.y && q.h === m.h && !q.birlik && !S.egik(q)); // kavisin birlikte verilebileceği modüller
+  const kavisC = kavisCizer(form, { al() { const m = tekMi() && d.p.moduller?.[sec.i]; return m ? { hedef: m, bilgi: kur(d.p).kavis?.find(q => q.i === sec.i), derin: m.d, alt: m.y + S.ayakPay(d.p, m), ust: m.y + m.h, olmaz: m.birlik ? 'Birleşik gövdede yan panel kavisli yapılmıyor.' : S.egik(m) ? 'Üstü eğimli modülde yan panel kavisli yapılmıyor.' : '' } : null; }, kaydet: a => kayit(a), hafif: d.hafif, hepsi: d.hepsi,
+    hepsine: () => { const m = d.p.moduller[sec.i], n = esler(m).filter(q => JSON.stringify(q.yanKavis) !== JSON.stringify(m.yanKavis)).length; return n ? `Aynı boydaki ${n} modüle de uygula` : ''; }, yay: () => islem(q => { const m = q.moduller[sec.i]; for (const n of esler(m)) n.yanKavis = structuredClone(m.yanKavis); }) });
   const kayit = alan => { menuKapat(); uyari = not = ''; d.kaydet(alan); };
   const masaMi = () => d.p.tip === 'smasa';
   // Düğmeyle yapılan işlem: f neden metni döndürürse gösterilir; bir şey değişmediyse geçmişe boş adım yazılmaz
@@ -738,7 +742,7 @@ export function serbestKur(svg, form, d) {
     ${p.moduller.some(m => m.hucre.includes(1)) ? d.secim('Kapak açılışı', 'acilim', ACILIM) : ''}${d.secim('Yere basan modüllerin ayağı', 'ayak', d.SEC.ayak)}</section>
     <section data-asama="3">${m || c ? `<fieldset class="secim-kutu"><legend>${m?.birlik ? 'Birleşik gövde, bütün kısımları' : baslik}</legend>${modulRenk(c ? 'Seçili modüllerin gövdesi' : m.birlik ? 'Gövdenin rengi' : 'Bu modülün gövdesi', 'malzeme', c ? ayni('malzeme') : m.malzeme)}${modulRenk(c ? 'Seçili modüllerin kapakları' : m.birlik ? 'Kapaklarının rengi' : 'Bu modülün kapakları', 'kapakMalzeme', c ? ayni('kapakMalzeme') : m.kapakMalzeme)}</fieldset>` : ''}
     ${SASIRT_HTML}${d.renk('Gövde', 'malzeme')}${d.renk('Kapak ve çekmece', 'kapakMalzeme')}<button type="button" class="btn bos" data-numune-sec aria-haspopup="dialog">Renk numunesi isteyin</button></section>
-    <section data-asama="4">${d.secim('Kapak yüzeyi', 'kapak', d.SEC.kapak)}${m && m.hucre.includes(1) && (m.acilim || p.acilim) !== 'kepenk' ? modulRadyo(`Bu ${m.birlik ? 'kısmın' : 'modülün'} kapak yüzeyi`, 'kapakYuz', [['', 'Genel seçimle aynı'], ...Object.entries(KAPAK_TEK)], m.kapakYuz || '') : ''}${p.moduller.some(m => S.egik(m) && m.hucre.at(-1) === 1) ? '<p class="soluk kucuk">Eğimli kapaklar düz yapılır.</p>' : ''}${p.moduller.some(m => m.hucre.includes(2)) ? d.secim('Çekmece yüzeyi (CNC)', 'cekmeceYuzey', d.SEC.cnc, cekmeceYuzeyi(p)) : ''}${d.secim('Kulp', 'kulp', d.SEC.kulp, kulpAyari(p, 'kapak').model)}${donanimAdedi(kur(p)).mentese ? d.secim('Menteşe', 'mentese', d.SEC.mentese) : ''}${donanimAdedi(kur(p)).ray ? d.secim('Çekmece rayı', 'ray', d.SEC.ray) : ''}${yuzDugme(p.moduller.some(m => m.hucre.some(Boolean)), d.kulpOzet())}`;
+    <section data-asama="4">${d.secim('Kapak yüzeyi', 'kapak', d.SEC.kapak)}${m && m.hucre.includes(1) && (m.acilim || p.acilim) !== 'kepenk' ? modulRadyo(`Bu ${m.birlik ? 'kısmın' : 'modülün'} kapak yüzeyi`, 'kapakYuz', [['', 'Genel seçimle aynı'], ...Object.entries(KAPAK_TEK)], m.kapakYuz || '') : ''}${m ? kavisC.html() : '<p class="soluk kucuk">Yan panel kavisi için çizimde bir modüle dokunun.</p>'}${p.moduller.some(m => S.egik(m) && m.hucre.at(-1) === 1) ? '<p class="soluk kucuk">Eğimli kapaklar düz yapılır.</p>' : ''}${p.moduller.some(m => m.hucre.includes(2)) ? d.secim('Çekmece yüzeyi (CNC)', 'cekmeceYuzey', d.SEC.cnc, cekmeceYuzeyi(p)) : ''}${d.secim('Kulp', 'kulp', d.SEC.kulp, kulpAyari(p, 'kapak').model)}${donanimAdedi(kur(p)).mentese ? d.secim('Menteşe', 'mentese', d.SEC.mentese) : ''}${donanimAdedi(kur(p)).ray ? d.secim('Çekmece rayı', 'ray', d.SEC.ray) : ''}${yuzDugme(p.moduller.some(m => m.hucre.some(Boolean)), d.kulpOzet())}`;
   }
   const durumHtml = n => `${[uyari, ...n.hata].filter(Boolean).map(t => `<p class="not kotu">${t}</p>${t.includes('ayak tablanın dışına') ? '<button type="button" class="btn bos" data-is="ayakoto">Ayakları yerleştir</button>' : ''}`).join('')}${[not, ...n.bilgi].filter(Boolean).map(t => `<p class="not">${t}</p>`).join('')}`;
   let sonDurum = '', sonSec = '';
